@@ -6,7 +6,7 @@ Trang luyện thi A2 Key for Schools (KET) cho học sinh, chạy trên GitHub P
 | --- | --- |
 | `index.html` | Toàn bộ trang: bài học, đề luyện, từ vựng, nhân vật, phần thưởng |
 | `img/` | Ảnh cho bài Speaking, chuyến đi đóng vai và 14 nhân vật chibi |
-| `firebase-config.js` | Cấu hình Firebase và email của cô (quản trị) |
+| `firebase-config.js` | Cấu hình Firebase (không chứa email; quản trị đặt trong Firestore: admins/<uid>) |
 | `cloud.js` | Đăng nhập Google, lưu tiến độ lên lớp, thêm / bỏ học sinh |
 | `firestore.rules` | Luật bảo mật dán vào Firebase → Firestore → Rules |
 | `cloudflare/worker.js` | Người trung gian AI: dán vào Cloudflare Workers, giữ khoá AI bí mật |
@@ -24,7 +24,6 @@ Trang luyện thi A2 Key for Schools (KET) cho học sinh, chạy trên GitHub P
    - `API_KEY` (chọn loại **Secret**): khoá AI của bạn. Chỉ dán ở đây, không dán vào kho hay gửi cho ai.
    - `FIREBASE_PROJECT`: projectId của Firebase.
    - `ALLOW_ORIGIN`: `https://<tai-khoan>.github.io`
-   - `ADMINS`: email quản trị.
    - (tuỳ chọn) `MODEL`: mặc định `nghi/claude-sonnet-5.5`; `DAILY`: số lần AI mỗi em mỗi ngày, mặc định 30.
 4. (Nên làm) Storage & Databases → KV → tạo namespace `ket-ai-limit`; ở Worker → Settings → Bindings → thêm KV, tên biến `LIMIT`.
 5. Chép địa chỉ Worker (dạng `https://ket-ai.<ten>.workers.dev`) vào `APP_AI_URL` trong `firebase-config.js`, commit và push.

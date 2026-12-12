@@ -7,7 +7,6 @@
   if (window.claude || !CFG || !CFG.apiKey) return;
   const V = '10.14.1', BASE = 'https://www.gstatic.com/firebasejs/' + V + '/';
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = BASE + src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-  const admins = (window.APP_ADMINS || []).map(e => String(e).toLowerCase());
   let state = { user: null, member: false, admin: false, err: '' };
 
   const ready = load('firebase-app-compat.js')
@@ -21,7 +20,7 @@
           state.user = u;
           if (u) {
             const em = String(u.email || '').toLowerCase();
-            state.admin = !!u.emailVerified && admins.includes(em);
+            try { state.admin = (await fs.doc('admins/' + u.uid).get()).exists; } catch (e) { state.admin = false; }
             try { state.member = state.admin || (await fs.doc('members/' + em).get()).exists; }
             catch (e) { state.member = false; }
             if (state.member) fs.doc('users/' + u.uid).set({ name: u.displayName || em.split('@')[0], last: Date.now() }, { merge: true }).catch(() => {});

@@ -3,15 +3,18 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function myEmail() { return request.auth.token.email.lower(); }
-    // Thay admin@example.com bằng email Google của cô (giống trong firebase-config.js)
+    // Quản trị: tài khoản có tài liệu admins/<uid> (tạo bằng tay trong Firebase console)
     function isAdmin() {
-      return signedIn() && request.auth.token.email_verified == true
-        && myEmail() in ['admin@example.com'];
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
     function isMember() {
       return signedIn() && exists(/databases/$(database)/documents/members/$(myEmail()));
     }
 
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
     // Danh sách lớp: mỗi học sinh là một tài liệu members/<email viết thường>
     match /members/{em} {
       allow read: if signedIn() && (em == myEmail() || isAdmin());
@@ -20,7 +23,7 @@ service cloud.firestore {
     // Tên hiển thị của từng tài khoản
     match /users/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      allow write: if signedIn() && request.auth.uid == uid && isMember()
+      allow write: if signedIn() && request.auth.uid == uid && (isMember() || isAdmin())
         && request.resource.data.keys().hasOnly(['name', 'last']);
     }
     // Tiến độ học: cả lớp xem được (bảng Tiến độ), mỗi em chỉ sửa của mình, cô sửa được tất cả

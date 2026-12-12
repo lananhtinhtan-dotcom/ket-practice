@@ -4,7 +4,6 @@
      API_KEY          (Secret)  khoá của bên bán, dạng sk-...
      FIREBASE_PROJECT (Text)    projectId của Firebase, ví dụ ket-practice-1234
      ALLOW_ORIGIN     (Text)    địa chỉ trang, ví dụ https://tentaikhoan.github.io
-     ADMINS           (Text)    email quản trị, cách nhau bằng dấu phẩy
      MODEL            (Text)    tuỳ chọn, mặc định nghi/claude-sonnet-5.5
      BASE_URL         (Text)    tuỳ chọn, mặc định https://api.nghimmo.com
      DAILY            (Text)    tuỳ chọn, số lần dùng AI mỗi tài khoản mỗi ngày, mặc định 30
@@ -34,8 +33,11 @@ export default {
     if (!email || !uid || claims.aud !== env.FIREBASE_PROJECT) return out({ error: 'auth' }, 401);
     const fsUrl = `https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT}/databases/(default)/documents/members/${encodeURIComponent(email)}`;
     const m = await fetch(fsUrl, { headers: { Authorization: 'Bearer ' + tok } });
-    const admins = (env.ADMINS || '').toLowerCase().split(',').map(s => s.trim());
-    const member = m.status === 200 || (m.status === 404 && claims.email_verified && admins.includes(email));
+    let member = m.status === 200;
+    if (!member && m.status === 404) {
+      const a = await fetch(`https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT}/databases/(default)/documents/admins/${encodeURIComponent(uid)}`, { headers: { Authorization: 'Bearer ' + tok } });
+      member = a.status === 200;
+    }
     if (!member) return out({ error: m.status === 404 ? 'not_member' : 'auth' }, 403);
 
     /* 2. Giới hạn số lần mỗi ngày (nếu có KV tên LIMIT) */
