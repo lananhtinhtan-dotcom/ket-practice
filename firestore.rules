@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function myEmail() { return request.auth.token.email.lower(); }
+    // Thay admin@example.com bằng email Google của cô (giống trong firebase-config.js)
+    function isAdmin() {
+      return signedIn() && request.auth.token.email_verified == true
+        && myEmail() in ['admin@example.com'];
+    }
+    function isMember() {
+      return signedIn() && exists(/databases/$(database)/documents/members/$(myEmail()));
+    }
+
+    // Danh sách lớp: mỗi học sinh là một tài liệu members/<email viết thường>
+    match /members/{em} {
+      allow read: if signedIn() && (em == myEmail() || isAdmin());
+      allow write: if isAdmin();
+    }
+    // Tên hiển thị của từng tài khoản
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if signedIn() && request.auth.uid == uid && isMember()
+        && request.resource.data.keys().hasOnly(['name', 'last']);
+    }
+    // Tiến độ học: cả lớp xem được (bảng Tiến độ), mỗi em chỉ sửa của mình, cô sửa được tất cả
+    match /students/{uid} {
+      allow read: if isAdmin() || isMember();
+      allow write: if isAdmin() || (isMember() && request.auth.uid == uid);
+    }
+  }
+}
