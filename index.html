@@ -1536,6 +1536,7 @@ document.addEventListener('click',e=>{
   else if(a==='lesson'){location.hash='grammar';setTimeout(()=>{const el=$('l-'+t);if(el)el.scrollIntoView({behavior:'smooth'})},50)}
   else if(a==='vtopic'){vtopic=t;if(cur!=='vocab'||quiz)location.hash='vocab';render()}
   else if(a==='flip'){flip[b.dataset.w]=!flip[b.dataset.w];render()}
+  else if(a==='say'&&typeof prSay==='function'){prSay(b.dataset.w,.85)}
   else if(a==='say'&&TTS){TTS.speak(b.dataset.w,{language:'en',rate:.85}).catch(()=>{})}
   else if(a==='say'){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.w);u.lang='en-GB';u.rate=.8;speechSynthesis.speak(u)}catch(err){}}
   else if(a==='learn'){const w=b.dataset.w;if(p.learned[w])delete p.learned[w];else{p.learned[w]=1;p.xp+=2;markDay();const d=planToday(p);d.w=num(d.w)+1;if(d.w>=5)taskDone('vocab')}save();render()}
@@ -4846,7 +4847,7 @@ async function aiClip(text,sp){const k=sp+'|'+text;if(AIS.mem.has(k))return AIS.
   try{if(window.caches){c=await caches.open('ket-tts-v1');const h=await c.match(url);if(h)blob=await h.blob()}}catch(e){}
   if(!blob){if(AIS.off>Date.now()||typeof window.KET_TTS!=='function')return null;
     const r=await window.KET_TTS(text,sp).catch(()=>({err:'network'}));
-    if(!r||r.err||!r.size){const why=r&&r.err||'tts';AIS.why=why;AIS.off=Date.now()+(why==='rate_limited'?30*60e3:why==='network'?60e3:6*3600e3);return null}
+    if(!r||r.err||!r.size){const why=r&&r.err||'tts';AIS.why=why;AIS.off=Date.now()+(why==='rate_limited'?30*60e3:why==='network'?60e3:why==='auth'?2*60e3:5*60e3);return null}
     blob=r;try{if(c)await c.put(url,new Response(blob,{headers:{'Content-Type':'audio/mpeg'}}))}catch(e){}}
   const u=URL.createObjectURL(blob);AIS.mem.set(k,u);return u}
 function aiStop(){AIS.gen++;try{if(AIS.el)AIS.el.pause()}catch(e){}if(AIS.res){const r=AIS.res;AIS.res=null;r()}}
