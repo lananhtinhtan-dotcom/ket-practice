@@ -10,4 +10,4 @@ window.APP_FIREBASE = {
 /* Quyền quản trị KHÔNG ghi email ở đây (kho công khai).
    Người quản trị là tài khoản có tài liệu admins/<uid> trong Firestore. */
 /* Địa chỉ người trung gian AI trên Cloudflare (ví dụ https://ket-ai.tentaikhoan.workers.dev). Để trống thì tắt AI. */
-window.APP_AI_URL = "";
+window.APP_AI_URL = "https://ket-ai.lananhtinhtan.workers.dev";

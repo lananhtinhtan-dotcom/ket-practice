@@ -14,7 +14,7 @@ Trang luyện thi A2 Key for Schools (KET) cho học sinh, chạy trên GitHub P
 - Không có Firebase (APP_FIREBASE = null) thì trang chỉ lưu tiến độ trên máy.
 - Chỉ email có trong danh sách lớp (cô thêm ở trang Quản trị) mới được lưu lên lớp và xem bảng Tiến độ cả lớp.
 - Không đưa mật khẩu, khoá AI hay dữ liệu học sinh vào kho này: kho GitHub Pages là kho công khai.
-- Giọng đọc và nhận giọng nói dùng của trình duyệt; phần AI chấm bài chỉ có ở bản trên Claude.
+- Giọng đọc và nhận giọng nói dùng của trình duyệt; AI chấm bài đi qua Worker Cloudflare `ket-ai` (khoá AI là Secret trên Cloudflare).
 
 ## Bật AI chấm bài (Cloudflare Workers, miễn phí)
 
