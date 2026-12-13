@@ -1106,7 +1106,7 @@ function startWeak(task){
 }
 function startDiag(){
   const items=[];quizTags.filter(t=>t[0]==='g'||t[0]==='v').forEach(t=>items.push(shuffle(byTag(t))[0]));
-  items.push(...shuffle(byTag('r-notice')).slice(0,2),...byTag('r-text').slice(0,2),...shuffle(byTag('l-numbers')).slice(0,2),...shuffle(byTag('l-detail')).slice(0,2));
+  items.push(...shuffle(byTag('r-notice')).slice(0,2),...(()=>{const a=byTag('r-text'),ps=[...new Set(a.map(q=>q.x.p))],pp=shuffle(ps)[0];return shuffle(a.filter(q=>q.x.p===pp)).slice(0,2)})(),...shuffle(byTag('l-numbers')).slice(0,2),...shuffle(byTag('l-detail')).slice(0,2));
   startQuiz('Kiểm tra đầu vào',items,{diag:true});
 }
 function startMock(task){startQuiz('Thi thử mini',shuffle(QS).slice(0,20),{mock:20,task})}
