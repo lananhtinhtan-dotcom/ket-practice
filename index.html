@@ -182,7 +182,7 @@ mark{background:#ffcf5c;color:inherit;border-radius:4px;padding:0 2px;border-bot
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 <script src="firebase-config.js?v=4"></script>
-<script src="cloud.js?v=4"></script>
+<script src="cloud.js?v=5"></script>
 <script>
 {
 /* ---------- Dữ liệu ---------- */
@@ -1016,6 +1016,151 @@ Q.push(
 ['g-present',"My brother ___ like vegetables.",["don't","doesn't","isn't","not"],1,"He → doesn't + V."],
 ['g-present',"___ your mum cook dinner every day?",["Do","Does","Is","Are"],1,"your mum (she) → Does … cook?"],
 ['g-present',"The sun ___ in the east.",["rise","rises","rising","is rise"],1,"Sự thật hiển nhiên, chủ ngữ số ít → rises."]);
+/* ---------- Bổ sung đợt 3: bám theo 8 unit sách Inside (chỉ dùng tên chủ điểm, câu hỏi tự soạn) + thêm câu cho chủ điểm ít câu ---------- */
+Object.assign(TAGS,{
+'g-sentence':["Kiểu câu: câu kể, câu hỏi, câu cầu khiến; câu đơn, câu ghép, câu phức",'Ngữ pháp'],
+'g-agree':["Hoà hợp chủ ngữ – động từ (is/are, has/have, does/do)",'Ngữ pháp'],
+'v-wordform':["Cấu tạo từ: từ ghép, tiền tố (un-, re-, dis-), hậu tố (-ful, -less, -er, -ly)",'Từ vựng'],
+'v-meaning':["Nghĩa của từ: đồng nghĩa, trái nghĩa, từ nhiều nghĩa, đoán nghĩa, so sánh và thành ngữ",'Từ vựng']});
+Object.assign(GRAM,{
+'g-sentence':["Câu kể kết thúc bằng dấu chấm. Câu hỏi bắt đầu bằng trợ động từ hoặc từ để hỏi, kết thúc bằng dấu ?. Câu cầu khiến (ra lệnh, nhờ) bắt đầu bằng động từ nguyên mẫu: Close the door. Câu đầy đủ phải có chủ ngữ và động từ. Câu ghép nối hai câu bằng and / but / so / or. Câu phức có một vế phụ bắt đầu bằng because / when / if / although.",["Please sit down.","I like maths, but my brother likes art.","When it rains, we stay inside."]],
+'g-agree':["Chủ ngữ số ít (he, she, it, Mai, my dog, everyone) đi với is / has / does / động từ thêm -s. Chủ ngữ số nhiều (we, they, Mai and Lan, my friends) đi với are / have / do / động từ nguyên mẫu. Cẩn thận: The box of pencils IS…, One of my friends HAS…",["My sister has long hair.","My friends are in the park.","One of the books is missing."]]});
+Q.push(
+/* Unit 1: câu kể, câu hỏi, câu cầu khiến; từ nhiều nghĩa */
+['g-sentence',"Which sentence is a command?",["Lan is reading a book.","Please close the window.","Is it cold today?","I can swim very well."],1,"Câu cầu khiến bắt đầu bằng động từ nguyên mẫu (close), dùng để ra lệnh hoặc nhờ.",{u:1}],
+['g-sentence',"Which sentence is a question?",["Where is my blue pen?","My pen is blue.","Give me your pen.","What a nice pen!"],0,"Câu hỏi bắt đầu bằng từ để hỏi (Where) và kết thúc bằng dấu ?.",{u:1}],
+['g-sentence',"Choose the correct command: ___ your hands before lunch.",["Washing","You wash","Wash","To wash"],2,"Câu cầu khiến dùng động từ nguyên mẫu, không có chủ ngữ: Wash your hands.",{u:1}],
+['g-sentence',"Make it negative: 'Run in the corridor.' → '___ in the corridor.'",["Not run","Don't run","No running you","Doesn't run"],1,"Câu cầu khiến phủ định: Don't + động từ nguyên mẫu.",{u:1}],
+['g-question',"___ does your piano lesson start? – At four o'clock.",["What time","Where","Who","How many"],0,"Trả lời bằng giờ (at four o'clock) → hỏi What time.",{u:1}],
+['g-question',"___ is your bag? – It's the red one.",["Which","Who","Why","How"],0,"Chọn giữa nhiều cái (the red one) → Which.",{u:1}],
+['g-question',"___ did you go to Da Lat? – Last summer.",["Where","When","What","How"],1,"Trả lời thời gian (last summer) → When.",{u:1}],
+['g-question',"___ do you go to school? – By bike.",["How","How much","What","Where"],0,"Hỏi phương tiện (by bike) → How.",{u:1}],
+['v-meaning',"In which sentence does 'bat' mean an animal?",["He hit the ball with a bat.","A bat sleeps in the day and flies at night.","Can I borrow your cricket bat?","The bat is made of wood."],1,"bat là từ nhiều nghĩa: cây gậy đánh bóng, hoặc con dơi. Con dơi ngủ ban ngày, bay ban đêm.",{u:1}],
+['v-meaning',"'Please turn on the light.' In this sentence, 'light' means…",["not heavy","a lamp or bulb","a bright colour","to start a fire"],1,"turn on the light = bật đèn. light còn có nghĩa nhẹ (not heavy).",{u:1}],
+/* Unit 2: danh từ, câu đầy đủ, hoà hợp chủ ngữ – động từ; nhóm từ, đồng nghĩa, trái nghĩa */
+['g-noun',"There are three ___ in the garden.",["child","childs","children","childrens"],2,"child → children (số nhiều bất quy tắc).",{u:2}],
+['g-noun',"Can I have some ___, please?",["breads","bread","a bread","the breads"],1,"bread không đếm được, không thêm -s, không dùng a.",{u:2}],
+['g-noun',"I brushed my ___ before bed.",["tooths","teeth","teeths","tooth's"],1,"tooth → teeth.",{u:2}],
+['g-agree',"My brother ___ basketball every evening.",["play","plays","playing","are playing"],1,"My brother = he → plays.",{u:2}],
+['g-agree',"Mai and her sister ___ in the school choir.",["is","are","has","was being"],1,"Hai người (Mai and her sister) → số nhiều → are.",{u:2}],
+['g-agree',"One of my friends ___ a pet rabbit.",["have","has","are having","haven't"],1,"Chủ ngữ thật là One (một người) → has.",{u:2}],
+['g-agree',"Everybody in my class ___ the new teacher.",["like","likes","are liking","do like"],1,"everybody luôn chia như số ít → likes.",{u:2}],
+['v-meaning',"Which word does NOT belong to the group? apple – banana – carrot – mango",["apple","banana","carrot","mango"],2,"carrot là rau củ, ba từ còn lại là trái cây.",{u:2}],
+['v-meaning',"Choose the word with the SAME meaning as 'big'.",["tiny","large","short","thin"],1,"big = large (to, lớn). tiny là trái nghĩa.",{u:2}],
+['v-meaning',"Choose the OPPOSITE of 'brave'.",["afraid","strong","clever","kind"],0,"brave (dũng cảm) ≠ afraid (sợ hãi).",{u:2}],
+/* Unit 3: đại từ chủ ngữ, cách dùng đại từ, trợ động từ; từ ghép, hậu tố */
+['g-pronoun',"Nam and ___ are going to the library.",["me","I","my","mine"],1,"Làm chủ ngữ → dùng I (Nam and I).",{u:3}],
+['g-pronoun',"This is my cousin. ___ lives in Hanoi.",["Her","She","Hers","Him"],1,"Chủ ngữ cho một bạn nữ → She.",{u:3}],
+['g-pronoun',"Our teacher gave ___ a lot of homework.",["we","our","us","ours"],2,"Sau động từ (gave) dùng đại từ tân ngữ → us.",{u:3}],
+['g-pronoun',"Where are my glasses? I can't find ___.",["it","them","they","its"],1,"glasses là số nhiều, làm tân ngữ → them.",{u:3}],
+['g-short',"___ you finished your homework yet?",["Do","Are","Have","Did"],2,"Hiện tại hoàn thành: Have + V3 (finished) + yet.",{u:3}],
+['g-short',"'Does your dog like swimming?' – 'Yes, it ___.'",["is","does","likes","do"],1,"Câu hỏi với Does → trả lời ngắn Yes, it does.",{u:3}],
+['g-short',"We ___ going to the beach tomorrow.",["is","are","do","have"],1,"We + are + going to.",{u:3}],
+['v-wordform',"Which is a compound word (two words joined together)?",["happily","football","teacher","unkind"],1,"foot + ball = football. Các từ kia có tiền tố hoặc hậu tố.",{u:3}],
+['v-wordform',"Something that is full of colour is ___.",["colourless","colourful","uncolour","colouring"],1,"Hậu tố -ful = đầy, có nhiều: colourful.",{u:3}],
+['v-wordform',"A person who paints pictures is a ___.",["painting","painted","painter","paintful"],2,"Hậu tố -er chỉ người làm việc đó: paint → painter.",{u:3}],
+/* Unit 4: tính từ, trạng từ, phân từ; tiền tố, gốc từ */
+['g-adjective',"She has a ___ dog.",["brown small","small brown","smallly brown","brown smally"],1,"Kích thước (small) đứng trước màu sắc (brown).",{u:4}],
+['g-adjective',"The music made me ___.",["happily","happy","happiness","happier than"],1,"make + người + tính từ: made me happy.",{u:4}],
+['g-adverb',"Please speak ___. The baby is sleeping.",["quiet","quietly","quieter","more quiet"],1,"Bổ nghĩa cho động từ speak → trạng từ quietly.",{u:4}],
+['g-adverb',"Lan plays the piano very ___.",["good","well","nice","best"],1,"Trạng từ của good là well.",{u:4}],
+['g-edng',"The science museum was really ___.",["interested","interesting","interest","interests"],1,"Sự vật gây cảm giác → -ing: interesting.",{u:4}],
+['g-edng',"I was ___ after the long taekwondo class.",["tiring","tired","tire","tires"],1,"Cảm giác của người → -ed: tired.",{u:4}],
+['g-edng',"Look at the ___ cat behind the door! It's scared of the dog.",["frightened","frightening","fright","frighten"],0,"Con mèo đang sợ (cảm giác của nó) → frightened.",{u:4}],
+['v-wordform',"My little brother is ___. He never puts his toys away.",["untidy","retidy","distidy","tidyless"],0,"un- + tidy = không gọn gàng.",{u:4}],
+['v-wordform',"I made a mistake, so I have to ___ my homework.",["unwrite","rewrite","miswrite","diswrite"],1,"re- = làm lại: rewrite = viết lại.",{u:4}],
+['v-wordform',"'Tele' means 'far'. Which thing helps you see things that are far away?",["telephone","television","telescope","telegram"],2,"telescope = kính thiên văn, nhìn vật ở xa.",{u:4}],
+/* Unit 5: hiện tại và quá khứ, be và have; tiền tố, hậu tố */
+['g-present',"Water ___ at 100 degrees.",["boil","boils","boiled","is boil"],1,"Sự thật luôn đúng, chủ ngữ số ít → boils.",{u:5}],
+['g-present',"We usually ___ dinner at seven.",["has","have","having","had to"],1,"We + have (usually → hiện tại đơn).",{u:5}],
+['g-past',"Yesterday I ___ a cake with my mum.",["make","made","maked","making"],1,"make → made (bất quy tắc).",{u:5}],
+['g-past',"___ you see the eclipse last night?",["Do","Did","Were","Was"],1,"Câu hỏi quá khứ đơn: Did + V nguyên mẫu.",{u:5}],
+['g-past',"There ___ many people at the festival last Saturday.",["was","were","is","be"],1,"There were + danh từ số nhiều (many people), quá khứ.",{u:5}],
+['g-pastcont',"I ___ my homework when the lights went out.",["did","was doing","am doing","do"],1,"Việc đang diễn ra (was doing) thì việc khác xen vào (went out).",{u:5}],
+['g-pastcont',"What ___ you doing at eight o'clock last night?",["was","were","did","are"],1,"you → were + V-ing.",{u:5}],
+['g-agree',"My grandparents ___ a small house near the sea.",["has","have","is","haves"],1,"grandparents số nhiều → have.",{u:5}],
+['v-wordform',"Please walk ___. The floor is wet.",["careful","carefully","careless","care"],1,"Hậu tố -ly tạo trạng từ: carefully (một cách cẩn thận).",{u:5}],
+['v-wordform',"It's ___ to swim here. There are no lifeguards.",["safe","unsafe","safely","safety"],1,"un- + safe = không an toàn.",{u:5}],
+/* Unit 6: danh từ / đại từ làm vị ngữ, đại từ phản thân và nhấn mạnh; đoán nghĩa từ ngữ cảnh */
+['g-indef',"I cut ___ when I was cooking.",["me","my","myself","mine"],2,"Chủ ngữ và tân ngữ là một người → đại từ phản thân myself.",{u:6}],
+['g-indef',"Did your sister make this cake ___?",["herself","himself","itself","yourself"],0,"your sister → herself (tự cô ấy làm).",{u:6}],
+['g-indef',"We painted the classroom ___.",["ourself","ourselves","us","themselves"],1,"We → ourselves.",{u:6}],
+['g-indef',"The cat is washing ___.",["itself","himself","its","it"],0,"con vật (it) → itself.",{u:6}],
+['g-pronoun',"The winner of the maths contest was ___ best friend, Mai.",["me","my","mine","I"],1,"Đứng trước danh từ (best friend) → tính từ sở hữu my.",{u:6}],
+['g-pronoun',"'Who broke the vase?' – 'It wasn't ___! It was the cat.'",["my","mine","me","myself"],2,"Trong văn nói, It wasn't me là cách trả lời tự nhiên.",{u:6}],
+['v-meaning',"'The desert is arid, so very few plants grow there.' 'Arid' means…",["very dry","very cold","very green","very busy"],0,"Gợi ý ngữ cảnh: rất ít cây mọc → arid = khô cằn.",{u:6}],
+['v-meaning',"'Owls are nocturnal; they sleep in the day and hunt at night.' 'Nocturnal' means…",["active at night","very big","living in water","eating plants"],0,"Phần sau dấu ; giải thích nghĩa: hoạt động ban đêm.",{u:6}],
+['v-meaning',"'My dog is enormous, not tiny like your puppy.' 'Enormous' means…",["very small","very big","very fast","very old"],1,"Gợi ý trái nghĩa: not tiny → enormous = rất to.",{u:6}],
+['v-meaning',"'I love reptiles, for example snakes, lizards and turtles.' A reptile is…",["a kind of bird","a kind of animal like a snake","a kind of fish","a kind of plant"],1,"Gợi ý ví dụ (for example snakes, lizards…) → bò sát.",{u:6}],
+/* Unit 7: sở hữu cách, tính từ và đại từ sở hữu, giới từ; từ nhiều nghĩa, thuật ngữ */
+['g-noun',"This is ___ bike. (The bike belongs to Nam.)",["Nam","Nams","Nam's","Nams'"],2,"Sở hữu cách: Nam's bike.",{u:7}],
+['g-noun',"The ___ toys are all over the floor.",["childrens","children's","childrens'","child's s"],1,"children đã là số nhiều → thêm 's: children's.",{u:7}],
+['g-noun',"My ___ car is new. (I have two brothers. The car is theirs.)",["brother's","brothers'","brothers","brother"],1,"Danh từ số nhiều tận cùng -s → chỉ thêm dấu ': brothers'.",{u:7}],
+['g-pronoun',"That isn't your pencil. It's ___.",["my","mine","me","I"],1,"Đứng một mình, không có danh từ theo sau → đại từ sở hữu mine.",{u:7}],
+['g-pronoun',"The dog is wagging ___ tail.",["it's","its","their","his"],1,"its = của nó (sở hữu). it's = it is.",{u:7}],
+['g-pronoun',"Is this umbrella ___? – Yes, it's ours.",["your","yours","you","yourself"],1,"Đứng cuối câu, không có danh từ → yours.",{u:7}],
+['g-prep',"The cat is hiding ___ the sofa.",["under","on top","between","at"],0,"under = ở dưới.",{u:7}],
+['g-prep',"The school is ___ the bank and the post office.",["next","between","opposite to","among of"],1,"between … and … = ở giữa hai nơi.",{u:7}],
+['g-adjprep',"My sister is very good ___ drawing.",["in","at","on","for"],1,"good at = giỏi về.",{u:7}],
+['g-adjprep',"Are you afraid ___ spiders?",["of","from","with","at"],0,"afraid of = sợ.",{u:7}],
+/* Unit 8: câu đầy đủ, câu ghép, câu phức; so sánh, ẩn dụ, thành ngữ */
+['g-sentence',"Which is a complete sentence?",["Because it was raining.","The tall boy in the blue shirt.","We stayed at home.","After the football match."],2,"Câu đầy đủ cần chủ ngữ (We) và động từ (stayed), và một ý trọn vẹn.",{u:8}],
+['g-sentence',"Which sentence is a compound sentence?",["I was hungry, so I made a sandwich.","I made a sandwich.","Making a sandwich.","When I was hungry."],0,"Câu ghép: hai câu đơn nối bằng so.",{u:8}],
+['g-conj',"I wanted to go out, ___ it was raining.",["and","but","so","because"],1,"Hai ý trái ngược → but.",{u:8}],
+['g-conj',"She was tired, ___ she went to bed early.",["but","or","so","although"],2,"Kết quả → so.",{u:8}],
+['g-conj',"We couldn't play outside ___ it was too hot.",["because","so","but","or"],0,"Lý do → because.",{u:8}],
+['g-conj',"___ it was cold, we went swimming.",["Because","Although","So","When"],1,"Although = mặc dù (hai ý trái ngược trong câu phức).",{u:8}],
+['v-meaning',"Finish the simile: 'The baby's skin is as soft as ___.'",["a rock","silk","a brick","ice"],1,"as soft as silk = mềm như lụa.",{u:8}],
+['v-meaning',"'The test was a piece of cake.' This means the test was…",["very easy","very long","about food","very hard"],0,"a piece of cake (thành ngữ) = rất dễ.",{u:8}],
+['v-meaning',"'It's raining cats and dogs!' means…",["Animals are falling.","It's raining very heavily.","It's a little rainy.","The pets are wet."],1,"raining cats and dogs = mưa rất to.",{u:8}],
+['v-meaning',"'My classroom is a zoo today!' This is a metaphor. It means the classroom is…",["full of animals","very noisy and wild","very quiet","very clean"],1,"Ẩn dụ: so sánh lớp học với sở thú → ồn ào, hỗn loạn.",{u:8}],
+/* Thêm câu cho chủ điểm còn ít câu */
+['v-jobs',"A ___ helps sick animals.",["vet","pilot","chef","farmer"],0,"vet = bác sĩ thú y.",{}],
+['v-jobs',"A ___ flies planes.",["driver","pilot","sailor","mechanic"],1,"pilot = phi công.",{}],
+['v-jobs',"My aunt is a ___. She writes stories for the newspaper.",["journalist","dentist","cashier","waiter"],0,"journalist = nhà báo.",{}],
+['v-jobs',"A ___ fixes cars.",["mechanic","nurse","librarian","designer"],0,"mechanic = thợ sửa xe.",{}],
+['v-jobs',"The ___ at the shop gave me my change.",["cashier","firefighter","scientist","farmer"],0,"cashier = thu ngân.",{}],
+['g-adjprep',"I'm really interested ___ space and planets.",["on","in","at","about of"],1,"interested in = quan tâm, thích.",{}],
+['g-adjprep',"Mum is proud ___ me because I won the prize.",["of","with","for","on"],0,"proud of = tự hào về.",{}],
+['g-cond',"If you mix blue and yellow, you ___ green.",["get","will got","got","getting"],0,"Loại 0 (sự thật): hiện tại đơn ở cả hai vế.",{}],
+['g-cond',"If Lan ___ early tomorrow, she'll go jogging.",["wakes up","will wake up","woke up","waking up"],0,"Sau if dùng hiện tại đơn.",{}],
+['g-cond',"We'll miss the bus ___ we hurry.",["if","unless","so","because"],1,"unless = if not: trừ khi chúng ta nhanh lên.",{}],
+['g-cond',"What will you do if it ___ tomorrow?",["snows","will snow","snowed","snow"],0,"if + hiện tại đơn (it snows).",{}],
+['g-futplan',"I ___ my grandma this Sunday. It's all planned.",["visit","am visiting","visited","have visited"],1,"Kế hoạch đã sắp xếp → am visiting.",{}],
+['g-futplan',"___ you like some orange juice?",["Do","Would","Will","Are"],1,"Would you like…? = lời mời lịch sự.",{}],
+['g-futplan',"What ___ you doing after school tomorrow?",["do","are","will","did"],1,"Hỏi kế hoạch → are you doing.",{}],
+['g-futplan',"I'd like ___ a doctor when I grow up.",["be","to be","being","been"],1,"would like + to V.",{}],
+['g-request',"___ I carry your bag for you?",["Shall","Do","Am","Will you"],0,"Shall I…? = đề nghị giúp đỡ.",{}],
+['g-request',"Why don't we ___ to the cinema?",["going","go","to go","went"],1,"Why don't we + V nguyên mẫu.",{}],
+['g-request',"How about ___ a picnic?",["have","having","to have","had"],1,"How about + V-ing.",{}],
+['g-request',"___ you pass me the salt, please?",["Could","Shall","Should","Must"],0,"Could you…? = nhờ ai đó lịch sự.",{}],
+['g-tooenough',"The box is ___ heavy for me to carry.",["enough","too","so","very much"],1,"too + tính từ + for… to V: quá… không làm được.",{}],
+['g-tooenough',"Are you ___ to ride a motorbike?",["enough old","old enough","too old enough","so old"],1,"tính từ + enough: old enough.",{}],
+['g-tooenough',"We haven't got ___ chairs for everyone.",["enough","too","so","such"],0,"enough + danh từ: enough chairs.",{}],
+['g-tooenough',"It was ___ a funny film that we laughed all the time.",["so","such","too","enough"],1,"such a + tính từ + danh từ + that.",{}],
+['g-short',"'I'm hungry.' – 'So ___ I.'",["do","am","have","can"],1,"I'm (be) → So am I.",{}],
+['g-pastcont',"While Mum ___ dinner, Dad was washing the car.",["cooked","was cooking","is cooking","cooks"],1,"Hai việc cùng đang diễn ra (while) → was cooking.",{}],
+['g-pastcont',"It ___ when we left the house.",["was raining","rained","is raining","rains"],0,"Bối cảnh đang diễn ra khi việc khác xảy ra → was raining.",{}],
+['g-edng',"The ending of the story was very ___. I didn't expect it!",["surprised","surprising","surprise","surprises"],1,"Sự việc gây ngạc nhiên → surprising.",{}],
+['v-tech',"I need to ___ my tablet. The battery is low.",["charge","download","print","type"],0,"charge = sạc pin.",{}],
+['v-tech',"Don't tell anyone your ___. Keep it secret.",["password","screen","keyboard","website"],0,"password = mật khẩu.",{}],
+['v-tech',"You can ___ the photo and send it to Grandma.",["print","copy down","save","charge"],2,"save = lưu lại (ảnh, tệp).",{}],
+['v-tech',"I watched a video ___ about how to make kites.",["online","offline","inline","outline"],0,"online = trên mạng.",{}],
+['v-appliance',"Put the milk in the ___ to keep it cold.",["oven","fridge","kettle","microwave"],1,"fridge = tủ lạnh.",{}],
+['v-appliance',"We use a ___ to boil water for tea.",["kettle","toaster","dishwasher","fan"],0,"kettle = ấm đun nước.",{}],
+['v-appliance',"It's so hot. Can you turn on the ___?",["heater","fan","iron","lamp"],1,"fan = quạt.",{}],
+['v-festival',"At Tet, children get lucky money in red ___.",["envelopes","boxes","bags","letters"],0,"red envelopes = bao lì xì.",{}],
+['v-festival',"At the Mid-Autumn Festival, we eat ___ cakes.",["moon","sun","star","birthday"],0,"mooncakes = bánh trung thu.",{}],
+['v-festival',"On Christmas Eve, people often ___ the tree with lights.",["decorate","cook","paint","build"],0,"decorate = trang trí.",{}],
+['v-media',"My favourite ___ is a comedy about a funny family.",["film","author","stage","channel news"],0,"film = bộ phim (comedy = phim hài).",{}],
+['v-media',"The ___ of Harry Potter is J.K. Rowling.",["actor","author","singer","reader"],1,"author = tác giả.",{}],
+['v-media',"We bought ___ for the concert online.",["tickets","prices","stages","songs"],0,"tickets = vé.",{}],
+['v-nature',"We must not cut down the trees in the ___.",["forest","desert","ocean","sky"],0,"forest = rừng.",{}],
+['v-nature',"Please put plastic bottles in the ___ bin.",["recycling","rubbish only","cooking","washing"],0,"recycling bin = thùng tái chế.",{}],
+['v-nature',"A ___ is a very high hill.",["valley","mountain","river","field"],1,"mountain = núi.",{}],
+['v-social',"'I'm sorry I'm late.' – '___'",["That's all right.","You're welcome.","Congratulations!","Good luck!"],0,"Đáp lại lời xin lỗi: That's all right / No problem.",{}],
+['v-social',"'I passed my exam!' – '___'",["Never mind.","Congratulations!","Bless you!","Excuse me."],1,"Chúc mừng ai đó → Congratulations!",{}],
+['v-social',"'Thank you for your help.' – '___'",["You're welcome.","I'm sorry.","Of course not.","Good idea."],0,"Đáp lại lời cảm ơn → You're welcome.",{}]);
 const QS=Q.map((r,i)=>({id:'q'+i,tag:r[0],q:r[1],o:r[2],a:r[3],ex:r[4],x:r[5]||{}}));
 const VOC={
 'v-family':[['uncle','chú, bác, cậu'],['aunt','cô, dì'],['cousin','anh chị em họ'],['grandparents','ông bà'],['daughter','con gái'],['son','con trai'],['parents','bố mẹ'],['twin','anh chị em sinh đôi']],
@@ -4432,7 +4577,7 @@ function pcPage(){const g=PROC.find(x=>x.id===PC.id),st=g.steps[PC.i],b=pcBest(p
   return `<div class="qhead"><button class="btn ghost sm" data-act="pcback">← Các bài</button><b>${g.ic} ${esc(g.vi)} · <i>${esc(g.en)}</i></b><span class="note">Bước ${PC.i+1}/${g.steps.length}</span></div>
   <div class="box prbox"><div class="pcscene" style="background:${g.bg}"><span class="pcno">${PC.i+1}</span><div class="pcem">${st[0]}</div></div>
   <div class="prs">${prShow(st[1],R&&R.hit,false)}</div><p class="note" style="text-align:center;margin:4px 0 10px">${esc(st[2])}</p>
-  <div class="qact" style="justify-content:center"><button class="btn ghost" data-act="pcplay" data-r="0.9">🔊 Nghe mẫu</button><button class="btn ghost" data-act="pcplay" data-r="0.7">🐢 Nghe chậm</button>
+  <div class="qact" style="justify-content:center"><button class="btn ghost" data-act="pcplay" data-r="0.9">🔊 Nghe câu này</button><button class="btn ghost" data-act="pcplay" data-r="0.7">🐢 Nghe chậm</button><button class="btn ghost" data-act="pcall">📜 Nghe cả bài</button>
   ${lis?'<button class="btn spmic on" data-act="pcstop">✅ Đọc xong</button>':'<button class="btn spmic" data-act="pcrec">🎤 Đọc to</button>'}</div>
   <div id="pclive">${pcLive()}</div>${R&&!lis?prResult(R):''}${!R&&num(b[PC.i])?`<p class="note" style="text-align:center">Điểm cao nhất của em ở bước này: ${num(b[PC.i])}%</p>`:''}</div>
   <div class="pcstrip">${g.steps.map((s,i)=>{const v=num(b[i]);return `<button class="pcth${i===PC.i?' cur':''} ${v>=70?'good':v>=40?'mid':v?'weak':''}" data-act="pcstep" data-i="${i}" style="background:${g.bg}"><span>${s[0]}</span><small>${i+1}${v?' · '+v+'%':''}</small></button>`}).join('')}</div>
@@ -4591,6 +4736,396 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .vtl.used{opacity:.25;box-shadow:none}.vtl.bad{background:#ffa8a8;box-shadow:0 4px 0 #e03131;animation:vshake .35s}@keyframes vshake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .bbox{margin-bottom:22px;border-left:5px solid #f08c00}.bbox.lock{opacity:.85}
 </style>`);
+/* ---------- Đợt 3: giọng đọc AI (Cloudflare), ngữ điệu tự nhiên, trang Inside, bài đọc to giới thiệu, luyện âm khó ---------- */
+const AIV=[['pandora','👩 Cô Pandora'],['draco','👨 Thầy Draco'],['thalia','👩 Cô Thalia'],['apollo','👨 Thầy Apollo'],['web','💻 Giọng máy']];
+const aiV=()=>{try{const v=localStorage.getItem('ket_aiv');if(AIV.some(x=>x[0]===v))return v}catch(e){}return 'pandora'};
+const AIS={off:0,why:'',gen:0,el:null,res:null,mem:new Map()};
+const aiSplit=t=>(String(t).replace(/\s+/g,' ').trim().match(/[^.!?]+[.!?]+['")]*|[^.!?]+$/g)||[String(t)]).map(s=>s.trim()).filter(Boolean);
+function aiEl(){if(!AIS.el){AIS.el=new Audio();AIS.el.preload='auto'}return AIS.el}
+function aiUnlock(){const a=aiEl();if(AIS.ok)return;AIS.ok=1;try{const n=800,b=new ArrayBuffer(44+n*2),d=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');d.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,16000,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n*2,true);
+  a.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));a.play().catch(()=>{})}catch(e){}}
+async function aiClip(text,sp){const k=sp+'|'+text;if(AIS.mem.has(k))return AIS.mem.get(k);
+  const url='https://ket-tts.local/v1/'+sp+'/'+encodeURIComponent(text);let blob=null,c=null;
+  try{if(window.caches){c=await caches.open('ket-tts-v1');const h=await c.match(url);if(h)blob=await h.blob()}}catch(e){}
+  if(!blob){if(AIS.off>Date.now()||typeof window.KET_TTS!=='function')return null;
+    const r=await window.KET_TTS(text,sp).catch(()=>({err:'network'}));
+    if(!r||r.err||!r.size){const why=r&&r.err||'tts';AIS.why=why;AIS.off=Date.now()+(why==='rate_limited'?30*60e3:why==='network'?60e3:6*3600e3);return null}
+    blob=r;try{if(c)await c.put(url,new Response(blob,{headers:{'Content-Type':'audio/mpeg'}}))}catch(e){}}
+  const u=URL.createObjectURL(blob);AIS.mem.set(k,u);return u}
+function aiStop(){AIS.gen++;try{if(AIS.el)AIS.el.pause()}catch(e){}if(AIS.res){const r=AIS.res;AIS.res=null;r()}}
+async function aiPlay(text,rate){const g=++AIS.gen,sp=aiV();if(sp==='web')return false;const parts=aiSplit(text);if(!parts.length)return false;
+  const urls=[aiClip(parts[0],sp)];const first=await urls[0];if(!first||g!==AIS.gen)return !!first;
+  parts.slice(1).forEach(p=>urls.push(aiClip(p,sp)));
+  for(let i=0;i<urls.length;i++){const u=await urls[i];if(g!==AIS.gen)return true;if(!u){webSay(parts.slice(i).join(' '),rate);return true}
+    await new Promise(res=>{const a=aiEl();AIS.res=res;a.onended=a.onerror=()=>{AIS.res=null;res()};a.src=u;a.playbackRate=Math.max(.5,Math.min(1.5,rate/.9));try{a.preservesPitch=true}catch(e){}a.play().catch(()=>{AIS.res=null;res()})});
+    if(g!==AIS.gen)return true;if(i<urls.length-1)await new Promise(r=>setTimeout(r,180))}
+  return true}
+/* Giọng máy: đọc liền mạch, giữ cao độ tự nhiên (không nâng giọng, không lên xuống nhân tạo) */
+function webSay(text,rate){const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const male=/draco|apollo/.test(aiV()),v=bestVoice(male?'m':'f');
+  aiSplit(text).forEach(p=>{const u=new SpeechSynthesisUtterance(p);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=Math.max(.5,Math.min(1.3,rate||.9));u.pitch=1;ss.speak(u)})}
+prSay=function(text,rate){if(window.speechSynthesis)speechSynthesis.cancel();aiStop();aiUnlock();aiPlay(prPlain(text),rate||.9).then(ok=>{if(!ok)webSay(prPlain(text),rate||.9)})};
+{const _vs=voStart;voStart=function(){aiStop();return _vs.apply(this,arguments)}}
+window.addEventListener('hashchange',aiStop);
+function aiNote(){const sp=aiV();if(sp==='web')return 'Đang dùng giọng của trình duyệt.';
+  if(AIS.off>Date.now())return AIS.why==='auth'?'Đăng nhập tài khoản lớp để nghe giọng AI; lúc này đang dùng giọng máy.':AIS.why==='rate_limited'?'Hôm nay giọng AI đã hết lượt cho câu mới, đang dùng giọng máy (câu đã nghe rồi vẫn phát giọng AI).':'Giọng AI chưa bật trên máy chủ, đang dùng giọng máy.';
+  return 'Giọng AI đọc tự nhiên, có lên xuống giọng như người thật. Câu nghe lần đầu cần 1–2 giây để tải, lần sau phát ngay.'}
+prVoices=function(){const cv=aiV();return `<div class="spbv" style="justify-content:center;flex-wrap:wrap"><span class="note">Giọng đọc mẫu:</span> ${AIV.map(([v,l])=>`<button class="chip ${v===cv?'on':''}" data-act="aiv" data-v="${v}">${l}</button>`).join('')}</div>
+  <p class="note" style="text-align:center;margin:0 0 8px">${aiNote()}</p>`};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="aiv"]');if(!b)return;try{localStorage.setItem('ket_aiv',b.dataset.v)}catch(x){}AIS.off=0;render();
+  const g=PROC.find(x=>x.id===PC.id),pr=PRON.find(x=>x.id===PR.g);prSay(cur==='proc'&&g?g.steps[PC.i][1]:pr?prPlain(pr.s[PR.i][0]).split(/(?<=[.!?])\s/)[0]:"Hello! Nice to meet you.",.9)});
+
+/* ---------- Bài đọc to: chia nhóm, thêm bài giới thiệu ---------- */
+const PCAT=[['home','🍳','Việc nhà và nấu ăn'],['life','🏃','Một ngày của em: học, chơi, thể thao'],['hcm','🏙️','Khám phá TP. Hồ Chí Minh'],['hp','⚡','Thế giới Harry Potter'],['pet','🐾','Thú cưng'],['food','🍜','Món ngon']];
+const PHOME='pancake banana salad dishes room plants laundry smoothie springroll eggsandwich noodles lemonade cookies table pet market';
+PROC.push(
+{id:'benthanh',cat:'hcm',ic:'🏪',vi:'Chợ Bến Thành',en:'Ben Thanh Market',bg:'#fff0e6',steps:[
+ ['🏪🕰️','Ben Thanh Market is one of the most famous places in Ho Chi Minh City.','Chợ Bến Thành là một trong những nơi nổi tiếng nhất TP. Hồ Chí Minh.'],
+ ['📅','It is more than one hundred years old.','Chợ đã hơn một trăm năm tuổi.'],
+ ['🕰️🚪','There is a big clock above the main gate.','Có một chiếc đồng hồ lớn phía trên cổng chính.'],
+ ['👕🎁','Inside, you can buy clothes, shoes and souvenirs.','Bên trong, bạn có thể mua quần áo, giày dép và quà lưu niệm.'],
+ ['🍜🥭','There are also many stalls with tasty food and fresh fruit.','Cũng có nhiều quầy bán đồ ăn ngon và trái cây tươi.'],
+ ['🗣️💰','People often talk about the price before they buy something.','Mọi người thường trả giá trước khi mua.'],
+ ['📸😊','Tourists love taking photos in front of the market.','Khách du lịch rất thích chụp ảnh trước chợ.']],
+ words:[['famous','nổi tiếng'],['gate','cổng'],['souvenir','quà lưu niệm'],['stall','quầy hàng'],['price','giá'],['tourist','khách du lịch']]},
+{id:'notredame',cat:'hcm',ic:'⛪',vi:'Nhà thờ Đức Bà',en:'Notre-Dame Cathedral',bg:'#ffe9e3',steps:[
+ ['⛪','Notre-Dame Cathedral is a beautiful old church in the city centre.','Nhà thờ Đức Bà là một nhà thờ cổ rất đẹp ở trung tâm thành phố.'],
+ ['🧱🇫🇷','It was built by the French more than one hundred and forty years ago.','Nhà thờ được người Pháp xây hơn một trăm bốn mươi năm trước.'],
+ ['🧱❤️','The red bricks came all the way from France.','Những viên gạch đỏ được mang từ tận nước Pháp sang.'],
+ ['🔔🔔','It has two tall towers with bells inside.','Nhà thờ có hai tháp cao, bên trong có chuông.'],
+ ['🗿🌳','In front of the church, there is a white statue and a small garden.','Trước nhà thờ có một bức tượng trắng và một khu vườn nhỏ.'],
+ ['📮✉️','Next to it, there is an old post office with a yellow front.','Bên cạnh là bưu điện cổ với mặt tiền màu vàng.'],
+ ['📸','Many families come here to take wedding and holiday photos.','Nhiều gia đình đến đây chụp ảnh cưới và ảnh ngày lễ.']],
+ words:[['cathedral','nhà thờ lớn'],['church','nhà thờ'],['brick','gạch'],['tower','tháp'],['bell','chuông'],['statue','bức tượng']]},
+{id:'palace',cat:'hcm',ic:'🏛️',vi:'Dinh Độc Lập',en:'Independence Palace',bg:'#e9f4ff',steps:[
+ ['🏛️','Independence Palace is a large building with a big green garden.','Dinh Độc Lập là một toà nhà lớn có khu vườn xanh rộng.'],
+ ['📅','On the thirtieth of April, 1975, a tank drove through its gate.','Ngày 30 tháng 4 năm 1975, một chiếc xe tăng đã húc qua cổng dinh.'],
+ ['🕊️','After that day, the war ended and the country was united.','Sau ngày đó, chiến tranh kết thúc và đất nước thống nhất.'],
+ ['🚪🪑','Today, it is a museum, and visitors can walk through many rooms.','Ngày nay, đây là bảo tàng và khách có thể đi qua nhiều căn phòng.'],
+ ['🚁','There is an old helicopter on the roof.','Có một chiếc trực thăng cũ trên mái.'],
+ ['📻🗺️','Under the building, you can see old radios and maps.','Dưới tầng hầm, bạn có thể thấy những chiếc radio và bản đồ cũ.'],
+ ['📚','It is a great place to learn about the history of Vietnam.','Đây là nơi tuyệt vời để tìm hiểu lịch sử Việt Nam.']],
+ words:[['palace','dinh, cung điện'],['tank','xe tăng'],['museum','bảo tàng'],['visitor','khách tham quan'],['helicopter','trực thăng'],['history','lịch sử']]},
+{id:'saigonzoo',cat:'hcm',ic:'🦒',vi:'Thảo Cầm Viên',en:'Saigon Zoo and Botanical Gardens',bg:'#eaf8e6',steps:[
+ ['🦒🌳','Saigon Zoo and Botanical Gardens is one of the oldest zoos in the world.','Thảo Cầm Viên Sài Gòn là một trong những vườn thú lâu đời nhất thế giới.'],
+ ['📅','It opened more than one hundred and fifty years ago.','Vườn thú mở cửa cách đây hơn một trăm năm mươi năm.'],
+ ['🐘🐯','You can see elephants, tigers, giraffes and hippos there.','Ở đó bạn có thể xem voi, hổ, hươu cao cổ và hà mã.'],
+ ['🌳🌺','There are also very old trees and a lovely orchid garden.','Còn có những cây cổ thụ và một vườn hoa lan rất đẹp.'],
+ ['🧺','Families often have picnics on the grass at the weekend.','Các gia đình thường dã ngoại trên bãi cỏ vào cuối tuần.'],
+ ['🚫🍪','Please do not feed the animals, because it can make them sick.','Xin đừng cho thú ăn, vì có thể làm chúng bị ốm.'],
+ ['😊','It is a fun and quiet place in the busy city.','Đây là nơi vui và yên tĩnh giữa thành phố nhộn nhịp.']],
+ words:[['zoo','vườn thú'],['botanical garden','vườn bách thảo'],['giraffe','hươu cao cổ'],['hippo','hà mã'],['orchid','hoa lan'],['feed','cho ăn']]},
+{id:'nguyenhue',cat:'hcm',ic:'⛲',vi:'Phố đi bộ Nguyễn Huệ',en:'Nguyen Hue Walking Street',bg:'#e6f7ff',steps:[
+ ['🚶‍♀️🌃','Nguyen Hue Walking Street is a wide street for walking, with no cars.','Phố đi bộ Nguyễn Huệ là con phố rộng dành cho người đi bộ, không có ô tô.'],
+ ['🏛️','At one end, there is the beautiful yellow City Hall.','Ở một đầu phố là toà nhà Uỷ ban thành phố màu vàng rất đẹp.'],
+ ['🌊','At the other end, you can see the Saigon River.','Ở đầu kia, bạn có thể nhìn thấy sông Sài Gòn.'],
+ ['⛲🎶','In the evening, the fountain dances to music.','Buổi tối, đài phun nước nhảy múa theo nhạc.'],
+ ['🛹🎤','Young people skate, sing and dance here at the weekend.','Cuối tuần, các bạn trẻ trượt ván, hát và nhảy ở đây.'],
+ ['🌸🧧','Before Tet, the street is full of flowers.','Trước Tết, con phố ngập tràn hoa.'],
+ ['🍦','I like walking here with my family and eating ice cream.','Em thích đi dạo ở đây cùng gia đình và ăn kem.']],
+ words:[['wide','rộng'],['City Hall','toà thị chính'],['river','sông'],['fountain','đài phun nước'],['skate','trượt ván, trượt patin'],['full of','đầy']]},
+{id:'landmark',cat:'hcm',ic:'🏙️',vi:'Toà nhà Landmark 81',en:'Landmark 81',bg:'#eef0ff',steps:[
+ ['🏙️','Landmark 81 is the tallest building in Vietnam.','Landmark 81 là toà nhà cao nhất Việt Nam.'],
+ ['🔢','As its name says, it has eighty-one floors.','Đúng như tên gọi, toà nhà có tám mươi mốt tầng.'],
+ ['🌊','It stands next to the Saigon River.','Toà nhà nằm cạnh sông Sài Gòn.'],
+ ['🛗⬆️','A very fast lift takes visitors to the top.','Một chiếc thang máy rất nhanh đưa khách lên tầng cao nhất.'],
+ ['🔭🌆','From the top, you can see the whole city.','Từ trên cao, bạn có thể nhìn thấy toàn thành phố.'],
+ ['🛍️⛸️','At the bottom, there is a shopping centre with an ice rink.','Ở tầng dưới có trung tâm mua sắm với sân trượt băng.'],
+ ['✨','At night, the building shines with colourful lights.','Ban đêm, toà nhà lấp lánh ánh đèn nhiều màu.']],
+ words:[['tallest','cao nhất'],['floor','tầng'],['lift','thang máy'],['whole','toàn bộ'],['ice rink','sân trượt băng'],['shine','toả sáng']]},
+{id:'cangio',cat:'hcm',ic:'🐒',vi:'Rừng Cần Giờ',en:'Can Gio Mangrove Forest',bg:'#e3f6ec',steps:[
+ ['🌳🌊','Can Gio is a big mangrove forest near the sea.','Cần Giờ là một khu rừng ngập mặn lớn gần biển.'],
+ ['🚌⏱️','It takes about two hours to get there from the city centre.','Từ trung tâm thành phố đến đó mất khoảng hai tiếng.'],
+ ['🌿💧','Mangrove trees can grow in salty water.','Cây đước có thể mọc trong nước mặn.'],
+ ['🐒','On Monkey Island, hundreds of monkeys live in the trees.','Trên Đảo Khỉ, hàng trăm con khỉ sống trên cây.'],
+ ['🎒⚠️','Be careful, because the monkeys sometimes take people\'s bags!','Hãy cẩn thận, vì đôi khi khỉ giật túi của mọi người!'],
+ ['🚤🐊','You can also go on a boat and see crocodiles.','Bạn cũng có thể đi thuyền và xem cá sấu.'],
+ ['🌍💚','The forest is very important because it protects the city from storms.','Khu rừng rất quan trọng vì nó che chắn thành phố khỏi bão.']],
+ words:[['mangrove','cây ngập mặn (đước, sú, vẹt)'],['salty','mặn'],['island','đảo'],['careful','cẩn thận'],['crocodile','cá sấu'],['protect','bảo vệ']]},
+{id:'damsen',cat:'hcm',ic:'🎢',vi:'Công viên Đầm Sen',en:'Dam Sen Park',bg:'#fff3d6',steps:[
+ ['🎢','Dam Sen is a big park with lots of fun things to do.','Đầm Sen là một công viên lớn có rất nhiều trò vui.'],
+ ['🎡🎠','There are exciting rides like a roller coaster and a big wheel.','Có những trò chơi hấp dẫn như tàu lượn siêu tốc và vòng quay lớn.'],
+ ['🏊‍♂️💦','Next to it, there is a water park with long slides.','Bên cạnh là công viên nước với những đường trượt dài.'],
+ ['🚣','You can take a boat on the lake and feed the fish.','Bạn có thể đi thuyền trên hồ và cho cá ăn.'],
+ ['🦕🌸','There are also gardens, birds and big animal models.','Còn có vườn hoa, chim và mô hình thú khổng lồ.'],
+ ['🎉','On holidays, the park has shows and music.','Vào ngày lễ, công viên có biểu diễn và âm nhạc.'],
+ ['😆','My favourite ride is the roller coaster because it is so fast!','Trò em thích nhất là tàu lượn siêu tốc vì nó rất nhanh!']],
+ words:[['ride','trò chơi (ngồi lên)'],['roller coaster','tàu lượn siêu tốc'],['big wheel','vòng quay'],['slide','cầu trượt'],['lake','hồ'],['model','mô hình']]},
+{id:'hpbooks',cat:'hp',ic:'📚',vi:'Bộ truyện Harry Potter',en:'The Harry Potter books',bg:'#f3eaff',steps:[
+ ['📚','Harry Potter is a series of seven books.','Harry Potter là một bộ truyện gồm bảy cuốn.'],
+ ['✍️🇬🇧','The books were written by J.K. Rowling, a writer from Britain.','Bộ truyện do J.K. Rowling, một nhà văn người Anh, viết.'],
+ ['📅','The first book came out in nineteen ninety-seven.','Cuốn đầu tiên ra đời năm 1997.'],
+ ['⚡👦','The stories are about a boy wizard called Harry.','Truyện kể về một cậu bé phù thuỷ tên là Harry.'],
+ ['🎂🦉','On his eleventh birthday, Harry learns that he can do magic.','Vào sinh nhật lần thứ mười một, Harry biết mình có phép thuật.'],
+ ['🎬','The books were also made into eight popular films.','Bộ truyện cũng được dựng thành tám bộ phim nổi tiếng.'],
+ ['🌍❤️','Millions of children around the world love reading them.','Hàng triệu trẻ em trên thế giới thích đọc bộ truyện này.']],
+ words:[['series','bộ (truyện, phim)'],['writer','nhà văn'],['wizard','phù thuỷ (nam)'],['magic','phép thuật'],['popular','được yêu thích'],['million','triệu']]},
+{id:'hogwarts',cat:'hp',ic:'🏰',vi:'Trường Hogwarts',en:'Hogwarts School',bg:'#efe8ff',steps:[
+ ['🏰','Hogwarts is a school of magic in a big old castle.','Hogwarts là một trường dạy phép thuật trong toà lâu đài cổ.'],
+ ['🚂❤️','Students go there on a red train called the Hogwarts Express.','Học sinh đến trường bằng chuyến tàu đỏ tên là Hogwarts Express.'],
+ ['🧱9¾','The train leaves from platform nine and three-quarters.','Tàu khởi hành từ sân ga chín và ba phần tư.'],
+ ['🏠🏠🏠🏠','At school, the students are put into four houses.','Ở trường, học sinh được chia vào bốn nhà.'],
+ ['🦁','Harry\'s house is Gryffindor, and its animal is a lion.','Nhà của Harry là Gryffindor, con vật biểu tượng là sư tử.'],
+ ['🪜🖼️','The castle has moving stairs and talking pictures.','Lâu đài có cầu thang biết di chuyển và những bức tranh biết nói.'],
+ ['🦉✉️','Letters do not come by post. They come by owl!','Thư không đến qua bưu điện. Thư đến bằng cú!']],
+ words:[['castle','lâu đài'],['student','học sinh'],['platform','sân ga'],['house','nhà (đội trong trường)'],['stairs','cầu thang'],['owl','con cú']]},
+{id:'hpfriends',cat:'hp',ic:'🧙',vi:'Harry và những người bạn',en:'Harry and his friends',bg:'#fff0f6',steps:[
+ ['👓⚡','Harry has black hair, round glasses and a scar on his forehead.','Harry có tóc đen, đeo kính tròn và có một vết sẹo trên trán.'],
+ ['🧑‍🦰','His best friend Ron has red hair and a big, friendly family.','Bạn thân Ron có tóc đỏ và một gia đình đông người, thân thiện.'],
+ ['📖🧠','Hermione is very clever and she loves reading books.','Hermione rất thông minh và rất thích đọc sách.'],
+ ['🤝','The three friends always help each other when there is danger.','Ba người bạn luôn giúp đỡ nhau khi gặp nguy hiểm.'],
+ ['🧔🐉','Hagrid is a very big, kind man who looks after the animals.','Hagrid là một người đàn ông to lớn, tốt bụng, chăm sóc các con vật.'],
+ ['🦉','Harry has a white owl called Hedwig.','Harry có một con cú trắng tên là Hedwig.'],
+ ['💪❤️','The stories show us that friends make us brave.','Những câu chuyện cho thấy bạn bè giúp chúng ta can đảm hơn.']],
+ words:[['glasses','kính mắt'],['scar','vết sẹo'],['forehead','trán'],['clever','thông minh'],['danger','nguy hiểm'],['brave','dũng cảm']]},
+{id:'quidditch',cat:'hp',ic:'🧹',vi:'Môn Quidditch và các lớp phép thuật',en:'Quidditch and magic lessons',bg:'#fff8db',steps:[
+ ['🧹','Quidditch is a sport that wizards play on flying broomsticks.','Quidditch là môn thể thao các phù thuỷ chơi trên chổi bay.'],
+ ['7️⃣','Each team has seven players.','Mỗi đội có bảy cầu thủ.'],
+ ['🟡🪽','The Seeker tries to catch a tiny golden ball with wings.','Tầm thủ cố bắt một quả bóng vàng nhỏ xíu có cánh.'],
+ ['🏆','Harry is a very good Seeker for his team.','Harry là một Tầm thủ rất giỏi của đội mình.'],
+ ['🧪','In class, students learn how to make potions.','Trong lớp, học sinh học cách pha chế độc dược.'],
+ ['🪄✨','They use a wand to do spells.','Các bạn dùng đũa phép để làm phép.'],
+ ['🙋‍♀️','If I could study at Hogwarts, I would choose flying lessons!','Nếu được học ở Hogwarts, em sẽ chọn lớp học bay!']],
+ words:[['sport','môn thể thao'],['broomstick','cây chổi'],['team','đội'],['catch','bắt'],['potion','thuốc, độc dược'],['wand','đũa phép']]},
+{id:'dog',cat:'pet',ic:'🐶',vi:'Chú chó',en:'Dogs',bg:'#fff1e0',steps:[
+ ['🐶❤️','Dogs are friendly and loyal pets.','Chó là thú cưng thân thiện và trung thành.'],
+ ['🦮🌳','They need to go for a walk every day.','Chúng cần được dắt đi dạo mỗi ngày.'],
+ ['🥩💧','You should give your dog good food and fresh water.','Bạn nên cho chó ăn thức ăn tốt và nước sạch.'],
+ ['🎾','Most dogs love playing with a ball.','Hầu hết các chú chó đều thích chơi bóng.'],
+ ['👂🏠','They can hear very well, so they are good at guarding the house.','Chúng nghe rất tốt nên giỏi canh nhà.'],
+ ['🛁','You need to wash and brush your dog\'s fur.','Bạn cần tắm và chải lông cho chó.'],
+ ['🩺','Take your dog to the vet when it is sick.','Hãy đưa chó đến bác sĩ thú y khi nó bị ốm.']],
+ words:[['loyal','trung thành'],['go for a walk','đi dạo'],['fresh','tươi, sạch'],['guard','canh giữ'],['fur','lông (thú)'],['vet','bác sĩ thú y']]},
+{id:'cat',cat:'pet',ic:'🐱',vi:'Chú mèo',en:'Cats',bg:'#f4f0ff',steps:[
+ ['🐱','Cats are quiet and clean pets.','Mèo là thú cưng yên lặng và sạch sẽ.'],
+ ['😴','They sleep for about fifteen hours a day!','Chúng ngủ khoảng mười lăm tiếng mỗi ngày!'],
+ ['👅','Cats wash themselves with their tongues.','Mèo tự làm sạch mình bằng lưỡi.'],
+ ['🧶','They love chasing toys and climbing high places.','Chúng thích đuổi bắt đồ chơi và trèo lên chỗ cao.'],
+ ['🌙👀','Cats can see well in the dark.','Mèo có thể nhìn rõ trong bóng tối.'],
+ ['😺🔊','When a cat is happy, it purrs softly.','Khi vui, mèo kêu gừ gừ khe khẽ.'],
+ ['🐟','Give your cat cat food, not too much fish or milk.','Hãy cho mèo ăn thức ăn cho mèo, đừng cho quá nhiều cá hay sữa.']],
+ words:[['quiet','yên lặng'],['tongue','cái lưỡi'],['chase','đuổi theo'],['climb','trèo'],['dark','bóng tối'],['purr','kêu gừ gừ']]},
+{id:'hamster',cat:'pet',ic:'🐹',vi:'Chuột hamster',en:'Hamsters',bg:'#fff6e8',steps:[
+ ['🐹','Hamsters are small, soft and very cute.','Hamster nhỏ, mềm và rất đáng yêu.'],
+ ['🏠','They live in a cage with a wheel and a little house.','Chúng sống trong lồng có bánh xe và một ngôi nhà nhỏ.'],
+ ['🌙🏃','Hamsters sleep in the day and run on their wheel at night.','Hamster ngủ ban ngày và chạy trên bánh xe vào ban đêm.'],
+ ['🌻🥕','They eat seeds, grains and small pieces of vegetables.','Chúng ăn hạt, ngũ cốc và những miếng rau nhỏ.'],
+ ['😮','They keep food in their cheeks, so their faces look fat!','Chúng giữ thức ăn trong má, nên mặt trông rất phúng phính!'],
+ ['🤲','Hold your hamster gently with two hands.','Hãy cầm hamster nhẹ nhàng bằng hai tay.'],
+ ['🧹','Clean the cage once a week.','Dọn lồng mỗi tuần một lần.']],
+ words:[['cage','cái lồng'],['wheel','bánh xe'],['seed','hạt'],['cheek','má'],['gently','nhẹ nhàng'],['once a week','mỗi tuần một lần']]},
+{id:'rabbit',cat:'pet',ic:'🐰',vi:'Thỏ',en:'Rabbits',bg:'#eefae8',steps:[
+ ['🐰','Rabbits have long ears and short, fluffy tails.','Thỏ có tai dài và đuôi ngắn, bông xù.'],
+ ['🦘','They are very good at jumping.','Chúng nhảy rất giỏi.'],
+ ['🥬🌾','Rabbits eat grass, hay and green vegetables.','Thỏ ăn cỏ, cỏ khô và rau xanh.'],
+ ['🦷','Their teeth never stop growing, so they need to chew a lot.','Răng của thỏ không bao giờ ngừng mọc, nên chúng cần gặm nhiều.'],
+ ['🤫','Rabbits are shy, so speak to them quietly.','Thỏ nhút nhát, nên hãy nói chuyện với chúng nhẹ nhàng.'],
+ ['🏡🌿','They need a big space to run and play.','Chúng cần chỗ rộng để chạy và chơi.'],
+ ['👯','Rabbits are happier when they live with a friend.','Thỏ vui hơn khi sống cùng một bạn.']],
+ words:[['fluffy','bông xù'],['tail','cái đuôi'],['hay','cỏ khô'],['chew','nhai, gặm'],['shy','nhút nhát'],['space','khoảng trống']]},
+{id:'goldfish',cat:'pet',ic:'🐠',vi:'Cá vàng',en:'Goldfish',bg:'#e3f3ff',steps:[
+ ['🐠','Goldfish are easy pets for children.','Cá vàng là thú cưng dễ nuôi cho trẻ em.'],
+ ['🫙💧','They live in a tank full of clean water.','Chúng sống trong bể đầy nước sạch.'],
+ ['🧂🍽️','Feed them a little fish food once or twice a day.','Cho cá ăn một chút thức ăn mỗi ngày một hoặc hai lần.'],
+ ['⚠️','Too much food can make the water dirty.','Cho ăn quá nhiều có thể làm nước bẩn.'],
+ ['🌿🪨','Put some plants and stones in the tank.','Thả vài cây thuỷ sinh và sỏi vào bể.'],
+ ['🔄','Change some of the water every week.','Thay một phần nước mỗi tuần.'],
+ ['😌','Watching goldfish swim can make you feel calm.','Ngắm cá vàng bơi có thể giúp bạn thấy bình tĩnh.']],
+ words:[['easy','dễ'],['tank','bể (cá)'],['feed','cho ăn'],['dirty','bẩn'],['stone','hòn sỏi, đá'],['calm','bình tĩnh']]},
+{id:'turtle',cat:'pet',ic:'🐢',vi:'Rùa',en:'Turtles',bg:'#eaf7ea',steps:[
+ ['🐢','Turtles carry a hard shell on their backs.','Rùa mang một chiếc mai cứng trên lưng.'],
+ ['🏠','When they are scared, they hide inside their shells.','Khi sợ, chúng rụt vào trong mai.'],
+ ['🐌','Turtles move slowly on land, but some swim very well.','Rùa đi chậm trên cạn, nhưng một số loài bơi rất giỏi.'],
+ ['☀️','They like lying in the sun to keep warm.','Chúng thích nằm phơi nắng để giữ ấm.'],
+ ['🥬🐛','Pet turtles eat vegetables, fruit and small insects.','Rùa nuôi ăn rau, trái cây và côn trùng nhỏ.'],
+ ['🎂','Some turtles can live for more than fifty years.','Một số loài rùa có thể sống hơn năm mươi năm.'],
+ ['🧼','Always wash your hands after you touch a turtle.','Luôn rửa tay sau khi chạm vào rùa.']],
+ words:[['shell','mai, vỏ'],['scared','sợ hãi'],['hide','trốn'],['slowly','chậm chạp'],['insect','côn trùng'],['touch','chạm']]},
+{id:'pho',cat:'food',ic:'🍜',vi:'Phở',en:'Pho',bg:'#fff4e3',steps:[
+ ['🍜🇻🇳','Pho is a famous noodle soup from Vietnam.','Phở là món bún nước nổi tiếng của Việt Nam.'],
+ ['🍲⏰','The soup is cooked for many hours with beef bones.','Nước dùng được ninh nhiều giờ với xương bò.'],
+ ['⭐🫚','Cooks add onion, ginger and star anise to make it smell good.','Đầu bếp cho hành, gừng và hoa hồi để nước dùng thơm.'],
+ ['🥩🐔','You can choose beef or chicken.','Bạn có thể chọn phở bò hoặc phở gà.'],
+ ['🌿🍋','People add fresh herbs, lime and a little chilli.','Mọi người thêm rau thơm, chanh và một chút ớt.'],
+ ['🌅','Many Vietnamese people eat pho for breakfast.','Nhiều người Việt ăn phở vào bữa sáng.'],
+ ['😋','A hot bowl of pho is perfect on a rainy day.','Một bát phở nóng thật tuyệt vào ngày mưa.']],
+ words:[['noodle soup','món nước có sợi'],['beef','thịt bò'],['bone','xương'],['ginger','gừng'],['herbs','rau thơm'],['lime','chanh']]},
+{id:'banhmi',cat:'food',ic:'🥖',vi:'Bánh mì',en:'Banh mi',bg:'#fff8e1',steps:[
+ ['🥖','Banh mi is a Vietnamese sandwich in a crispy bread roll.','Bánh mì là món kẹp kiểu Việt Nam trong ổ bánh mì giòn.'],
+ ['🇫🇷','The bread came from France a long time ago.','Bánh mì có nguồn gốc từ Pháp từ lâu.'],
+ ['🥩🥚','Inside, there is meat, pâté or eggs.','Bên trong có thịt, pa-tê hoặc trứng.'],
+ ['🥒🥕','Sellers also add cucumber, pickled carrots and herbs.','Người bán còn thêm dưa leo, cà rốt chua và rau thơm.'],
+ ['🌶️','You can ask for chilli sauce if you like spicy food.','Bạn có thể xin thêm tương ớt nếu thích ăn cay.'],
+ ['💵⏱️','It is cheap, quick and easy to eat on the way to school.','Bánh mì rẻ, nhanh và dễ ăn trên đường đến trường.'],
+ ['🌍','Now people all over the world love banh mi.','Giờ đây mọi người trên khắp thế giới yêu thích bánh mì.']],
+ words:[['crispy','giòn'],['roll','ổ bánh'],['cucumber','dưa leo'],['pickled','muối chua'],['spicy','cay'],['cheap','rẻ']]},
+{id:'comtam',cat:'food',ic:'🍚',vi:'Cơm tấm',en:'Broken rice',bg:'#fff1e8',steps:[
+ ['🍚','Com tam is a popular dish in Ho Chi Minh City.','Cơm tấm là món ăn được yêu thích ở TP. Hồ Chí Minh.'],
+ ['🌾','It is made with broken rice, which is soft and a little sweet.','Món này làm từ gạo tấm, mềm và hơi ngọt.'],
+ ['🔥🥩','The pork is grilled over hot charcoal.','Thịt heo được nướng trên than hồng.'],
+ ['🍳','People often eat it with a fried egg on top.','Mọi người thường ăn kèm một quả trứng ốp la ở trên.'],
+ ['🥒🥬','There are also some fresh vegetables on the side.','Bên cạnh còn có một ít rau tươi.'],
+ ['🫗','Pour a little sweet fish sauce on top, and it is ready.','Rưới một chút nước mắm chua ngọt lên là xong.'],
+ ['🙌','I think com tam smells wonderful!','Em thấy cơm tấm thơm tuyệt vời!']],
+ words:[['dish','món ăn'],['broken rice','gạo tấm'],['grill','nướng'],['charcoal','than củi'],['fried egg','trứng ốp la'],['fish sauce','nước mắm']]},
+{id:'banhxeo',cat:'food',ic:'🥞',vi:'Bánh xèo',en:'Sizzling pancake',bg:'#fff9d9',steps:[
+ ['🥞','Banh xeo is a crispy yellow pancake.','Bánh xèo là chiếc bánh vàng giòn.'],
+ ['🔊🍳','Its name comes from the sound it makes in a hot pan.','Tên bánh bắt nguồn từ tiếng xèo xèo trong chảo nóng.'],
+ ['🟡','The yellow colour comes from turmeric.','Màu vàng là nhờ nghệ.'],
+ ['🦐🥩','Inside, there are prawns, pork and bean sprouts.','Bên trong có tôm, thịt heo và giá đỗ.'],
+ ['🥬🌯','People wrap a piece of pancake in lettuce and herbs.','Mọi người cuốn một miếng bánh với xà lách và rau thơm.'],
+ ['🥣','Then they dip it into sweet and sour fish sauce.','Sau đó chấm vào nước mắm chua ngọt.'],
+ ['👨‍👩‍👧','It is a fun dish to share with family and friends.','Đây là món ăn vui để chia sẻ cùng gia đình và bạn bè.']],
+ words:[['pancake','bánh kếp, bánh chiên'],['pan','chảo'],['turmeric','nghệ'],['prawn','tôm'],['bean sprouts','giá đỗ'],['dip','chấm']]},
+{id:'che',cat:'food',ic:'🍧',vi:'Chè',en:'Che, a sweet dessert',bg:'#fdeefa',steps:[
+ ['🍧','Che is a sweet Vietnamese dessert.','Chè là món tráng miệng ngọt của Việt Nam.'],
+ ['🫘🟢','It can be made with beans, jelly, fruit or sticky rice.','Chè có thể làm từ đậu, thạch, trái cây hoặc nếp.'],
+ ['🥥','Many kinds of che have coconut milk on top.','Nhiều loại chè có nước cốt dừa ở trên.'],
+ ['🧊☀️','On hot days, people eat it with crushed ice.','Ngày nóng, mọi người ăn chè với đá bào.'],
+ ['🔥❄️','In winter, some people like hot che.','Vào mùa lạnh, có người thích ăn chè nóng.'],
+ ['🌈','Che ba mau has three colours: red, yellow and green.','Chè ba màu có ba màu: đỏ, vàng và xanh.'],
+ ['😋','It is my favourite snack after school.','Đó là món ăn vặt em thích nhất sau giờ học.']],
+ words:[['dessert','món tráng miệng'],['bean','hạt đậu'],['jelly','thạch'],['sticky rice','gạo nếp'],['coconut milk','nước cốt dừa'],['crushed ice','đá bào']]},
+{id:'pizza',cat:'food',ic:'🍕',vi:'Bánh pizza',en:'Pizza',bg:'#ffece6',steps:[
+ ['🍕🇮🇹','Pizza first came from Italy.','Pizza có nguồn gốc từ nước Ý.'],
+ ['⚪🫓','It has a flat, round base made of bread dough.','Bánh có đế tròn, dẹt làm từ bột mì.'],
+ ['🍅🧀','The cook spreads tomato sauce and cheese on top.','Đầu bếp phết sốt cà chua và phô mai lên trên.'],
+ ['🍄🫑','You can add mushrooms, peppers, ham or anything you like.','Bạn có thể thêm nấm, ớt chuông, giăm bông hoặc bất cứ thứ gì bạn thích.'],
+ ['🔥','The pizza is baked in a very hot oven.','Pizza được nướng trong lò rất nóng.'],
+ ['🔪🍕','Then it is cut into triangle slices.','Sau đó bánh được cắt thành những miếng tam giác.'],
+ ['🎉','We often order pizza for birthday parties.','Chúng em thường gọi pizza cho tiệc sinh nhật.']],
+ words:[['flat','dẹt, phẳng'],['dough','bột nhào'],['spread','phết'],['mushroom','nấm'],['oven','lò nướng'],['slice','miếng, lát']]});
+PROC.forEach(g=>{if(!g.cat)g.cat=PHOME.split(' ').includes(g.id)?'home':'life'});
+(()=>{const n=NAV.find(n=>Array.isArray(n)&&n[0]==='proc');if(n){n[1]='🗣️';n[2]='Đọc to theo tranh'}})();
+pcMenu=function(){const p=pcP();
+  return `<h1>Đọc to theo tranh 🗣️</h1><p class="lead">Mỗi bài có 7 câu kèm tranh: việc nhà, một ngày của em, các địa điểm ở TP. Hồ Chí Minh, Harry Potter, thú cưng và món ngon. Em nghe giọng mẫu, đọc to từng câu, máy chấm độ rõ. Bấm 🤖 để AI góp ý.</p>
+  ${prVoices()}
+  ${PCAT.map(([c,ic,t])=>{const L=PROC.filter(g=>g.cat===c);if(!L.length)return '';return `<h2 style="margin:22px 0 10px">${ic} ${esc(t)} <span class="note">(${L.length} bài)</span></h2><div class="rlg">${L.map(g=>{const b=pcBest(p,g.id),n=g.steps.filter((x,i)=>num(b[i])>=70).length;
+    return `<div class="rlc"><div style="font-size:34px">${g.ic}</div><b>${esc(g.vi)}</b><span class="note">${esc(g.en)}</span><span class="note">${n}/${g.steps.length} câu đạt ≥70%</span><button class="btn sm" data-act="pcgo" data-id="${g.id}">Luyện đọc</button></div>`}).join('')}</div>`}).join('')}`};
+{const _pp=pcPage;pcPage=function(){const h=_pp(),k='<div class="prs">';return h.includes(k)?h.replace('<div class="box prbox">','<div class="box prbox">'+prVoices()):h}}
+
+/* ---------- Luyện âm khó với người Việt ---------- */
+PRON.push(
+{id:'snd-th',ic:'👅',t:'Âm th: /θ/ và /ð/',d:'Đặt đầu lưỡi giữa hai hàm răng rồi thổi hơi. think, three: hơi gió (/θ/). this, mother: rung cổ (/ð/). Đừng đọc thành t, d hay ph.',s:[
+ ["I *think* it's *Thursday*.",'f','Mình nghĩ hôm nay là thứ Năm.'],["*Three* *thin* *thieves*.",'f','Ba tên trộm gầy.'],
+ ["*Thank* you for the *birthday* *present*.",'f','Cảm ơn bạn vì món quà sinh nhật.'],["My *mother* and *father* are *there*.",'f','Bố mẹ mình ở đằng kia.'],
+ ["*This* is my *brother*.",'f','Đây là anh trai mình.'],["*They* go *together* every *weekend*.",'f','Cuối tuần nào họ cũng đi cùng nhau.'],
+ ["I *brush* my *teeth* in the *bathroom*.",'f','Mình đánh răng trong phòng tắm.'],["Is *that* the *third* *math* book?",'r','Đó có phải cuốn sách toán thứ ba không?']]},
+{id:'snd-s',ic:'🐍',t:'Âm cuối -s / -es',d:'Đừng bỏ âm cuối! cats, books: /s/ · dogs, pens: /z/ · buses, watches, oranges: /ɪz/ (thêm một âm tiết).',s:[
+ ["My *sister* *likes* *cats* and *dogs*.",'f','Chị mình thích mèo và chó.'],["He *plays* *games* and *reads* *books*.",'f','Cậu ấy chơi trò chơi và đọc sách.'],
+ ["She *watches* *videos* at *weekends*.",'f','Cuối tuần cô ấy xem video.'],["The *buses* are *full* of *students*.",'f','Những chiếc xe buýt đầy học sinh.'],
+ ["Mum *buys* *oranges* and *apples*.",'f','Mẹ mua cam và táo.'],["It *costs* *five* *dollars*.",'f','Cái này giá năm đô la.'],
+ ["My *friend's* *house* has *three* *floors*.",'f','Nhà của bạn mình có ba tầng.'],["Who *teaches* *maths* in *Class* 6?",'f','Ai dạy toán ở lớp 6?']]},
+{id:'snd-ed',ic:'⏮️',t:'Đuôi -ed: /t/, /d/, /ɪd/',d:'walked, jumped: /t/ · played, cleaned: /d/ · wanted, needed: /ɪd/ (chỉ thêm âm tiết khi trước -ed là t hoặc d).',s:[
+ ["I *walked* to *school* *yesterday*.",'f','Hôm qua mình đi bộ đến trường.'],["We *played* *basketball* after *class*.",'f','Chúng mình chơi bóng rổ sau giờ học.'],
+ ["She *wanted* a *new* *bike*.",'f','Cô ấy muốn một chiếc xe đạp mới.'],["He *jumped* into the *pool*.",'f','Cậu ấy nhảy xuống hồ bơi.'],
+ ["Mum *cooked* *dinner* and I *cleaned* the *table*.",'f','Mẹ nấu bữa tối còn mình lau bàn.'],["The *film* *started* at *seven*.",'f','Bộ phim bắt đầu lúc bảy giờ.'],
+ ["I *needed* *help*, so I *asked* my *teacher*.",'f','Mình cần giúp nên mình hỏi cô giáo.'],["We *watched* the *stars* and *laughed* a *lot*.",'f','Chúng mình ngắm sao và cười rất nhiều.']]},
+{id:'snd-sh',ic:'🤫',t:'Âm /ʃ/ (sh) và /s/',d:'/ʃ/: tròn môi, đẩy hơi như khi bảo “suỵt” (she, fish, station). /s/: môi dẹt, hơi xì nhẹ (see, bus).',s:[
+ ["*She* *sells* *sea* *shells*.",'f','Cô ấy bán vỏ sò biển.'],["The *ship* is *slow*.",'f','Con tàu chậm.'],
+ ["I *wash* my *shirt* on *Sunday*.",'f','Mình giặt áo sơ mi vào Chủ nhật.'],["Is the *shop* *open*?",'r','Cửa hàng có mở cửa không?'],
+ ["The *fish* *swims* in the *ocean*.",'f','Con cá bơi trong đại dương.'],["We *usually* *share* our *snacks*.",'f','Chúng mình thường chia sẻ đồ ăn vặt.'],
+ ["*Sit* *down* and *show* me your *picture*.",'f','Ngồi xuống và cho mình xem bức tranh của bạn.'],["The *station* is *near* the *sports* *centre*.",'f','Nhà ga ở gần trung tâm thể thao.']]},
+{id:'snd-end',ic:'🔚',t:'Phụ âm cuối: t, d, k, p',d:'Người Việt hay nuốt âm cuối. Đọc rõ: cat – cap – can, bed – bet, back – bag. Chạm lưỡi hoặc khép môi ở cuối từ.',s:[
+ ["The *cat* *sat* on a *hat*.",'f','Con mèo ngồi lên cái mũ.'],["Put the *cup* on the *desk*.",'f','Đặt cái cốc lên bàn.'],
+ ["My *bag* is *big* and *black*.",'f','Cặp của mình to và màu đen.'],["I *need* a *red* *pen*.",'f','Mình cần một cây bút đỏ.'],
+ ["Don't *forget* your *ticket*.",'f','Đừng quên vé của bạn.'],["We *stopped* at the *park*.",'f','Chúng mình dừng lại ở công viên.'],
+ ["Can I *keep* this *book*?",'r','Mình giữ cuốn sách này được không?'],["Look at that *duck* on the *rock*!",'f','Nhìn con vịt trên tảng đá kia kìa!']]},
+{id:'snd-stress',ic:'🎵',t:'Trọng âm của từ',d:'Âm tiết in hoa đọc to, dài hơn: TEAcher, baNAna, comPUter, HOSpital, imPORtant, PHOtograph, phoTOgrapher.',s:[
+ ["My *teacher* likes *bananas*.",'f','TEA-cher, ba-NA-nas. Cô giáo mình thích chuối.'],["I use my *computer* every *afternoon*.",'f','com-PU-ter, af-ter-NOON. Mình dùng máy tính mỗi buổi chiều.'],
+ ["The *hospital* is *opposite* the *museum*.",'f','HOS-pi-tal, OP-po-site, mu-SE-um.'],["It's *important* to *remember* your *homework*.",'f','im-POR-tant, re-MEM-ber, HOME-work.'],
+ ["My *photographer* took a *photograph*.",'f','pho-TO-gra-pher, PHO-to-graph.'],["*Tomorrow* we have *English* and *geography*.",'f','to-MOR-row, ENG-lish, ge-O-gra-phy.'],
+ ["*Breakfast* is the most *important* *meal*.",'f','BREAK-fast, im-POR-tant.'],["Do you like *chocolate* *ice cream*?",'r','CHOC-late, ice CREAM.']]});
+
+/* ---------- Trang “Theo sách Inside”: 8 unit, mỗi unit một bộ câu luyện ---------- */
+const INSIDE=[
+ [1,'Câu kể, câu hỏi, câu cầu khiến','Từ nhiều nghĩa (bat, light…)','Nêu ý kiến, hỏi – đáp, ra lệnh',['g-sentence','g-question'],['pron','ask']],
+ [2,'Danh từ, câu đầy đủ, hoà hợp chủ ngữ – động từ','Nhóm từ, đồng nghĩa, trái nghĩa','Nói nhu cầu, cung cấp thông tin',['g-noun','g-agree'],['proc','pet']],
+ [3,'Đại từ chủ ngữ, cách dùng đại từ, trợ động từ','Từ ghép, hậu tố','Trò chuyện, khuyên bạn',['g-pronoun','g-short'],['pron','agree']],
+ [4,'Tính từ, trạng từ, phân từ (-ed / -ing)','Tiền tố, gốc từ (tele-)','Tả người và nơi chốn, so sánh, kể sự việc',['g-adjective','g-adverb','g-edng'],['proc','hcm']],
+ [5,'Hiện tại và quá khứ, be và have','Tiền tố, hậu tố','Hỏi và cung cấp thông tin, giải thích',['g-present','g-past','g-pastcont'],['proc','food']],
+ [6,'Đại từ phản thân, đại từ nhấn mạnh','Đoán nghĩa từ ngữ cảnh','Tóm tắt, so sánh, nêu ý kiến',['g-indef','g-pronoun'],['pron','long']],
+ [7,'Sở hữu cách, tính từ và đại từ sở hữu, giới từ','Từ nhiều nghĩa, thuật ngữ','Miêu tả, giải thích, thuyết phục',['g-noun','g-pronoun','g-prep'],['proc','hp']],
+ [8,'Câu đầy đủ, câu ghép, câu phức','So sánh, ẩn dụ, thành ngữ','Dùng lời phù hợp, kể lại câu chuyện',['g-sentence','g-conj'],['pron','story']]];
+const insItems=u=>QS.filter(q=>q.x&&q.x.u===u);
+const insLast=(p,u)=>{const a=(Array.isArray(p.attempts)?p.attempts:[]).filter(x=>x&&x.t==='Inside · Unit '+u).pop();return a?a:null};
+V.inside=function(){const p=P();
+  return `<h1>Theo sách Inside 📘</h1><p class="lead">Ôn đúng chủ điểm ngữ pháp và từ vựng của 8 unit trong sách Inside con học trên lớp, viết theo dạng câu hỏi KET. Câu hỏi được soạn mới, không chép từ sách.</p>
+  <div class="rlg">${INSIDE.map(([u,g,v,f,tags,rd])=>{const L=insLast(p,u),n=insItems(u).length,rl=rd[0]==='proc'?PROC.find(x=>x.cat===rd[1]):PRON.find(x=>x.id===rd[1]);
+    return `<div class="rlc" style="text-align:left;align-items:stretch"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">Unit ${u}</b>${L?`<span class="chip ${L.c/L.n>=.8?'good':L.c/L.n>=.5?'mid':'weak'}">Lần gần nhất ${L.c}/${L.n}</span>`:'<span class="chip none">Chưa làm</span>'}</div>
+    <div class="note">🧩 <b>Ngữ pháp:</b> ${esc(g)}</div><div class="note">📚 <b>Từ vựng:</b> ${esc(v)}</div><div class="note">💬 <b>Giao tiếp:</b> ${esc(f)}</div>
+    <div class="chips">${tags.map(t=>{const[c,l]=status(t);return `<span class="chip ${c}">${esc(TAGS[t][0].split(/[(:;,]/)[0].trim())} ${pct(accOf(t))}</span>`}).join('')}</div>
+    <div class="qact" style="margin:6px 0 0"><button class="btn sm" data-act="insq" data-u="${u}">Luyện ${n} câu</button>${rl?`<button class="btn ghost sm" data-act="${rd[0]==='proc'?'pcgo':'prgo'}" data-${rd[0]==='proc'?'id':'g'}="${rl.id}">🗣️ Đọc to: ${esc(rd[0]==='proc'?rl.vi:rl.t)}</button>`:''}</div></div>`}).join('')}</div>
+  <div class="box sug" style="margin-top:22px"><div><h2>Ôn trộn cả 8 unit</h2><p class="note" style="margin:0">15 câu ngẫu nhiên từ tất cả các unit.</p></div><button class="btn" data-act="insmix">Làm bài</button></div>`};
+(()=>{const i=NAV.findIndex(n=>Array.isArray(n)&&n[0]==='grammar');NAV.splice(i+1,0,['inside','📘','Theo sách Inside'])})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='insq'){const u=num(b.dataset.u);startQuiz('Inside · Unit '+u,shuffle(insItems(u)))}
+  else if(a==='insmix')startQuiz('Inside · Ôn trộn',shuffle(QS.filter(q=>q.x&&q.x.u)).slice(0,15));
+  else if(a==='prgo'&&cur!=='pron')location.hash='pron'});
+/* ---------- Đọc mẫu: nối từng câu (tránh Chrome dừng sau câu đầu) ---------- */
+AIS.wg=0;
+webSay=function(text,rate){const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const g=++AIS.wg,male=/draco|apollo/.test(aiV()),v=bestVoice(male?'m':'f'),parts=aiSplit(text),r=Math.max(.5,Math.min(1.3,rate||.9));let i=0;
+  const next=()=>{if(g!==AIS.wg||i>=parts.length)return;const s=parts[i++],u=new SpeechSynthesisUtterance(s);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=r;u.pitch=1;
+    let fin=false;const done=()=>{if(fin)return;fin=true;clearTimeout(t);setTimeout(next,150)};const t=setTimeout(done,2500+s.length*110/r);u.onend=done;u.onerror=done;
+    if(ss.paused)try{ss.resume()}catch(e){}ss.speak(u)};
+  setTimeout(next,80)};
+{const _as=aiStop;aiStop=function(){AIS.wg++;_as()}}
+
+/* ---------- Nghe chép chính tả ---------- */
+const DCN=5;
+let DC=null;
+const dcNorm=s=>String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).map(w=>w.replace(/^'+|'+$/g,'')).filter(Boolean);
+const dcOK=s=>{const w=prPlain(s).split(/\s+/);return w.length>=4&&w.length<=12&&!/\d/.test(s)&&w.slice(1).every(x=>!/^[A-Z]/.test(x)||/^(I|I'm|I'd|I've|I'll|Mum|Dad|English|Vietnam|Vietnamese|Sunday|Monday|Saturday|Thursday)[.,!?']*$/.test(x))};
+function dcPool(p){const seen=[],rest=[];
+  PROC.forEach(g=>g.steps.forEach(s=>{if(!dcOK(s[1]))return;(pcSeen(p,g)?seen:rest).push([s[1],s[2],g.ic])}));
+  PRON.forEach(g=>g.s.forEach(s=>{if(s[1]!=='p'&&dcOK(prPlain(s[0])))rest.push([prPlain(s[0]),s[2],g.ic])}));
+  return {seen,rest}}
+function dcStart(task){const p=P(),{seen,rest}=dcPool(p),used=new Set((p.dictU&&Array.isArray(p.dictU))?p.dictU:[]);
+  const fresh=a=>shuffle(a.filter(x=>!used.has(x[0])));let items=[...fresh(seen).slice(0,3)];
+  items.push(...fresh(rest).filter(x=>!items.includes(x)).slice(0,DCN-items.length));
+  if(items.length<DCN)items.push(...shuffle(rest).slice(0,DCN-items.length));
+  DC={items,i:0,v:'',tries:0,res:null,ok:0,task:task||null,fin:false};if(cur==='dict')render();else location.hash='dict';window.scrollTo(0,0);setTimeout(()=>dcSay(.85),400)}
+function dcSay(r){if(DC&&DC.items[DC.i])prSay(DC.items[DC.i][0],r)}
+function dcCheck(){const it=DC.items[DC.i],t=dcNorm(it[0]),u=dcNorm(DC.v);if(!u.length)return;
+  const hit=pLCS(t,u);const n=hit.filter(Boolean).length,full=n===t.length&&u.length===t.length;DC.tries++;
+  DC.res={hit,n,full,sc:Math.round(n/t.length*100)};
+  if(full){DC.ok++;const p=P();p.xp=num(p.xp)+3;chime(false)}
+  if(full||DC.tries>=2){const p=P();if(!Array.isArray(p.dictU))p.dictU=[];p.dictU.push(it[0]);if(p.dictU.length>300)p.dictU=p.dictU.slice(-300);save()}
+  render();setTimeout(()=>{const el=$('dcin');if(el&&!el.disabled){el.focus();el.select()}},30)}
+function dcNext(){DC.i++;DC.v='';DC.tries=0;DC.res=null;
+  if(DC.i>=DC.items.length){DC.fin=true;const p=P();if(!p.dict||typeof p.dict!=='object')p.dict={n:0,ok:0};p.dict.n=num(p.dict.n)+DC.items.length;p.dict.ok=num(p.dict.ok)+DC.ok;markDay();
+    if(DC.task){const t=DC.task;DC.task=null;taskDone(t)}save();render();return}
+  render();setTimeout(()=>{dcSay(.85);const el=$('dcin');if(el)el.focus()},250)}
+function dcMenu(){const p=P(),d=p.dict||{};return `<h1>Nghe chép chính tả ✍️</h1><p class="lead">Nghe giọng đọc, gõ lại đúng từng từ. Mỗi lượt ${DCN} câu, lấy từ các bài đọc to em đã luyện và bài phát âm. Được nghe lại bao nhiêu lần cũng được, mỗi câu có 2 lần kiểm tra.</p>
+  ${prVoices()}
+  <div class="box sug"><div><h2>Bắt đầu một lượt</h2><p class="note" style="margin:0">${num(d.n)?`Em đã chép ${num(d.n)} câu, đúng hoàn toàn ${num(d.ok)} câu.`:'Mỗi câu đúng hoàn toàn được +3 XP.'}</p></div><button class="btn" data-act="dcgo">Làm bài</button></div>
+  <div class="box"><h2>Mẹo chép chính tả</h2><ul><li>Lần 1 nghe cả câu để hiểu ý. Lần 2 bấm 🐢 nghe chậm và gõ từng cụm.</li><li>Không cần gõ dấu câu hay chữ hoa, máy chỉ chấm các từ.</li><li>Chú ý âm cuối: -s, -ed, -t, -k hay bị nuốt khi nghe.</li></ul></div>`}
+function dcPage(){if(DC.fin)return `<div class="box prbox" style="text-align:center"><div class="prpc">🎉</div><h2>Xong lượt chép chính tả!</h2><p>Đúng hoàn toàn <b>${DC.ok}/${DC.items.length}</b> câu · +${DC.ok*3} XP</p>
+  <div class="qact" style="justify-content:center"><button class="btn ghost" data-act="dcgo">Làm lượt khác</button><button class="btn" data-go="home">Về Tổng quan</button></div></div>`;
+  const it=DC.items[DC.i],t=prPlain(it[0]).split(/\s+/),R=DC.res,end=R&&(R.full||DC.tries>=2);
+  const show=R?`<div class="prs" style="margin:10px 0">${(()=>{let k=0;return t.map(w=>{const n=dcNorm(w).length,ok=n?R.hit.slice(k,k+n).every(Boolean):true;k+=n;return `<span class="${ok?'pok':'pno'}">${esc(end||ok?w:'_'.repeat(Math.max(3,w.replace(/\W/g,'').length)))}</span>`}).join(' ')})()}</div>`:'';
+  return `<div class="qhead"><button class="btn ghost sm" data-act="dcquit">← Thoát</button><b>✍️ Nghe chép chính tả</b><span class="note">Câu ${DC.i+1}/${DC.items.length}</span></div>
+  <div class="prog"><i style="width:${DC.i/DC.items.length*100}%"></i></div>
+  <div class="box prbox"><div style="font-size:40px;text-align:center">${it[2]||'🎧'}</div>
+  <p class="note" style="text-align:center">Câu này có <b>${t.length}</b> từ: ${t.map(()=>'＿').join(' ')}</p>
+  <div class="qact" style="justify-content:center"><button class="btn ghost" data-act="dcsay" data-r="0.85">🔊 Nghe</button><button class="btn ghost" data-act="dcsay" data-r="0.62">🐢 Nghe chậm</button></div>
+  <input class="dinp" id="dcin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ câu em nghe được…" value="${esc(DC.v)}" ${end?'disabled':''}>
+  ${show}${R?`<div class="why">${R.full?'✅ Chính xác từng từ! +3 XP':end?`Em chép đúng ${R.n}/${dcNorm(it[0]).length} từ. Các từ màu đỏ là chỗ cần sửa.`:`Đúng ${R.n}/${dcNorm(it[0]).length} từ. Nghe lại rồi sửa các chỗ gạch nhé (còn 1 lần kiểm tra).`}${end?`<br><span class="note">Nghĩa: ${esc(it[1])}</span>`:''}</div>`:''}
+  <div class="qact">${end?`<button class="btn" data-act="dcnext">${DC.i+1<DC.items.length?'Câu tiếp →':'Xem kết quả'}</button>`:'<button class="btn" data-act="dcchk">Kiểm tra</button>'}</div></div>`}
+V.dict=function(){return DC?dcPage():dcMenu()};
+(()=>{const i=NAV.findIndex(n=>Array.isArray(n)&&n[0]==='proc');NAV.splice(i+1,0,['dict','✍️','Nghe chép chính tả'])})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='dcgo')dcStart(null);
+  else if(a==='dcsay'){dcSay(num(b.dataset.r)||.85);const el=$('dcin');if(el&&!el.disabled)el.focus()}
+  else if(a==='dcchk'){const el=$('dcin');if(el)DC.v=el.value;dcCheck()}
+  else if(a==='dcnext')dcNext();
+  else if(a==='dcquit'){DC=null;aiStop();render()}
+  else if(a==='task'||a==='btask'){const p=P(),list=a==='task'?planToday(p).t:bonusDay(p).t,t=list.find(x=>x.id===b.dataset.id);if(t&&t.k==='dict')dcStart(t.id)}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='dcin'&&DC)DC.v=e.target.value});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='dcin'&&DC&&!e.target.disabled){e.preventDefault();DC.v=e.target.value;dcCheck()}
+  else if(e.key==='Enter'&&DC&&DC.res&&(DC.res.full||DC.tries>=2)&&cur==='dict'&&!DC.fin){e.preventDefault();dcNext()}});
+window.addEventListener('hashchange',()=>{if(location.hash!=='#dict'&&DC&&!DC.task)DC=null});
+{const _pt=planToday;planToday=function(p){const d=_pt(p);if(!d.t.some(x=>x.id==='dict'))d.t.push({id:'dict',k:'dict',l:'Nghe chép chính tả · '+DCN+' câu'});return d}}
 (async()=>{
   try{
     if(!window.claude||typeof claude.use!=='function')return;

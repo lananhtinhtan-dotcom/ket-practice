@@ -67,6 +67,19 @@
     }
   };
 
+  /* Giọng đọc AI (Cloudflare Workers AI): trả về Blob mp3, hoặc {err} nếu chưa dùng được */
+  window.KET_TTS = async (text, speaker) => {
+    const fb = await ready;
+    if (!fb || !state.user || !state.member || !window.APP_AI_URL || !fb.auth.currentUser) return { err: 'auth' };
+    const tok = await fb.auth.currentUser.getIdToken();
+    let r;
+    try { r = await fetch(String(window.APP_AI_URL).replace(/\/+$/, '') + '/tts', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ text: String(text), speaker: String(speaker || '') }) }); }
+    catch (e) { return { err: 'network' }; }
+    if (r.ok && /audio/.test(r.headers.get('Content-Type') || '')) return r.blob();
+    const d = await r.json().catch(() => ({}));
+    return { err: d.error || 'tts' };
+  };
+
   /* Nút đăng nhập / đăng xuất */
   function signIn() {
     ready.then(fb => {
