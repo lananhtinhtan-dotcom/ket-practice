@@ -36,3 +36,11 @@ Trang luyện thi A2 Key for Schools (KET) cho học sinh, chạy trên GitHub P
 5. Chép địa chỉ Worker (dạng `https://ket-ai.<ten>.workers.dev`) vào `APP_AI_URL` trong `firebase-config.js`, commit và push.
 
 Hết token hoặc khoá hỏng: trang vẫn học bình thường, chỉ báo AI chưa làm được. Đổi khoá mới ở bước 3 là xong.
+
+## Tài khoản học sinh không có Gmail (tên đăng nhập + mật khẩu)
+
+- Bật một lần: Firebase console → Authentication → Sign-in method → Add new provider → **Email/Password** → bật dòng đầu (Email/Password), để tắt dòng "Email link" → Save.
+- Cô tạo tài khoản: đăng nhập bằng tài khoản cô → 🛠️ Quản trị → ô tím "Tạo tài khoản cho bé chưa có Gmail": nhập tên bé, tên đăng nhập, mật khẩu → Tạo tài khoản. Bé được thêm vào lớp ngay. Ghi lại tên đăng nhập và mật khẩu đưa cho bé (trang không lưu mật khẩu).
+- Bé đăng nhập: nút "👤 Tên đăng nhập" ở góc dưới. Đăng nhập xong có nút "Đổi mật khẩu".
+- Bé quên mật khẩu: Firebase console → Authentication → Users → tìm dòng `tendangnhap@hs.ket-practice.firebaseapp.com` → ⋮ → Delete account. Sau đó vào Quản trị tạo lại **đúng tên đăng nhập cũ** với mật khẩu mới: tiến độ cũ tự chuyển sang tài khoản mới.
+- Tên đăng nhập được đổi thành địa chỉ nội bộ `...@hs.ket-practice.firebaseapp.com`, không có hộp thư thật, Firebase không gửi thư nào.

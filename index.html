@@ -182,7 +182,7 @@ mark{background:#ffcf5c;color:inherit;border-radius:4px;padding:0 2px;border-bot
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 <script src="firebase-config.js?v=4"></script>
-<script src="cloud.js?v=5"></script>
+<script src="cloud.js?v=6"></script>
 <script>
 {
 /* ---------- Dữ liệu ---------- */
@@ -1461,7 +1461,7 @@ admin(){
   ${Object.keys(TAGS).map(t=>{const a=accP(sel.p,t),s=sel.p.stats&&sel.p.stats[t];return `<div class="row"><div><b>${TAGS[t][0]}</b><div class="note">${TAGS[t][1]}${s?` · ${num(s.c)}/${num(s.n)}`:''}</div></div><div class="meter"><i style="width:${a===null?0:a*100}%;background:${meterCol(a)}"></i></div><span class="chip ${a===null?'none':a<.5?'weak':a<.8?'mid':'good'}">${pct(a)}</span></div>`}).join('')}
   <h2 style="margin-top:18px">Bài làm gần đây</h2>${(sel.p.attempts||[]).slice(-10).reverse().map(a=>`<div class="tpc"><span>${esc(a.d)} · ${esc(a.t)}</span><b>${num(a.c)}/${num(a.n)}</b></div>`).join('')||'<p class="note">Chưa có.</p>'}${admExams(sel)}</div>`:''}
   <div class="two"><div class="box"><h2>Báo cáo cả lớp</h2><p class="note">Tóm tắt từng em để gửi phụ huynh hoặc lưu hồ sơ.</p><div class="qact"><span class="note" id="cpmsg2"></span><button class="btn" data-act="adm-copy">Sao chép báo cáo lớp</button></div></div>
-  <div class="box"><h2>Thêm học sinh vào lớp</h2><p class="note">Nhập email Google của học sinh hoặc phụ huynh. Người đó mở trang, bấm Đăng nhập là tiến độ được lưu lên lớp. Mỗi tài khoản có thể tạo nhiều hồ sơ học sinh, ví dụ hai anh em dùng chung một tài khoản.</p><div id="fbmem"></div></div></div>`},
+  <div class="box"><h2>Thêm học sinh vào lớp</h2><p class="note">Bé chưa có Gmail: cô tạo tên đăng nhập và mật khẩu ở ô tím bên dưới, bé đăng nhập bằng nút “👤 Tên đăng nhập”. Bé có Gmail: nhập email Google, bé bấm “Đăng nhập bằng Google”. Từ đó tiến độ được lưu lên lớp. Mỗi tài khoản có thể tạo nhiều hồ sơ học sinh, ví dụ hai anh em dùng chung một tài khoản.</p><div id="fbmem"></div></div></div>`},
 report(){const r=reportText();return `<h1>Báo cáo cho phụ huynh</h1><p class="lead">Bản tóm tắt tự tạo từ dữ liệu luyện tập trên máy này. Bấm “Sao chép” để gửi qua Zalo hoặc tin nhắn.</p>
   <div class="box"><div class="pre" id="rep">${esc(r)}</div><div class="qact"><span class="note" id="cpmsg"></span><button class="btn" data-act="copy">Sao chép</button></div></div>
   ${P().attempts.length?`<div class="box" style="margin-top:18px"><h2>Lịch sử làm bài</h2><div class="scroll"><table><tr><th>Ngày</th><th>Bài</th><th class="r">Kết quả</th></tr>${P().attempts.slice(-12).reverse().map(a=>`<tr><td>${esc(a.d)}</td><td>${esc(a.t)}</td><td class="r">${a.c}/${a.n}</td></tr>`).join('')}</table></div></div>`:''}`}
