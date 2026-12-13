@@ -1,4 +1,4 @@
-# KET Practice lớp 5
+# Chinh phục KET
 
 Trang luyện thi A2 Key for Schools (KET) cho học sinh, chạy trên GitHub Pages.
 
@@ -14,6 +14,8 @@ Trang luyện thi A2 Key for Schools (KET) cho học sinh, chạy trên GitHub P
 - Không có Firebase (APP_FIREBASE = null) thì trang chỉ lưu tiến độ trên máy.
 - Chỉ email có trong danh sách lớp (cô thêm ở trang Quản trị) mới được lưu lên lớp và xem bảng Tiến độ cả lớp.
 - Không đưa mật khẩu, khoá AI hay dữ liệu học sinh vào kho này: kho GitHub Pages là kho công khai.
+- Mỗi ngày có thêm: Kiểm tra từ mới (ghép chữ cái + viết lại câu), Đọc to 37 bài các bước (nấu ăn, việc nhà, thể thao, học tập, ngoài trời, hằng ngày) có tranh; bài chưa đọc ra trước, bài dưới 70% quay lại sau 3 ngày, và Học vượt mục tiêu (mỗi nhiệm vụ +1 ⭐, xong vòng +2 ⭐, huy hiệu 🚀).
+- Chấm phát âm dùng độ tự tin của máy nghe; nút 🤖 nhờ AI góp ý dựa trên chữ máy nghe được (AI chưa nghe trực tiếp giọng).
 - Giọng đọc và nhận giọng nói dùng của trình duyệt; AI chấm bài đi qua Worker Cloudflare `ket-ai` (khoá AI là Secret trên Cloudflare).
 
 ## Bật AI chấm bài (Cloudflare Workers, miễn phí)

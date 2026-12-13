@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KET Practice lớp 5</title>
+<title>Chinh phục KET</title>
 <meta name="claude:search" content="Trang luyện thi Cambridge A2 Key (KET) cho học sinh tiểu học, giao diện tiếng Việt với thanh điều hướng bên trái và các thẻ màu pastel. Học sinh làm bài kiểm tra đầu vào, nhận lộ trình 4 tuần theo chủ điểm còn yếu, luyện ngữ pháp, từ vựng, reading, listening có giọng đọc, writing có chấm gợi ý, và thi thử có hẹn giờ. Có cấp độ, điểm XP, nhiều hồ sơ học sinh, bảng tiến độ chung của cả lớp, trang quản trị học sinh cho giáo viên và báo cáo cho phụ huynh.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -170,7 +170,7 @@ mark{background:#ffcf5c;color:inherit;border-radius:4px;padding:0 2px;border-bot
 <body>
 <header class="top">
   <div class="logo">KET</div>
-  <div class="brand"><b>KET Practice cho học sinh lớp 5</b><span>A2 Key for Schools · Mỗi ngày một chút, tiến bộ thật nhiều</span></div>
+  <div class="brand"><b>Chinh phục KET</b><span>A2 Key for Schools · Mỗi ngày một chút, tiến bộ thật nhiều</span></div>
   <div class="sp"></div>
   <div class="pill" id="pill"></div>
   <button class="who" id="who" data-act="profile" aria-label="Đổi học sinh"></button>
@@ -181,8 +181,8 @@ mark{background:#ffcf5c;color:inherit;border-radius:4px;padding:0 2px;border-bot
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
-<script src="firebase-config.js?v=3"></script>
-<script src="cloud.js?v=3"></script>
+<script src="firebase-config.js?v=4"></script>
+<script src="cloud.js?v=4"></script>
 <script>
 {
 /* ---------- Dữ liệu ---------- */
@@ -1065,7 +1065,7 @@ const fixS=s=>{s.profiles=s.profiles.filter(p=>p&&typeof p==='object').map(fixPr
 fixS(S);
 const P=()=>S.profiles.find(p=>p.id===S.cur)||S.profiles[0];
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const save=()=>{saveLocal();scheduleSync()};
+const save=()=>{S.t=Date.now();saveLocal();scheduleSync()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1622,8 +1622,8 @@ function classRows(){return classDocs.flatMap(d=>{const s=d.s&&typeof d.s==='obj
 const slim=s=>{const c=JSON.parse(JSON.stringify(s));c.profiles.forEach(p=>{p.attempts=p.attempts.slice(-100);p.days=p.days.slice(-120);p.writing=p.writing.slice(-30)});return c};
 function scheduleSync(){if(!db||!uid)return;dirty=true;clearTimeout(syncT);syncT=setTimeout(push,800)}
 async function push(){
-  if(!db||!uid||cloud!=='on')return;if(writing){again=true;return}writing=true;
-  try{await db.doc('students/'+uid).set({s:slim(S),updated:Date.now()})}catch(e){cloud='error';render()}
+  if(!db||!uid||!loaded)return;if(writing){again=true;return}writing=true;
+  try{await db.doc('students/'+uid).set({s:slim(S),updated:Date.now()});if(cloud!=='on'){cloud='on';render()}}catch(e){writing=false;cloud='error';render();clearTimeout(syncT);syncT=setTimeout(push,6000);return}
   writing=false;if(again){again=false;push()}else dirty=false;
 }
 const busy=()=>{const a=document.activeElement;return a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')};
@@ -3561,7 +3561,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 const VO={run:false,stopping:false,owner:'',txt:'',pt:'',save:null,sr:null,rec:null,chunks:[],url:null,cb:null,tm:null,err:''};
 function voErr(c){c=String(c||'');return (/not_granted|not-allowed|denied/.test(c)?'Em chưa cho phép dùng micro. Vào mục Phòng thi Speaking → Kiểm tra micro để xem cách bật nhé.':/none|support/.test(c)?'Trình duyệt này chưa nghe được giọng nói. Hãy mở trang bằng Chrome hoặc Edge trên máy tính.':'Chưa bật được micro, em bấm lại thử nhé.')+(c?' (mã: '+c.slice(0,40)+')':'')}
 function voStart(owner,cb,maxMs,keep){if(VO.run)return;if(window.speechSynthesis)speechSynthesis.cancel();if(TTS)try{TTS.stop()}catch(e){}
-  Object.assign(VO,{run:true,stopping:false,owner,txt:'',pt:'',cb,err:'',keep:keep||false,ar:0,live:false,dl:Date.now()+(maxMs||15000)});if(VO.url){URL.revokeObjectURL(VO.url);VO.url=null}
+  Object.assign(VO,{run:true,stopping:false,owner,txt:'',pt:'',seg:[],cb,err:'',keep:keep||false,ar:0,live:false,dl:Date.now()+(maxMs||15000)});if(VO.url){URL.revokeObjectURL(VO.url);VO.url=null}
   const voRec=()=>{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{
     if(!VO.run){st.getTracks().forEach(t=>t.stop());return}const r=new MediaRecorder(st);VO.chunks=[];r.ondataavailable=e=>{if(e.data&&e.data.size)VO.chunks.push(e.data)};
     r.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(VO.chunks.length){VO.url=URL.createObjectURL(new Blob(VO.chunks,{type:r.mimeType||'audio/webm'}));VO.cb&&VO.cb('audio')}};r.start();VO.rec=r}).catch(()=>{});};
@@ -3570,8 +3570,8 @@ function voStart(owner,cb,maxMs,keep){if(VO.run)return;if(window.speechSynthesis
     MICD.start().catch(e=>{VO.err=voErr(e&&(e.code||e.message)||e);voStop()})}
   else{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!SR){VO.err=voErr('none');voStop();return}
-    try{const r=new SR();r.lang='en-US';r.interimResults=true;r.continuous=true;
-      r.onresult=ev=>{let pt='';for(let i=ev.resultIndex;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal)VO.txt+=' '+x[0].transcript;else pt+=x[0].transcript}VO.pt=pt;cb('p')};
+    try{const r=new SR();r.lang='en-US';r.interimResults=true;r.continuous=true;r.maxAlternatives=5;
+      r.onresult=ev=>{let pt='';for(let i=ev.resultIndex;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal){VO.txt+=' '+x[0].transcript;VO.seg.push({c:num(x[0].confidence),a:[...x].map(y=>y.transcript)})}else pt+=x[0].transcript}VO.pt=pt;cb('p')};
       r.onerror=ev=>{if(/not-allowed|service-not-allowed|audio-capture/.test(ev.error||''))VO.err=voErr('not-allowed')};
       r.onend=()=>{if(VO.run&&!VO.stopping){if((VO.keep===true||(VO.keep==='t'&&!(VO.txt+VO.pt).trim()))&&VO.ar<8&&Date.now()<VO.dl-1500){VO.ar++;try{r.start();return}catch(e){}}voStop()}};r.start();VO.sr=r}catch(e){VO.err=voErr('err');voStop();return}}
   setTimeout(()=>{if(VO.run)voRec()},400);
@@ -4082,6 +4082,515 @@ const CHIMG=id=>`<img class="chimg" src="img/${id}.jpg" alt="" loading="lazy" de
 .rwstage.chst{padding-top:10px}
 .rwstage.chst>.chfull+.ava+*{margin-top:22px}
 `;document.head.appendChild(st)}
+/* ---------- Chấm phát âm chặt hơn: dùng độ tự tin và các cách nghe khác của máy ---------- */
+function strictScore(target){
+  const tw=pW(target),hit=pLCS(tw,pFit(tw,pW(VO.txt))),seg=Array.isArray(VO.seg)?VO.seg:[];
+  const stable=new Set(),useAlt=seg.some(s=>s.a&&s.a.length>1);
+  seg.forEach(s=>{const alts=(s.a||[]).map(a=>new Set(pFit(tw,pW(a))));if(!alts.length)return;alts[0].forEach(w=>{if(alts.every(A=>A.has(w)))stable.add(w)})});
+  const cred=tw.map((w,i)=>!hit[i]?0:(useAlt&&w.length>=3&&!stable.has(w)?.5:1));
+  const cs=seg.filter(s=>s.c>0),conf=cs.length?cs.reduce((a,s)=>a+s.c,0)/cs.length:0;
+  const f=conf?Math.max(.4,Math.min(1,.55+(conf-.55)*1.5)):1;
+  const sc=Math.round(100*f*cred.reduce((a,b)=>a+b,0)/Math.max(1,tw.length));
+  return {sc,hit,said:VO.txt,miss:[...new Set(tw.filter((w,i)=>!hit[i]))],unsure:[...new Set(tw.filter((w,i)=>hit[i]&&cred[i]<1))],conf,alts:[...new Set(seg.flatMap(s=>(s.a||[]).slice(1,4)).map(x=>x.trim()).filter(Boolean))].slice(0,4)}}
+function pronExtra(R,src){if(!R||R.err)return '';
+  return `${R.unsure&&R.unsure.length?`<p class="note" style="margin:4px 0">Máy nghe chưa chắc (chỉ tính nửa điểm): <b>${R.unsure.map(esc).join(', ')}</b></p>`:''}
+  ${R.conf?`<p class="note" style="margin:4px 0">Độ rõ máy nghe được: ${Math.round(R.conf*100)}% ${R.conf<.75?'· em đọc chậm, rõ âm cuối hơn nhé':''}</p>`:''}
+  ${R.ai?`<div class="why" style="text-align:left">${R.ai}</div>`:`<div class="qact" style="justify-content:center"><button class="btn ghost sm" data-act="aipron" data-src="${src}" ${R.aiBusy?'disabled':''}>${R.aiBusy?'⏳ AI đang xem…':'🤖 Nhờ AI góp ý cách đọc'}</button></div>`}`}
+async function aiPron(target,R){
+  if(!SAMPLE){R.ai='<p class="note" style="margin:0">AI góp ý chỉ dùng được khi em đã đăng nhập bằng tài khoản có trong lớp.</p>';render();return}
+  R.aiBusy=true;render();
+  try{const g=await SAMPLE.json(`You are a kind English pronunciation coach for an 11-year-old Vietnamese girl preparing for Cambridge A2 Key. She read a sentence aloud. You cannot hear audio: you only get what a browser speech recogniser understood, its confidence, and other possible hearings. Use them to guess which words or sounds were unclear (common Vietnamese problems: missing ending sounds /s/ /t/ /d/ /k/, "th", "sh" vs "s", "v" vs "b", long vs short vowels, word stress).
+Target sentence: "${prPlain(target)}"
+Recogniser heard: "${R.said||'(nothing)'}"
+Average confidence (0-1, 0 = unknown): ${R.conf?R.conf.toFixed(2):'0'}
+Words not heard: ${R.miss.join(', ')||'none'}
+Words heard but uncertain: ${(R.unsure||[]).join(', ')||'none'}
+Other possible hearings: ${(R.alts||[]).join(' | ')||'none'}
+Reply with JSON only: {"praise":"one short encouraging sentence in Vietnamese","tips":["up to 3 short tips in Vietnamese, each naming one English word from the sentence and exactly how to say it better"],"focus":["up to 3 English words to practise again"]}`);
+    const tips=Array.isArray(g&&g.tips)?g.tips.slice(0,3):[],fo=Array.isArray(g&&g.focus)?g.focus.slice(0,3):[];
+    R.ai=`<p style="margin:0 0 6px">🤖 ${esc(g&&g.praise||'Em cố gắng lắm!')}</p>${tips.length?`<ul style="margin:0 0 6px 18px;padding:0">${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}${fo.length?`<p class="note" style="margin:0">Luyện lại: ${fo.map(w=>`<button class="btn ghost sm" data-act="vtsayw" data-w="${esc(w)}">🔊 ${esc(w)}</button>`).join(' ')}</p>`:''}<p class="note" style="margin:6px 0 0">AI chỉ đọc được chữ máy nghe ra, chưa nghe được giọng em. Em nên bấm nghe lại giọng mình để so với giọng mẫu.</p>`}
+  catch(e){const c=e&&e.code;R.ai=`<p class="note" style="margin:0">${c==='rate_limited'?'Hôm nay em đã dùng hết lượt AI. Mai thử lại nhé.':'AI chưa trả lời được, em thử lại sau nhé.'}</p>`}
+  R.aiBusy=false;render()}
+prScore=function(){const g=PRON.find(x=>x.id===PR.g),it=g.s[PR.i];
+  if(VO.err){PR.res={err:VO.err};return render()}
+  const R=strictScore(it[0]);PR.res=R;const p=prP(),r=p.pron[g.id]=p.pron[g.id]||{};
+  if(R.sc>num(r[PR.i])){if(R.sc>=80&&num(r[PR.i])<80)p.xp=num(p.xp)+3;r[PR.i]=R.sc}markDay();save();if(R.sc>=90)chime(false);render()};
+{const _pr=prResult;prResult=function(R){const h=_pr(R);if(!R||R.err)return h;return h.replace(/<\/div>\s*$/,pronExtra(R,'pr')+'</div>')}}
+
+/* ---------- Đọc to: các bước làm việc nhà, nấu ăn (có tranh) ---------- */
+const PROC=[
+{id:'pancake',ic:'🥞',vi:'Làm bánh kếp',en:'How to make pancakes',bg:'#fff4e0',steps:[
+ ['🥣🥚🥛','First, put two eggs, a cup of flour and some milk in a big bowl.','Đầu tiên, cho hai quả trứng, một cốc bột mì và ít sữa vào một cái bát to.'],
+ ['🥄🌀','Next, mix them together until it is smooth.','Tiếp theo, trộn đều đến khi hỗn hợp mịn.'],
+ ['🍳🔥','Then, heat a little oil in a frying pan.','Sau đó, làm nóng một chút dầu trong chảo.'],
+ ['🫗🍳⏱️','Pour some of the mixture into the pan and cook it for two minutes.','Đổ một ít hỗn hợp vào chảo và rán trong hai phút.'],
+ ['🔄🥞','Turn the pancake over and cook the other side.','Lật bánh lại và rán mặt bên kia.'],
+ ['🍯🍓😋','Finally, put honey and strawberries on top and enjoy!','Cuối cùng, rưới mật ong, thêm dâu tây lên trên và thưởng thức!']],
+ words:[['flour','bột mì'],['bowl','cái bát'],['mix','trộn'],['smooth','mịn'],['frying pan','cái chảo'],['pour','đổ, rót'],['turn over','lật lại'],['honey','mật ong']]},
+{id:'banana',ic:'🍌',vi:'Nướng bánh chuối',en:'How to bake a banana cake',bg:'#fffbe0',steps:[
+ ['🧑‍🍳🔥','First, ask an adult to turn on the oven.','Đầu tiên, nhờ người lớn bật lò nướng.'],
+ ['🍌🍌🍌🍴','Next, mash three bananas in a bowl with a fork.','Tiếp theo, dùng nĩa nghiền ba quả chuối trong bát.'],
+ ['🥚🍚🌾','Then, add two eggs, some sugar and a cup of flour.','Sau đó, thêm hai quả trứng, ít đường và một cốc bột mì.'],
+ ['🥄🫙','Mix everything together and pour it into a cake tin.','Trộn đều tất cả rồi đổ vào khuôn bánh.'],
+ ['🔥⏰','Bake the cake in the oven for forty minutes.','Nướng bánh trong lò bốn mươi phút.'],
+ ['🍰👨‍👩‍👧','Finally, let it cool down, then cut it and share it with your family.','Cuối cùng, để bánh nguội, rồi cắt và chia cho cả nhà.']],
+ words:[['oven','lò nướng'],['adult','người lớn'],['mash','nghiền'],['fork','cái nĩa'],['sugar','đường'],['cake tin','khuôn bánh'],['bake','nướng'],['cool down','nguội đi'],['share','chia sẻ']]},
+{id:'salad',ic:'🥗',vi:'Làm salad trái cây',en:'How to make a fruit salad',bg:'#eafbea',steps:[
+ ['🍎🍇🥭💧','First, wash the apples, the grapes and the mango.','Đầu tiên, rửa táo, nho và xoài.'],
+ ['🍌🥭✋','Next, peel the banana and the mango.','Tiếp theo, bóc vỏ chuối và gọt vỏ xoài.'],
+ ['🔪🍎⚠️','Then, cut the fruit into small pieces. Be careful with the knife!','Sau đó, cắt trái cây thành miếng nhỏ. Cẩn thận với con dao nhé!'],
+ ['🥣🍇🍎🍌','Put all the fruit in a big bowl.','Cho tất cả trái cây vào một cái bát to.'],
+ ['🥛🥄','Add some yoghurt and mix it with a spoon.','Thêm ít sữa chua và trộn bằng thìa.'],
+ ['🧊🥗⏱️','Finally, put the bowl in the fridge for ten minutes.','Cuối cùng, để bát vào tủ lạnh mười phút.']],
+ words:[['wash','rửa'],['grapes','quả nho'],['peel','bóc, gọt vỏ'],['pieces','miếng'],['knife','con dao'],['careful','cẩn thận'],['yoghurt','sữa chua'],['spoon','cái thìa'],['fridge','tủ lạnh']]},
+{id:'dishes',ic:'🍽️',vi:'Rửa bát',en:'How to wash the dishes',bg:'#e6f4ff',steps:[
+ ['🍽️🍽️🚰','First, put all the dirty plates next to the sink.','Đầu tiên, đặt tất cả đĩa bẩn cạnh bồn rửa.'],
+ ['🚰💧🫧','Next, fill the sink with warm water and add some washing-up liquid.','Tiếp theo, cho nước ấm vào bồn và thêm ít nước rửa bát.'],
+ ['🧽🍽️','Then, wash each plate with a sponge.','Sau đó, rửa từng chiếc đĩa bằng miếng bọt biển.'],
+ ['💦🍽️✨','Rinse the plates with clean water.','Tráng đĩa bằng nước sạch.'],
+ ['🧻🗄️','Finally, dry them with a towel and put them in the cupboard.','Cuối cùng, lau khô bằng khăn và cất vào tủ.']],
+ words:[['dirty','bẩn'],['plate','cái đĩa'],['sink','bồn rửa'],['warm','ấm'],['washing-up liquid','nước rửa bát'],['sponge','miếng bọt biển'],['rinse','tráng, xả nước'],['towel','khăn'],['cupboard','tủ chén']]},
+{id:'room',ic:'🛏️',vi:'Dọn phòng ngủ',en:'How I tidy my bedroom',bg:'#f3ecff',steps:[
+ ['🪟🌬️','First, I open the window to get some fresh air.','Đầu tiên, mình mở cửa sổ cho không khí trong lành.'],
+ ['🛏️🛌','Next, I make my bed and put my pillow on it.','Tiếp theo, mình dọn giường và đặt gối lên.'],
+ ['👕👖🚪','Then, I pick up my clothes and put them in the wardrobe.','Sau đó, mình nhặt quần áo và cất vào tủ quần áo.'],
+ ['📚📏','I put my books back on the shelf.','Mình xếp sách trở lại giá sách.'],
+ ['🧹🗑️','Finally, I sweep the floor and take the rubbish out.','Cuối cùng, mình quét nhà và đem rác đi đổ.']],
+ words:[['tidy','dọn gọn gàng'],['fresh air','không khí trong lành'],['make the bed','dọn giường'],['pillow','cái gối'],['pick up','nhặt lên'],['wardrobe','tủ quần áo'],['shelf','giá, kệ'],['sweep','quét'],['rubbish','rác']]},
+{id:'plants',ic:'🪴',vi:'Tưới cây',en:'How to water the plants',bg:'#e9f9ef',steps:[
+ ['🚿🪣','First, fill the watering can with water.','Đầu tiên, đổ đầy nước vào bình tưới.'],
+ ['☝️🌱','Next, touch the soil with your finger. Is it dry?','Tiếp theo, chạm tay vào đất. Đất có khô không?'],
+ ['🪴💧','Then, water the plants slowly.','Sau đó, tưới cây thật chậm.'],
+ ['🚫🌊','Don\'t give them too much water.','Đừng tưới quá nhiều nước.'],
+ ['🏡🪣','Finally, put the watering can back in the garden.','Cuối cùng, cất bình tưới về chỗ cũ trong vườn.']],
+ words:[['watering can','bình tưới'],['fill','đổ đầy'],['soil','đất'],['finger','ngón tay'],['dry','khô'],['slowly','chậm rãi'],['too much','quá nhiều'],['garden','khu vườn']]},
+{id:'laundry',ic:'🧺',vi:'Phơi và gấp quần áo',en:'How to help with the laundry',bg:'#fff0f3',steps:[
+ ['🧺👕','First, take the clean clothes out of the washing machine.','Đầu tiên, lấy quần áo sạch ra khỏi máy giặt.'],
+ ['👚🪝☀️','Next, hang them on the clothes line in the sun.','Tiếp theo, phơi chúng lên dây phơi dưới nắng.'],
+ ['⏰☀️','Wait for three or four hours until they are dry.','Đợi ba hoặc bốn tiếng cho đến khi quần áo khô.'],
+ ['👕📐','Then, fold the T-shirts and the trousers carefully.','Sau đó, gấp áo phông và quần thật cẩn thận.'],
+ ['🗄️😊','Finally, put everything in the right drawer.','Cuối cùng, cất mọi thứ vào đúng ngăn kéo.']],
+ words:[['laundry','đồ giặt'],['washing machine','máy giặt'],['hang','treo, phơi'],['clothes line','dây phơi'],['until','cho đến khi'],['fold','gấp'],['trousers','quần dài'],['drawer','ngăn kéo']]}];
+/* ---------- Đọc to: thêm 30 bài (nấu ăn, việc nhà, thể thao, học tập, ngoài trời, hằng ngày) ---------- */
+PROC.push(
+{id:'smoothie',ic:'🥭',vi:'Làm sinh tố xoài',en:'How to make a mango smoothie',bg:'#fff4e0',steps:[
+ ['🥭🔪',"First, peel a ripe mango and cut it into pieces.",'Đầu tiên, gọt một quả xoài chín và cắt thành miếng.'],
+ ['🥭🫙',"Next, put the mango pieces in the blender.",'Tiếp theo, cho xoài vào máy xay sinh tố.'],
+ ['🥛🍯',"Then, add a glass of milk and a spoon of honey.",'Sau đó, thêm một cốc sữa và một thìa mật ong.'],
+ ['🧊🧊',"Add some ice to make it cold.",'Thêm ít đá cho mát.'],
+ ['🔘🌀',"Ask an adult to switch on the blender for one minute.",'Nhờ người lớn bật máy xay trong một phút.'],
+ ['🥤😋',"Finally, pour the smoothie into a glass and drink it with a straw.",'Cuối cùng, rót sinh tố ra cốc và uống bằng ống hút.']],
+ words:[['ripe','chín'],['blender','máy xay sinh tố'],['glass','cái cốc'],['honey','mật ong'],['ice','đá'],['switch on','bật'],['pour','rót'],['straw','ống hút']]},
+{id:'springroll',ic:'🌯',vi:'Cuốn gỏi cuốn',en:'How to make fresh spring rolls',bg:'#eafbea',steps:[
+ ['🍤🥬🍜',"First, put the prawns, the noodles and the vegetables on the table.",'Đầu tiên, bày tôm, bún và rau lên bàn.'],
+ ['💧⚪',"Next, put a sheet of rice paper in warm water for a few seconds.",'Tiếp theo, nhúng một tấm bánh tráng vào nước ấm vài giây.'],
+ ['⚪🍽️',"Then, lay the rice paper flat on a plate.",'Sau đó, trải phẳng bánh tráng lên đĩa.'],
+ ['🥬🍜🍤',"Put some lettuce, noodles and two prawns in the middle.",'Đặt ít xà lách, bún và hai con tôm vào giữa.'],
+ ['🔄🌯',"Fold the sides in and roll it up tightly.",'Gấp hai bên vào rồi cuộn thật chặt.'],
+ ['🥜🥣😋',"Finally, dip the spring roll in peanut sauce and enjoy it.",'Cuối cùng, chấm gỏi cuốn vào nước chấm đậu phộng và thưởng thức.']],
+ words:[['prawn','con tôm'],['noodles','bún, mì'],['vegetables','rau'],['rice paper','bánh tráng'],['lettuce','xà lách'],['middle','ở giữa'],['roll up','cuộn lại'],['tightly','chặt'],['sauce','nước chấm, nước sốt']]},
+{id:'eggsandwich',ic:'🥪',vi:'Làm bánh mì kẹp trứng',en:'How to make an egg sandwich',bg:'#fffbe0',steps:[
+ ['🥚💧🔥',"First, boil two eggs in a pan of water for ten minutes.",'Đầu tiên, luộc hai quả trứng trong nồi nước mười phút.'],
+ ['🥚❄️',"Next, put the eggs in cold water and take off the shells.",'Tiếp theo, ngâm trứng vào nước lạnh rồi bóc vỏ.'],
+ ['🍴🥣',"Then, mash the eggs with a fork in a bowl.",'Sau đó, dùng nĩa dằm trứng trong bát.'],
+ ['🧂🥄',"Add a little salt and a spoon of mayonnaise and mix well.",'Thêm chút muối và một thìa sốt mayonnaise rồi trộn đều.'],
+ ['🍞🥚🍞',"Spread the egg on a slice of bread and put another slice on top.",'Phết trứng lên một lát bánh mì và đặt lát khác lên trên.'],
+ ['🔪🥪',"Finally, cut the sandwich in half and put it in your lunch box.",'Cuối cùng, cắt đôi bánh và cho vào hộp cơm trưa.']],
+ words:[['boil','luộc, đun sôi'],['pan','cái nồi, chảo'],['shell','vỏ'],['mash','dằm, nghiền'],['salt','muối'],['spread','phết'],['slice','lát'],['in half','làm đôi'],['lunch box','hộp cơm trưa']]},
+{id:'noodles',ic:'🍜',vi:'Nấu mì gói an toàn',en:'How to cook instant noodles safely',bg:'#fff0f3',steps:[
+ ['🧑‍🍳👀',"First, ask your mum or dad to stay with you in the kitchen.",'Đầu tiên, nhờ bố hoặc mẹ ở cùng em trong bếp.'],
+ ['💧🍲',"Next, put two cups of water in a small pot.",'Tiếp theo, cho hai cốc nước vào một cái nồi nhỏ.'],
+ ['🔥⏳',"Then, heat the water until it boils.",'Sau đó, đun nước cho đến khi sôi.'],
+ ['🍜⏱️',"Put the noodles in and cook them for three minutes.",'Cho mì vào và nấu trong ba phút.'],
+ ['🧂🥚',"Add the flavour packet and an egg if you like.",'Thêm gói gia vị và một quả trứng nếu em thích.'],
+ ['🔥❌🥣',"Finally, turn off the cooker and pour the noodles carefully into a bowl.",'Cuối cùng, tắt bếp và cẩn thận đổ mì ra bát.']],
+ words:[['kitchen','nhà bếp'],['pot','cái nồi'],['heat','đun nóng'],['boil','sôi'],['flavour','hương vị'],['packet','gói'],['cooker','bếp nấu'],['carefully','cẩn thận']]},
+{id:'lemonade',ic:'🍋',vi:'Pha nước chanh',en:'How to make lemonade',bg:'#f4fbe0',steps:[
+ ['🍋🔪',"First, cut two lemons in half.",'Đầu tiên, cắt đôi hai quả chanh.'],
+ ['🍋✊🫙',"Next, squeeze the lemon juice into a jug.",'Tiếp theo, vắt nước chanh vào bình.'],
+ ['💧🫙',"Then, add four glasses of cold water.",'Sau đó, thêm bốn cốc nước lạnh.'],
+ ['🍚🥄',"Put in three spoons of sugar and stir until it disappears.",'Cho ba thìa đường và khuấy cho đến khi tan hết.'],
+ ['👅🤔',"Taste it. Is it too sour? Add a little more sugar.",'Nếm thử. Chua quá à? Thêm chút đường nữa.'],
+ ['🧊🥤',"Finally, add some ice and share the lemonade with your friends.",'Cuối cùng, thêm đá và mời các bạn cùng uống.']],
+ words:[['lemon','quả chanh'],['squeeze','vắt'],['juice','nước ép'],['jug','cái bình'],['stir','khuấy'],['disappear','biến mất, tan'],['taste','nếm'],['sour','chua']]},
+{id:'cookies',ic:'🍪',vi:'Làm bánh quy ngôi sao',en:'How to make star cookies',bg:'#fff4e0',steps:[
+ ['🧈🍚🥣',"First, mix the butter and the sugar in a big bowl.",'Đầu tiên, trộn bơ và đường trong một cái bát to.'],
+ ['🥚🌾',"Next, add one egg and two cups of flour.",'Tiếp theo, thêm một quả trứng và hai cốc bột mì.'],
+ ['✋⚪',"Then, use your hands to make a soft ball of dough.",'Sau đó, dùng tay nhào thành một khối bột mềm.'],
+ ['🪵📏',"Roll out the dough until it is thin and flat.",'Cán mỏng và phẳng khối bột.'],
+ ['⭐⭐⭐',"Cut out star shapes and put them on a baking tray.",'Cắt hình ngôi sao và xếp lên khay nướng.'],
+ ['🔥⏰🍪',"Finally, bake the cookies for twelve minutes and wait until they are cool.",'Cuối cùng, nướng bánh mười hai phút và đợi bánh nguội.']],
+ words:[['butter','bơ'],['dough','khối bột nhào'],['soft','mềm'],['roll out','cán mỏng'],['thin','mỏng'],['flat','phẳng'],['shape','hình dạng'],['baking tray','khay nướng'],['cool','nguội, mát']]},
+{id:'table',ic:'🍽️',vi:'Dọn bàn trước bữa ăn',en:'How to set the table for dinner',bg:'#e6f4ff',steps:[
+ ['🧽🪑',"First, clean the table with a wet cloth.",'Đầu tiên, lau bàn bằng khăn ướt.'],
+ ['🍽️🍽️',"Next, put a plate in front of every chair.",'Tiếp theo, đặt một chiếc đĩa trước mỗi cái ghế.'],
+ ['🥢🥄',"Then, put chopsticks and a spoon next to each plate.",'Sau đó, đặt đũa và thìa cạnh mỗi đĩa.'],
+ ['🥛💧',"Give everyone a glass of water.",'Đặt cho mỗi người một cốc nước.'],
+ ['🍚🥘',"Carry the rice and the food to the middle of the table.",'Bê cơm và thức ăn đặt vào giữa bàn.'],
+ ['👨‍👩‍👧🗣️',"Finally, call everyone: \"Dinner is ready!\"",'Cuối cùng, gọi cả nhà: "Cơm xong rồi ạ!"']],
+ words:[['set the table','dọn bàn ăn'],['wet','ướt'],['cloth','khăn lau'],['in front of','phía trước'],['chopsticks','đôi đũa'],['each','mỗi'],['carry','mang, bê'],['ready','sẵn sàng']]},
+{id:'pet',ic:'🐟',vi:'Cho cá và mèo ăn',en:'How to feed my pets',bg:'#e9f9ef',steps:[
+ ['🐈🥣',"First, wash the cat's bowl with water.",'Đầu tiên, rửa bát ăn của mèo bằng nước.'],
+ ['🥫🐈',"Next, put one small spoon of cat food in the bowl.",'Tiếp theo, cho một thìa nhỏ thức ăn cho mèo vào bát.'],
+ ['💧🐈',"Then, give the cat some fresh water.",'Sau đó, cho mèo nước sạch.'],
+ ['🐟🫙',"For the fish, drop a little fish food into the water.",'Với cá, rắc một ít thức ăn cho cá vào nước.'],
+ ['🚫🐟',"Don't give the fish too much, or the water will get dirty.",'Đừng cho cá ăn nhiều quá, nước sẽ bẩn.'],
+ ['🤗🐈',"Finally, stroke the cat gently and say goodnight.",'Cuối cùng, vuốt ve mèo nhẹ nhàng và chúc ngủ ngon.']],
+ words:[['feed','cho ăn'],['pet','thú cưng'],['bowl','cái bát'],['fresh','tươi, sạch'],['drop','thả, rắc'],['dirty','bẩn'],['stroke','vuốt ve'],['gently','nhẹ nhàng']]},
+{id:'market',ic:'🛒',vi:'Đi chợ theo danh sách',en:'How to go shopping with a list',bg:'#fff0f3',steps:[
+ ['📝🖊️',"First, write a shopping list with your mum.",'Đầu tiên, viết danh sách đồ cần mua cùng mẹ.'],
+ ['👛🛍️',"Next, take a shopping bag and some money.",'Tiếp theo, mang theo túi đi chợ và ít tiền.'],
+ ['🏪🥦',"At the market, find the things on your list.",'Ở chợ, tìm những thứ có trong danh sách.'],
+ ['💬💰',"Ask the shop assistant: \"How much is this, please?\"",'Hỏi người bán: "Cái này bao nhiêu tiền ạ?"'],
+ ['✅📝',"Pay for the food and tick it on the list.",'Trả tiền và đánh dấu vào danh sách.'],
+ ['🧾🏠',"Finally, check your change and go home.",'Cuối cùng, kiểm tra tiền thối và đi về nhà.']],
+ words:[['shopping list','danh sách mua sắm'],['market','chợ'],['shop assistant','người bán hàng'],['How much','bao nhiêu (tiền)'],['pay for','trả tiền cho'],['tick','đánh dấu ✓'],['check','kiểm tra'],['change','tiền thối']]},
+{id:'schoolbag',ic:'🎒',vi:'Sắp cặp sách cho ngày mai',en:'How to pack my school bag',bg:'#f3ecff',steps:[
+ ['📅👀',"First, look at your timetable for tomorrow.",'Đầu tiên, xem thời khoá biểu ngày mai.'],
+ ['📚📒',"Next, put the right books and notebooks in your bag.",'Tiếp theo, cho đúng sách và vở vào cặp.'],
+ ['✏️📏',"Then, check your pencil case. Do you have a pen, a pencil and a ruler?",'Sau đó, kiểm tra hộp bút. Em có bút mực, bút chì và thước chưa?'],
+ ['📝✅',"Put your finished homework in the front pocket.",'Để bài tập đã làm xong vào ngăn trước.'],
+ ['💧🍎',"Fill your water bottle and pack a healthy snack.",'Đổ đầy bình nước và mang theo đồ ăn nhẹ tốt cho sức khoẻ.'],
+ ['🎒🚪',"Finally, put your bag next to the door.",'Cuối cùng, đặt cặp cạnh cửa ra vào.']],
+ words:[['pack','xếp đồ, đóng gói'],['timetable','thời khoá biểu'],['notebook','quyển vở'],['pencil case','hộp bút'],['ruler','cái thước'],['homework','bài tập về nhà'],['pocket','ngăn, túi'],['snack','đồ ăn nhẹ']]},
+{id:'gift',ic:'🎁',vi:'Gói quà sinh nhật',en:'How to wrap a birthday present',bg:'#fff0f3',steps:[
+ ['🎁📦',"First, put the present in a box.",'Đầu tiên, cho món quà vào hộp.'],
+ ['📜✂️',"Next, cut a piece of wrapping paper that is big enough.",'Tiếp theo, cắt một tờ giấy gói đủ lớn.'],
+ ['📦📜',"Then, put the box in the middle of the paper.",'Sau đó, đặt hộp vào giữa tờ giấy.'],
+ ['📜🩹',"Fold the paper over the box and stick it with tape.",'Gấp giấy bọc lấy hộp và dán bằng băng dính.'],
+ ['🎀',"Tie a ribbon around the box and make a bow.",'Buộc ruy băng quanh hộp và thắt nơ.'],
+ ['💌🖊️',"Finally, write a card: \"Happy birthday! Love from …\"",'Cuối cùng, viết thiệp: "Chúc mừng sinh nhật! Thương bạn, …"']],
+ words:[['wrap','gói, bọc'],['present','món quà'],['wrapping paper','giấy gói quà'],['enough','đủ'],['stick','dán'],['tape','băng dính'],['ribbon','ruy băng'],['bow','cái nơ']]},
+{id:'warmup',ic:'🏀',vi:'Khởi động trước khi chơi bóng rổ',en:'How to warm up before basketball',bg:'#fff4e0',steps:[
+ ['🏃‍♀️🏀',"First, run slowly around the court two times.",'Đầu tiên, chạy chậm quanh sân hai vòng.'],
+ ['🙆‍♀️🔄',"Next, turn your arms in big circles ten times.",'Tiếp theo, xoay tay thành vòng tròn lớn mười lần.'],
+ ['🦵↔️',"Then, stretch your legs. Hold each stretch for ten seconds.",'Sau đó, giãn cơ chân. Giữ mỗi động tác mười giây.'],
+ ['🦘🦘',"Jump up and down twenty times.",'Bật nhảy tại chỗ hai mươi lần.'],
+ ['🏀⬇️⬆️',"Bounce the ball with your right hand, then with your left hand.",'Đập bóng bằng tay phải, rồi bằng tay trái.'],
+ ['💧😊',"Finally, drink some water. Now you are ready to play!",'Cuối cùng, uống chút nước. Giờ em sẵn sàng chơi rồi!']],
+ words:[['warm up','khởi động'],['court','sân (bóng rổ)'],['circle','vòng tròn'],['stretch','giãn cơ'],['hold','giữ'],['jump','nhảy'],['bounce','đập (bóng) nảy'],['ready','sẵn sàng']]},
+{id:'shoot',ic:'⛹️‍♀️',vi:'Ném bóng vào rổ',en:'How to shoot a basketball',bg:'#ffe9e0',steps:[
+ ['🧍‍♀️🏀',"First, stand in front of the basket with your feet apart.",'Đầu tiên, đứng trước rổ, hai chân dang rộng.'],
+ ['✋🏀',"Next, hold the ball with your fingers, not your palm.",'Tiếp theo, giữ bóng bằng các ngón tay, không phải lòng bàn tay.'],
+ ['🦵⬇️',"Then, bend your knees a little.",'Sau đó, hơi khuỵu gối.'],
+ ['👀🥅',"Look at the basket, not at the ball.",'Nhìn vào rổ, đừng nhìn quả bóng.'],
+ ['⬆️🏀',"Push the ball up and forward with one smooth movement.",'Đẩy bóng lên và về phía trước bằng một động tác mượt.'],
+ ['🎯🎉',"Finally, practise ten shots and count how many go in.",'Cuối cùng, ném thử mười lần và đếm xem vào được bao nhiêu quả.']],
+ words:[['shoot','ném rổ, sút'],['basket','cái rổ'],['apart','cách xa nhau'],['finger','ngón tay'],['palm','lòng bàn tay'],['bend','gập, cong'],['knee','đầu gối'],['forward','về phía trước'],['practise','luyện tập']]},
+{id:'taekwondo',ic:'🥋',vi:'Một buổi tập taekwondo',en:'My taekwondo class',bg:'#f3ecff',steps:[
+ ['🥋👕',"First, I put on my white uniform and tie my belt.",'Đầu tiên, mình mặc võ phục trắng và thắt đai.'],
+ ['🙇‍♀️👩‍🏫',"Next, I bow to my teacher and say hello.",'Tiếp theo, mình cúi chào thầy cô.'],
+ ['🏃‍♀️🤸‍♀️',"Then, we warm up and stretch for ten minutes.",'Sau đó, cả lớp khởi động và giãn cơ mười phút.'],
+ ['🦵💨',"We practise our kicks again and again.",'Bọn mình tập các đòn đá nhiều lần.'],
+ ['👊🛡️',"After that, I practise with a partner. We are always careful.",'Sau đó, mình tập với bạn. Bọn mình luôn cẩn thận.'],
+ ['🙇‍♀️🏠',"Finally, we bow again at the end of the class.",'Cuối cùng, cả lớp cúi chào lần nữa khi kết thúc buổi học.']],
+ words:[['uniform','đồng phục, võ phục'],['tie','thắt, buộc'],['belt','đai'],['bow','cúi chào'],['kick','cú đá'],['again and again','lặp đi lặp lại'],['partner','bạn tập'],['at the end of','vào cuối']]},
+{id:'piano',ic:'🎹',vi:'Luyện một bài piano mới',en:'How I learn a new piano piece',bg:'#e6f4ff',steps:[
+ ['🪑🎹',"First, I sit up straight in front of the piano.",'Đầu tiên, mình ngồi thẳng lưng trước đàn.'],
+ ['🎼👀',"Next, I read the music and find the first note.",'Tiếp theo, mình đọc bản nhạc và tìm nốt đầu tiên.'],
+ ['✋🎵',"Then, I play the right hand slowly.",'Sau đó, mình tập tay phải thật chậm.'],
+ ['🤚🎵',"After that, I play the left hand slowly.",'Tiếp nữa, mình tập tay trái thật chậm.'],
+ ['🙌🎶',"When I am ready, I play with both hands together.",'Khi đã sẵn sàng, mình chơi cả hai tay cùng lúc.'],
+ ['🔁⭐',"Finally, I practise it every day for a week. Then it sounds great!",'Cuối cùng, mình luyện mỗi ngày trong một tuần. Thế là nghe rất hay!']],
+ words:[['piece','bản nhạc'],['sit up straight','ngồi thẳng lưng'],['note','nốt nhạc'],['right hand','tay phải'],['left hand','tay trái'],['both','cả hai'],['together','cùng nhau'],['sound','nghe có vẻ']]},
+{id:'kite',ic:'🪁',vi:'Thả diều ở công viên',en:'How to fly a kite in the park',bg:'#e0f2ff',steps:[
+ ['🌬️🌳',"First, choose a windy day and go to a big open park.",'Đầu tiên, chọn một ngày có gió và ra công viên rộng.'],
+ ['🚫⚡🌲',"Next, stay away from trees and electric wires.",'Tiếp theo, tránh xa cây và dây điện.'],
+ ['🙋‍♀️🪁',"Then, ask a friend to hold the kite high.",'Sau đó, nhờ bạn giơ cao con diều.'],
+ ['🏃‍♀️🧵',"Run into the wind and hold the string tightly.",'Chạy ngược chiều gió và giữ chặt dây.'],
+ ['🪁☁️',"Let out the string slowly. The kite goes higher and higher.",'Thả dây từ từ. Con diều bay ngày càng cao.'],
+ ['🧵🔄',"Finally, pull the string in carefully when you finish.",'Cuối cùng, cẩn thận cuộn dây lại khi chơi xong.']],
+ words:[['kite','con diều'],['windy','có gió'],['open','rộng, thoáng'],['stay away from','tránh xa'],['wire','dây điện'],['string','sợi dây'],['let out','thả ra'],['higher and higher','càng lúc càng cao'],['pull','kéo']]},
+{id:'bean',ic:'🌱',vi:'Trồng cây đậu trong cốc',en:'How to grow a bean in a cup',bg:'#e9f9ef',steps:[
+ ['🥤🧻',"First, put some wet cotton wool in a clear plastic cup.",'Đầu tiên, cho ít bông ướt vào một chiếc cốc nhựa trong.'],
+ ['🫘🥤',"Next, put three beans on the cotton wool.",'Tiếp theo, đặt ba hạt đậu lên lớp bông.'],
+ ['🪟☀️',"Then, put the cup near a sunny window.",'Sau đó, đặt cốc gần cửa sổ có nắng.'],
+ ['💧📅',"Add a little water every day so it doesn't get dry.",'Mỗi ngày thêm chút nước để bông không bị khô.'],
+ ['🌱📏',"After four or five days, you can see small roots and leaves.",'Sau bốn, năm ngày, em thấy rễ và lá nhỏ.'],
+ ['📓✏️',"Finally, measure your plant every day and write it in a notebook.",'Cuối cùng, đo cây mỗi ngày và ghi vào vở.']],
+ words:[['grow','trồng, mọc'],['bean','hạt đậu'],['cotton wool','bông gòn'],['clear','trong suốt'],['plastic','nhựa'],['sunny','có nắng'],['root','rễ cây'],['leaf / leaves','lá'],['measure','đo']]},
+{id:'mathsproblem',ic:'➗',vi:'Giải bài toán đố từng bước',en:'How to solve a word problem',bg:'#fffbe0',steps:[
+ ['📖👀',"First, read the problem carefully two times.",'Đầu tiên, đọc kỹ đề bài hai lần.'],
+ ['🖍️🔢',"Next, underline the important numbers and words.",'Tiếp theo, gạch chân những con số và từ quan trọng.'],
+ ['❓🤔',"Then, ask yourself: What do I need to find?",'Sau đó, tự hỏi: Mình cần tìm cái gì?'],
+ ['✏️📐',"Draw a picture or a diagram to help you.",'Vẽ hình hoặc sơ đồ để giúp mình hiểu.'],
+ ['➕✖️',"Choose the right operation and do the calculation.",'Chọn phép tính đúng và tính toán.'],
+ ['✅🔍',"Finally, check your answer. Does it make sense?",'Cuối cùng, kiểm tra đáp án. Kết quả có hợp lý không?']],
+ words:[['solve','giải'],['problem','bài toán, vấn đề'],['underline','gạch chân'],['important','quan trọng'],['find','tìm'],['diagram','sơ đồ'],['calculation','phép tính'],['answer','đáp án'],['make sense','hợp lý']]},
+{id:'volcano',ic:'🌋',vi:'Thí nghiệm núi lửa',en:'How to make a baking soda volcano',bg:'#ffe9e0',steps:[
+ ['🧑‍🔬👓',"First, ask an adult to help you and put on your glasses.",'Đầu tiên, nhờ người lớn giúp và đeo kính bảo hộ.'],
+ ['🍶🏔️',"Next, put a small bottle on a tray and build a mountain around it with clay.",'Tiếp theo, đặt một chai nhỏ lên khay và đắp núi bằng đất nặn quanh chai.'],
+ ['🥄⚪',"Then, put two spoons of baking soda into the bottle.",'Sau đó, cho hai thìa baking soda vào chai.'],
+ ['🔴🧴',"Add a little red food colouring and some washing-up liquid.",'Thêm chút màu thực phẩm đỏ và ít nước rửa bát.'],
+ ['🫗🍶',"Now pour in half a cup of vinegar.",'Giờ đổ vào nửa cốc giấm.'],
+ ['🌋😮',"Finally, step back and watch your volcano erupt!",'Cuối cùng, lùi lại và xem núi lửa phun trào!']],
+ words:[['volcano','núi lửa'],['tray','cái khay'],['mountain','ngọn núi'],['clay','đất nặn'],['baking soda','bột nở'],['vinegar','giấm'],['step back','lùi lại'],['erupt','phun trào']]},
+{id:'plane',ic:'✈️',vi:'Gấp máy bay giấy',en:'How to make a paper plane',bg:'#e0f2ff',steps:[
+ ['📄',"First, take a piece of A4 paper.",'Đầu tiên, lấy một tờ giấy A4.'],
+ ['📄↕️',"Next, fold it in half from top to bottom, then open it again.",'Tiếp theo, gấp đôi từ trên xuống dưới, rồi mở ra.'],
+ ['📐📐',"Then, fold the two top corners down to the middle line.",'Sau đó, gấp hai góc trên xuống đường giữa.'],
+ ['📐➡️',"Fold the new sides to the middle line again.",'Gấp hai cạnh mới vào đường giữa một lần nữa.'],
+ ['✈️🪽',"Fold the plane in half and make the wings.",'Gấp đôi máy bay lại và làm hai cánh.'],
+ ['🫳✈️🌬️',"Finally, hold it under the wings and throw it gently.",'Cuối cùng, cầm dưới cánh và phóng nhẹ.']],
+ words:[['plane','máy bay'],['piece of paper','tờ giấy'],['fold','gấp'],['from top to bottom','từ trên xuống dưới'],['corner','góc'],['line','đường kẻ'],['side','cạnh, mặt'],['wing','cánh'],['throw','ném, phóng']]},
+{id:'card',ic:'💌',vi:'Làm thiệp chúc mừng',en:'How to make a greetings card',bg:'#fff0f3',steps:[
+ ['📄🎨',"First, choose a piece of coloured card.",'Đầu tiên, chọn một tờ bìa màu.'],
+ ['📄↔️',"Next, fold it in half to make a card.",'Tiếp theo, gấp đôi để làm thành tấm thiệp.'],
+ ['🖍️🌸',"Then, draw a picture on the front.",'Sau đó, vẽ một bức tranh ở mặt trước.'],
+ ['✨🧴',"Add some stickers or glitter to make it beautiful.",'Thêm hình dán hoặc kim tuyến cho đẹp.'],
+ ['🖊️💬',"Write a message inside, for example \"Happy Teachers' Day!\"",'Viết lời chúc bên trong, ví dụ "Chúc mừng Ngày Nhà giáo!"'],
+ ['✍️💝',"Finally, sign your name and give the card to someone special.",'Cuối cùng, ký tên và tặng thiệp cho một người đặc biệt.']],
+ words:[['greetings card','thiệp chúc mừng'],['coloured','có màu'],['front','mặt trước'],['sticker','hình dán'],['glitter','kim tuyến'],['message','lời nhắn'],['inside','bên trong'],['sign','ký tên'],['special','đặc biệt']]},
+{id:'crossroad',ic:'🚦',vi:'Qua đường an toàn',en:'How to cross the road safely',bg:'#eafbea',steps:[
+ ['🦓🚸',"First, find a zebra crossing or traffic lights.",'Đầu tiên, tìm vạch kẻ đường cho người đi bộ hoặc đèn giao thông.'],
+ ['🛑🧍‍♀️',"Next, stop at the edge of the pavement.",'Tiếp theo, dừng lại ở mép vỉa hè.'],
+ ['👀⬅️➡️',"Then, look left, look right, and look left again.",'Sau đó, nhìn trái, nhìn phải, rồi nhìn trái lần nữa.'],
+ ['👂🏍️',"Listen carefully for motorbikes and cars.",'Lắng nghe kỹ tiếng xe máy và ô tô.'],
+ ['🟢🚶‍♀️',"When the road is clear or the light is green, walk across.",'Khi đường vắng hoặc đèn xanh, đi bộ qua đường.'],
+ ['🚫🏃‍♀️📱',"Finally, don't run and don't look at your phone while you cross.",'Cuối cùng, không chạy và không nhìn điện thoại khi qua đường.']],
+ words:[['cross','băng qua'],['zebra crossing','vạch qua đường'],['traffic lights','đèn giao thông'],['edge','mép, rìa'],['pavement','vỉa hè'],['left / right','trái / phải'],['motorbike','xe máy'],['clear','vắng, trống'],['while','trong khi']]},
+{id:'cycle',ic:'🚲',vi:'Đi xe đạp đến trường',en:'How I cycle to school',bg:'#e6f4ff',steps:[
+ ['🚲🔍',"First, I check the tyres and the brakes on my bike.",'Đầu tiên, mình kiểm tra lốp và phanh xe đạp.'],
+ ['⛑️',"Next, I put on my helmet.",'Tiếp theo, mình đội mũ bảo hiểm.'],
+ ['🎒🚲',"Then, I put my school bag in the basket.",'Sau đó, mình để cặp vào giỏ xe.'],
+ ['➡️🛣️',"I ride on the right side of the road.",'Mình đi bên phải đường.'],
+ ['✋🔔',"I put out my hand before I turn, and I ring my bell.",'Mình giơ tay trước khi rẽ và bấm chuông.'],
+ ['🏫🔒',"Finally, I park my bike at school and lock it.",'Cuối cùng, mình để xe ở trường và khoá lại.']],
+ words:[['cycle','đi xe đạp'],['tyre','lốp xe'],['brake','phanh'],['helmet','mũ bảo hiểm'],['basket','giỏ xe'],['ride','đi (xe)'],['turn','rẽ'],['bell','chuông'],['lock','khoá']]},
+{id:'camping',ic:'⛺',vi:'Chuẩn bị đi cắm trại',en:'How to get ready for a camping trip',bg:'#e9f9ef',steps:[
+ ['📝🎒',"First, make a list of things to take.",'Đầu tiên, lập danh sách đồ cần mang.'],
+ ['⛺🛌',"Next, pack the tent and your sleeping bag.",'Tiếp theo, xếp lều và túi ngủ.'],
+ ['🧥👟',"Then, take warm clothes, a raincoat and strong shoes.",'Sau đó, mang quần áo ấm, áo mưa và giày chắc chắn.'],
+ ['🔦🔋',"Don't forget a torch and some extra batteries.",'Đừng quên đèn pin và pin dự phòng.'],
+ ['🥪💧',"Pack enough food and water for everyone.",'Mang đủ đồ ăn và nước cho mọi người.'],
+ ['🌤️📱',"Finally, check the weather forecast before you leave.",'Cuối cùng, xem dự báo thời tiết trước khi đi.']],
+ words:[['camping','cắm trại'],['trip','chuyến đi'],['tent','cái lều'],['sleeping bag','túi ngủ'],['raincoat','áo mưa'],['torch','đèn pin'],['battery','cục pin'],['forget','quên'],['weather forecast','dự báo thời tiết']]},
+{id:'swim',ic:'🏊‍♀️',vi:'Đi bơi',en:'Going swimming',bg:'#e0f2ff',steps:[
+ ['🩱🧢🥽',"First, I put on my swimsuit, my swimming cap and my goggles.",'Đầu tiên, mình mặc đồ bơi, đội mũ bơi và đeo kính bơi.'],
+ ['🚿',"Next, I have a quick shower before I go in the pool.",'Tiếp theo, mình tắm tráng nhanh trước khi xuống hồ.'],
+ ['🤸‍♀️💧',"Then, I warm up and get into the water slowly.",'Sau đó, mình khởi động và xuống nước từ từ.'],
+ ['🚫🏃‍♀️',"I never run near the pool because the floor is wet.",'Mình không bao giờ chạy gần hồ vì sàn ướt.'],
+ ['🏊‍♀️↔️',"I swim from one end of the pool to the other.",'Mình bơi từ đầu này sang đầu kia của hồ.'],
+ ['🧴🧻',"Finally, I have a shower, dry my hair and put on dry clothes.",'Cuối cùng, mình tắm, lau khô tóc và mặc quần áo khô.']],
+ words:[['swimsuit','đồ bơi'],['swimming cap','mũ bơi'],['goggles','kính bơi'],['shower','tắm vòi sen'],['pool','hồ bơi'],['never','không bao giờ'],['floor','sàn nhà'],['end','đầu, cuối'],['dry','khô; làm khô']]},
+{id:'dogwalk',ic:'🐕',vi:'Dắt chó đi dạo',en:'How to walk a dog in the park',bg:'#fff4e0',steps:[
+ ['🦮🔗',"First, put the lead on the dog's collar.",'Đầu tiên, móc dây dắt vào vòng cổ của chó.'],
+ ['🛍️💧',"Next, take a small bag and a bottle of water.",'Tiếp theo, mang một túi nhỏ và một chai nước.'],
+ ['🚶‍♀️🐕',"Then, walk to the park. Hold the lead all the time.",'Sau đó, đi bộ đến công viên. Luôn cầm chặt dây dắt.'],
+ ['🎾🐕',"In the park, throw a ball and let the dog catch it.",'Ở công viên, ném bóng cho chó bắt.'],
+ ['🛍️🗑️',"Clean up after your dog and put the bag in the bin.",'Dọn chất thải của chó và bỏ túi vào thùng rác.'],
+ ['💧🏠',"Finally, give the dog some water and walk home.",'Cuối cùng, cho chó uống nước và đi về nhà.']],
+ words:[['walk a dog','dắt chó đi dạo'],['lead','dây dắt'],['collar','vòng cổ'],['all the time','suốt, lúc nào cũng'],['throw','ném'],['catch','bắt'],['clean up','dọn sạch'],['bin','thùng rác']]},
+{id:'morning',ic:'⏰',vi:'Buổi sáng trước khi đi học',en:'My morning before school',bg:'#fffbe0',steps:[
+ ['⏰😴',"First, my alarm clock rings at six o'clock and I get up.",'Đầu tiên, đồng hồ báo thức reo lúc sáu giờ và mình dậy.'],
+ ['🛏️🪟',"Next, I make my bed and open the curtains.",'Tiếp theo, mình dọn giường và kéo rèm cửa.'],
+ ['🪥🚿',"Then, I brush my teeth and wash my face.",'Sau đó, mình đánh răng và rửa mặt.'],
+ ['👕🎽',"I get dressed in my school uniform.",'Mình mặc đồng phục.'],
+ ['🍜🥛',"I have breakfast with my family.",'Mình ăn sáng cùng gia đình.'],
+ ['🎒👋',"Finally, I take my bag, say goodbye and leave at quarter to seven.",'Cuối cùng, mình cầm cặp, chào tạm biệt và đi lúc bảy giờ kém mười lăm.']],
+ words:[['alarm clock','đồng hồ báo thức'],['ring','reo'],['get up','thức dậy'],['curtains','rèm cửa'],['brush my teeth','đánh răng'],['get dressed','mặc quần áo'],['breakfast','bữa sáng'],['leave','rời đi'],['quarter to','kém 15 phút']]},
+{id:'teeth',ic:'🪥',vi:'Đánh răng đúng cách',en:'How to brush your teeth',bg:'#e6f4ff',steps:[
+ ['🪥💧',"First, wet your toothbrush with a little water.",'Đầu tiên, làm ướt bàn chải bằng ít nước.'],
+ ['🧴🫛',"Next, put a small amount of toothpaste on it, like a pea.",'Tiếp theo, bóp một ít kem đánh răng, cỡ hạt đậu.'],
+ ['🦷🔄',"Then, brush the front of your teeth in small circles.",'Sau đó, chải mặt ngoài của răng theo vòng tròn nhỏ.'],
+ ['🦷⬆️⬇️',"Brush the back and the top of your teeth too.",'Chải cả mặt trong và mặt nhai của răng.'],
+ ['⏱️👅',"Brush for two minutes and don't forget your tongue.",'Chải trong hai phút và đừng quên lưỡi.'],
+ ['💦😁',"Finally, spit out the toothpaste and rinse your toothbrush.",'Cuối cùng, nhổ kem đánh răng ra và tráng sạch bàn chải.']],
+ words:[['toothbrush','bàn chải đánh răng'],['toothpaste','kem đánh răng'],['amount','lượng'],['pea','hạt đậu Hà Lan'],['tooth / teeth','răng'],['back','mặt sau'],['tongue','lưỡi'],['spit out','nhổ ra'],['rinse','tráng nước']]},
+{id:'handwash',ic:'🧼',vi:'Rửa tay sạch',en:'How to wash your hands',bg:'#eafbea',steps:[
+ ['🚰✋',"First, wet your hands with clean water.",'Đầu tiên, làm ướt tay bằng nước sạch.'],
+ ['🧼🫧',"Next, put some soap on your hands.",'Tiếp theo, cho xà phòng vào tay.'],
+ ['🤲🔄',"Then, rub your hands together for twenty seconds.",'Sau đó, xoa hai tay vào nhau trong hai mươi giây.'],
+ ['🖐️💅',"Wash between your fingers and under your nails.",'Rửa cả kẽ ngón tay và dưới móng tay.'],
+ ['💦✋',"Rinse off all the soap.",'Xả sạch hết xà phòng.'],
+ ['🧻🙌',"Finally, dry your hands with a clean towel.",'Cuối cùng, lau khô tay bằng khăn sạch.']],
+ words:[['wet','làm ướt; ướt'],['soap','xà phòng'],['rub','xoa, chà'],['seconds','giây'],['between','ở giữa'],['nail','móng tay'],['rinse off','xả sạch'],['towel','khăn tắm, khăn lau']]},
+{id:'bedtime',ic:'🌙',vi:'Chuẩn bị đi ngủ',en:'My bedtime routine',bg:'#f3ecff',steps:[
+ ['📱❌',"First, I switch off the TV and put my phone away at nine o'clock.",'Đầu tiên, lúc chín giờ mình tắt TV và cất điện thoại.'],
+ ['🛁🪥',"Next, I have a bath and brush my teeth.",'Tiếp theo, mình đi tắm và đánh răng.'],
+ ['👚🌙',"Then, I put on my pyjamas.",'Sau đó, mình mặc đồ ngủ.'],
+ ['🎒📅',"I check my school bag for tomorrow.",'Mình kiểm tra cặp sách cho ngày mai.'],
+ ['📖🛏️',"I read a book in bed for fifteen minutes.",'Mình đọc sách trên giường mười lăm phút.'],
+ ['💡😴',"Finally, I say goodnight to my parents and turn off the light.",'Cuối cùng, mình chúc bố mẹ ngủ ngon và tắt đèn.']],
+ words:[['bedtime','giờ đi ngủ'],['routine','thói quen hằng ngày'],['put away','cất đi'],['have a bath','đi tắm'],['pyjamas','đồ ngủ'],['tomorrow','ngày mai'],['goodnight','chúc ngủ ngon'],['turn off','tắt']]});
+/* thứ tự bài: chưa đọc trước, bài dưới 70% quay lại sau 3 ngày, rồi bài lâu nhất chưa đọc */
+const pcAvg=(p,g)=>{const b=(p.procS||{})[g.id]||{};return g.steps.reduce((s,x,i)=>s+num(b[i]),0)/g.steps.length};
+const pcSeen=(p,g)=>Object.keys((p.procS||{})[g.id]||{}).length>0;
+function pcPick(p,skip){const D=p.procD&&typeof p.procD==='object'?p.procD:{},ok=g=>!(skip||[]).includes(g.id),ago=g=>D[g.id]?daysBetween(D[g.id],today()):999;
+  const fresh=PROC.filter(g=>ok(g)&&!pcSeen(p,g));if(fresh.length)return fresh[0];
+  const weak=PROC.filter(g=>ok(g)&&pcAvg(p,g)<70&&ago(g)>=3).sort((a,b)=>pcAvg(p,a)-pcAvg(p,b));if(weak.length)return weak[0];
+  return PROC.filter(ok).sort((a,b)=>ago(b)-ago(a))[0]||PROC[0]}
+{const _ps=pcScore;pcScore=function(){const g=PROC.find(x=>x.id===PC.id);if(g){const p=P();if(!p.procD||typeof p.procD!=='object'||Array.isArray(p.procD))p.procD={};p.procD[g.id]=today()}_ps()}}
+let PC={id:null,i:0,res:null,task:null};
+const pcP=()=>{const p=P();if(!p.procS||typeof p.procS!=='object'||Array.isArray(p.procS))p.procS={};return p};
+const pcBest=(p,id)=>p.procS[id]||(p.procS[id]={});
+function pcMenu(){const p=pcP();
+  return `<h1>Đọc to: việc nhà và nấu ăn 🍳</h1><p class="lead">Mỗi bài là các bước làm một việc quen thuộc, có tranh minh hoạ. Em nghe giọng mẫu, đọc to từng bước, máy chấm độ rõ. Bấm 🤖 để AI góp ý cách đọc.</p>
+  <div class="rlg">${PROC.map(g=>{const b=pcBest(p,g.id),n=g.steps.filter((x,i)=>num(b[i])>=70).length;
+    return `<div class="rlc"><div style="font-size:34px">${g.ic}</div><b>${esc(g.vi)}</b><span class="note">${esc(g.en)}</span><span class="note">${n}/${g.steps.length} bước đạt ≥70%</span><button class="btn sm" data-act="pcgo" data-id="${g.id}">Luyện đọc</button></div>`}).join('')}</div>`}
+function pcPage(){const g=PROC.find(x=>x.id===PC.id),st=g.steps[PC.i],b=pcBest(pcP(),g.id),R=PC.res,lis=VO.run&&VO.owner==='proc';
+  return `<div class="qhead"><button class="btn ghost sm" data-act="pcback">← Các bài</button><b>${g.ic} ${esc(g.vi)} · <i>${esc(g.en)}</i></b><span class="note">Bước ${PC.i+1}/${g.steps.length}</span></div>
+  <div class="box prbox"><div class="pcscene" style="background:${g.bg}"><span class="pcno">${PC.i+1}</span><div class="pcem">${st[0]}</div></div>
+  <div class="prs">${prShow(st[1],R&&R.hit,false)}</div><p class="note" style="text-align:center;margin:4px 0 10px">${esc(st[2])}</p>
+  <div class="qact" style="justify-content:center"><button class="btn ghost" data-act="pcplay" data-r="0.9">🔊 Nghe mẫu</button><button class="btn ghost" data-act="pcplay" data-r="0.7">🐢 Nghe chậm</button>
+  ${lis?'<button class="btn spmic on" data-act="pcstop">✅ Đọc xong</button>':'<button class="btn spmic" data-act="pcrec">🎤 Đọc to</button>'}</div>
+  <div id="pclive">${pcLive()}</div>${R&&!lis?prResult(R):''}${!R&&num(b[PC.i])?`<p class="note" style="text-align:center">Điểm cao nhất của em ở bước này: ${num(b[PC.i])}%</p>`:''}</div>
+  <div class="pcstrip">${g.steps.map((s,i)=>{const v=num(b[i]);return `<button class="pcth${i===PC.i?' cur':''} ${v>=70?'good':v>=40?'mid':v?'weak':''}" data-act="pcstep" data-i="${i}" style="background:${g.bg}"><span>${s[0]}</span><small>${i+1}${v?' · '+v+'%':''}</small></button>`}).join('')}</div>
+  <div class="qact" style="justify-content:space-between"><button class="btn ghost" data-act="pcnav" data-d="-1" ${PC.i?'':'disabled'}>← Bước trước</button><button class="btn ghost" data-act="pcall">🔊 Nghe cả bài</button><button class="btn ${R&&R.sc>=70?'':'ghost'}" data-act="pcnav" data-d="1" ${PC.i<g.steps.length-1?'':'disabled'}>Bước sau →</button></div>
+  <div class="box" style="margin-top:16px"><h2>Từ vựng trong bài</h2><div class="chips">${g.words.map(([en,vi])=>`<button class="btn ghost sm" data-act="vtsayw" data-w="${esc(en)}">🔊 <b>${esc(en)}</b> · ${esc(vi)}</button>`).join('')}</div></div>`}
+function pcLive(){if(!(VO.run&&VO.owner==='proc'))return '';return `<div class="vosay" style="text-align:center">${esc((VO.txt+' '+VO.pt).trim())||'🎙️ Đang nghe em đọc…'}</div>`}
+function pcScore(){const g=PROC.find(x=>x.id===PC.id);if(!g)return;
+  if(VO.err){PC.res={err:VO.err};return render()}
+  const R=strictScore(g.steps[PC.i][1]);PC.res=R;const p=pcP(),b=pcBest(p,g.id);
+  if(R.sc>num(b[PC.i])){if(R.sc>=70&&num(b[PC.i])<70)p.xp=num(p.xp)+3;b[PC.i]=R.sc}markDay();
+  if(PC.task&&g.steps.every((x,i)=>num(b[i])>0)){const t=PC.task;PC.task=null;taskDone(t);setTimeout(()=>toast('🎉 Em đã đọc hết các bước! Nhiệm vụ phát âm hoàn thành.'),300)}
+  save();if(R.sc>=90)chime(false);render()}
+V.proc=function(){return PC.id&&PROC.some(x=>x.id===PC.id)?pcPage():pcMenu()};
+(()=>{const i=NAV.findIndex(n=>Array.isArray(n)&&n[0]==='pron');NAV.splice(i+1,0,['proc','🍳','Đọc to: việc nhà'])})();
+function pcStart(id,task){PC={id,i:0,res:null,task:task||null};const b=pcBest(pcP(),id),g=PROC.find(x=>x.id===id),nx=g?g.steps.findIndex((x,i)=>num(b[i])<70):0;PC.i=nx<0?0:nx;if(cur==='proc')render();else location.hash='proc';window.scrollTo(0,0)}
+
+/* ---------- Kiểm tra từ mới: ghép chữ + viết lại câu ---------- */
+const REW=[
+['v-family','Viết lại câu, nghĩa không đổi, dùng từ trong ngoặc','My mum\'s sister is a doctor. (aunt)',['My aunt is a doctor.']],
+['v-family','Đổi sang câu hỏi Yes/No','Lan has got two cousins.',['Has Lan got two cousins?','Does Lan have two cousins?']],
+['v-school','Đổi sang câu phủ định','We have Maths on Monday.',['We don\'t have Maths on Monday.']],
+['v-school','Viết lại câu, bắt đầu bằng “I like … best”','My favourite subject is English.',['I like English best.','I like English the best.','I like English most.','I like English the most.']],
+['v-food','Viết lại câu, dùng từ trong ngoặc','There isn\'t any milk in the fridge. (no)',['There is no milk in the fridge.']],
+['v-food','Đổi sang quá khứ đơn','Mum cooks noodles for dinner.',['Mum cooked noodles for dinner.']],
+['v-animals','Viết câu so sánh, bắt đầu bằng “A tiger …”','A cat is small. A tiger is big.',['A tiger is bigger than a cat.']],
+['v-animals','Đặt câu hỏi với “What” cho phần gạch chân: carrots','The rabbit eats carrots.',['What does the rabbit eat?']],
+['v-hobbies','Viết lại câu, dùng “enjoy + V-ing”','I like to play the piano.',['I enjoy playing the piano.']],
+['v-hobbies','Viết lại câu, bắt đầu bằng “She is good at …”','She plays basketball very well.',['She is good at basketball.','She is very good at basketball.','She is good at playing basketball.','She is very good at playing basketball.']],
+['v-weather','Viết lại câu, dùng từ trong ngoặc','It is raining a lot today. (rainy)',['It is very rainy today.','It is rainy today.']],
+['v-weather','Đổi sang quá khứ đơn (yesterday)','It is cold and windy today.',['It was cold and windy yesterday.','Yesterday it was cold and windy.']],
+['v-places','Viết lại câu, bắt đầu bằng “There is …”','Our town has a big library.',['There is a big library in our town.']],
+['v-places','Viết lại câu, dùng “opposite”','The park is on one side of the road and the school is on the other side.',['The park is opposite the school.','The school is opposite the park.']],
+['v-clothes','Viết lại câu, dùng “too”','These shoes are very small. I can\'t wear them.',['These shoes are too small.','These shoes are too small for me.','These shoes are too small to wear.']],
+['v-clothes','Đổi sang hiện tại tiếp diễn','She wears a red dress.',['She is wearing a red dress.']],
+['v-house','Viết lại câu, bắt đầu bằng “There are …”','My house has three bedrooms.',['There are three bedrooms in my house.']],
+['v-transport','Viết lại câu, dùng “by”','I ride my bike to school.',['I go to school by bike.']],
+['v-transport','Viết lại câu, bắt đầu bằng “It takes …”','I need 20 minutes to walk to school.',['It takes me 20 minutes to walk to school.','It takes 20 minutes to walk to school.']],
+['v-health','Viết lời khuyên với “should” và từ trong ngoặc','Tom has got a headache. (rest)',['He should rest.','Tom should rest.','He should have a rest.','Tom should have a rest.','He should take a rest.','Tom should take a rest.']],
+['v-jobs','Viết lại câu, bắt đầu bằng “My uncle is a …”','My uncle works in a hospital and helps sick people.',['My uncle is a doctor.','My uncle is a nurse.']],
+['v-feelings','Nối hai câu bằng “because”','I am happy. I got a new book.',['I am happy because I got a new book.']],
+['v-shopping','Viết lại câu hỏi, dùng “How much”','What is the price of this T-shirt?',['How much is this T-shirt?','How much does this T-shirt cost?']],
+['v-shopping','Viết lại câu, dùng từ trong ngoặc','This bag is not cheap. (expensive)',['This bag is expensive.']],
+['v-time','Viết lại câu, dùng “twice”','I play tennis two times a week.',['I play tennis twice a week.']],
+['v-time','Viết giờ bằng chữ, dùng “half past”','The film starts at 7.30.',['The film starts at half past seven.']],
+['v-sport','Đổi sang quá khứ đơn','Our team wins the match.',['Our team won the match.']],
+['v-festival','Viết lại câu, bắt đầu bằng “Lan invited …”','“Please come to my party, Mai,” said Lan.',['Lan invited Mai to her party.','Lan invited Mai to come to her party.','Lan invited Mai to her birthday party.']],
+['v-nature','Đổi sang câu mệnh lệnh “Don\'t …”','You must not throw rubbish in the river.',['Don\'t throw rubbish in the river.']],
+['v-appliance','Viết lại câu, dùng “switch off”','Please turn off the fan.',['Please switch off the fan.','Please switch the fan off.']],
+['v-media','Đổi sang hiện tại tiếp diễn (now)','My brother watches cartoons.',['My brother is watching cartoons now.','My brother is watching cartoons.']],
+['v-social','Viết lời đáp lịch sự','Your friend says: “Thank you for the present!”',['You\'re welcome.','You are welcome.','You\'re welcome!']],
+['v-sport','Viết lại câu, bắt đầu bằng “Who …?” để hỏi người huấn luyện','Mr Nam teaches our basketball team.',['Who teaches your basketball team?','Who is the coach of your basketball team?','Who is your coach?']],
+['v-house','Viết lại câu, dùng “next to”','The sofa is beside the TV.',['The sofa is next to the TV.']]];
+let VT=null;
+const vtNz=s=>pW(s).join(' ');
+function vtWords(p){if(!p.lt||typeof p.lt!=='object'||Array.isArray(p.lt))p.lt={};
+  const lt=Object.keys(p.lt).filter(w=>WORDS[w]&&p.learned[w]).sort((a,b)=>String(p.lt[b]).localeCompare(String(p.lt[a])));
+  const fromTopic=shuffle((VOC[vtopic]||[]).map(x=>x[0]));const all=[...lt,...fromTopic,...shuffle(Object.keys(p.learned).filter(w=>WORDS[w]))];
+  return all.filter((w,i,a)=>a.indexOf(w)===i&&w.length<=16&&/^[A-Za-z][A-Za-z '\-]*$/.test(w)).slice(0,6)}
+function vtStart(task){const p=P(),ws=vtWords(p);if(!ws.length){toast('Em hãy học vài từ ở mục Từ vựng trước nhé.');return}
+  const tg=[...new Set(ws.map(w=>WORDS[w].t))];const mine=shuffle(REW.filter(r=>tg.includes(r[0]))),rest=shuffle(REW.filter(r=>!tg.includes(r[0])));
+  VT={task:task||null,phase:'spell',words:ws,i:0,items:[...mine,...rest].slice(0,4),j:0,spOk:0,rwOk:0};vtLoad();
+  if(cur==='vtest')render();else location.hash='vtest';window.scrollTo(0,0)}
+function vtLoad(){const w=VT.words[VT.i];VT.pos=0;VT.miss=0;VT.bad=-1;VT.ok=false;VT.tiles=shuffle([...w].filter(c=>/[A-Za-z]/.test(c)).map(c=>({c,u:false})));vtSkip()}
+function vtSkip(){const w=VT.words[VT.i];while(VT.pos<w.length&&!/[A-Za-z]/.test(w[VT.pos]))VT.pos++;if(VT.pos>=w.length&&!VT.ok){VT.ok=true;if(VT.miss<=1)VT.spOk++;const t=WORDS[w]&&WORDS[w].t;if(t)addStat(P(),t,VT.miss<=1);sayOne(w,'glassy',.85);chime(false)}}
+function vtTap(k){if(!VT||VT.phase!=='spell'||VT.ok)return;const t=VT.tiles[k],w=VT.words[VT.i];if(!t||t.u)return;
+  if(t.c.toLowerCase()===w[VT.pos].toLowerCase()){t.u=true;VT.pos++;VT.bad=-1;vtSkip()}else{VT.miss++;VT.bad=k}render()}
+function vtKey(ch){if(!VT||VT.phase!=='spell'||VT.ok)return;const w=VT.words[VT.i];
+  const k=VT.tiles.findIndex(t=>!t.u&&t.c.toLowerCase()===ch&&ch===w[VT.pos].toLowerCase());
+  if(k>=0)vtTap(k);else{const any=VT.tiles.findIndex(t=>!t.u&&t.c.toLowerCase()===ch);VT.miss++;VT.bad=any;render()}}
+function vtFinish(){const p=P();VT.phase='end';p.xp=num(p.xp)+VT.spOk*2+VT.rwOk*5;markDay();if(VT.task){const t=VT.task;VT.task=null;taskDone(t)}save();chime(true);render()}
+V.vtest=function(){
+  if(!VT)return `<h1>Kiểm tra từ mới ✏️</h1><p class="lead">Hai phần: <b>ghép từng chữ cái</b> để nhớ chính tả, rồi <b>viết lại câu theo yêu cầu</b>. Từ được chọn từ những từ em vừa đánh dấu “Đã thuộc”.</p><div class="box"><button class="btn" data-act="vtgo">Bắt đầu kiểm tra</button></div>`;
+  const head=`<div class="qhead"><button class="btn ghost sm" data-act="vtquit">← Thoát</button><b>✏️ Kiểm tra từ mới</b><span class="note">${VT.phase==='spell'?`Ghép chữ ${VT.i+1}/${VT.words.length}`:VT.phase==='rew'?`Viết lại câu ${VT.j+1}/${VT.items.length}`:'Kết quả'}</span></div>`;
+  if(VT.phase==='spell'){const w=VT.words[VT.i],m=WORDS[w];
+    return head+`<div class="box prbox" style="text-align:center"><p class="note" style="margin:0">Phần 1 · Nghe, nhìn nghĩa rồi bấm các chữ cái theo đúng thứ tự (có thể gõ bằng bàn phím)</p>
+    <p style="font-size:24px;margin:10px 0">🇻🇳 <b>${esc(m?m.vi:'')}</b> <button class="btn ghost sm" data-act="vtsay" aria-label="Nghe">🔊</button></p>
+    <div class="vslots">${[...w].map((c,k)=>/[A-Za-z]/.test(c)?`<span class="vsl${k<VT.pos?' on':''}${k===VT.pos&&!VT.ok?' nx':''}">${k<VT.pos?esc(c):''}</span>`:c===' '?'<span class="vgap"></span>':`<span class="vsl on">${esc(c)}</span>`).join('')}</div>
+    ${VT.ok?`<p style="font-size:18px">${VT.miss<=1?'✅ Chính xác!':'👍 Xong rồi, lần sau cố gắng ít lỗi hơn nhé.'} <b>${esc(w)}</b> · ${VT.miss} lần bấm sai</p><div class="qact" style="justify-content:center"><button class="btn" data-act="vtnext">${VT.i+1<VT.words.length?'Từ tiếp →':'Sang phần viết lại câu →'}</button></div>`
+    :`<div class="vtiles">${VT.tiles.map((t,k)=>`<button class="vtl${t.u?' used':''}${k===VT.bad?' bad':''}" data-act="vtt" data-k="${k}" ${t.u?'disabled':''}>${esc(t.c.toLowerCase())}</button>`).join('')}</div>
+    <p class="note">Sai ${VT.miss} lần ${VT.miss>=3?'· bấm 💡 để xem chữ tiếp theo':''}</p><div class="qact" style="justify-content:center"><button class="btn ghost sm" data-act="vthint">💡 Gợi ý 1 chữ</button></div>`}</div>`}
+  if(VT.phase==='rew'){const it=VT.items[VT.j],r=VT.r;
+    return head+`<div class="box prbox"><p class="note" style="margin:0">Phần 2 · ${esc(TAGS[it[0]]?TAGS[it[0]][0]:'')}</p><h2 style="margin:6px 0">${esc(it[1])}</h2>
+    <p style="font-size:20px;margin:8px 0 12px">${esc(it[2])}</p>
+    <input class="dinp" id="vtin" type="text" autocomplete="off" spellcheck="false" placeholder="Viết câu mới của em…" value="${esc(VT.v||'')}" ${r&&(r.ok||r.n>=2)?'disabled':''}>
+    ${r?`<div class="why" style="margin-top:10px">${r.ok?'✅ Đúng rồi!':r.n>=2?`❌ Chưa đúng. Đáp án: <b>${esc(it[3][0])}</b>${it[3].length>1?`<br><span class="note">Cũng đúng: ${it[3].slice(1,3).map(esc).join(' · ')}</span>`:''}`:'❌ Chưa đúng, em xem lại yêu cầu và thử thêm một lần nhé. Nhớ viết hoa đầu câu và dấu chấm cuối câu.'}</div>`:''}
+    <div class="qact">${r&&(r.ok||r.n>=2)?`<button class="btn" data-act="vtrnext">${VT.j+1<VT.items.length?'Câu tiếp →':'Xem kết quả'}</button>`:'<button class="btn" data-act="vtchk">Kiểm tra</button>'}</div></div>`}
+  return head+`<div class="box prbox" style="text-align:center"><div class="prpc">🎉</div><h2>Hoàn thành bài kiểm tra!</h2>
+  <p>Ghép chữ đúng: <b>${VT.spOk}/${VT.words.length}</b> · Viết lại câu đúng: <b>${VT.rwOk}/${VT.items.length}</b></p><p class="note">+${VT.spOk*2+VT.rwOk*5} XP</p>
+  <div class="qact" style="justify-content:center"><button class="btn ghost" data-act="vtgo">Làm lượt khác</button><button class="btn" data-go="home">Về Tổng quan</button></div></div>`};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='learn'){const p=P(),w=b.dataset.w;if(!p.lt||typeof p.lt!=='object'||Array.isArray(p.lt))p.lt={};if(p.learned[w])p.lt[w]=today();else delete p.lt[w];save();return}
+  if(a==='vtgo')vtStart(null);
+  else if(a==='vtquit'){VT=null;location.hash='vocab'}
+  else if(a==='vtt')vtTap(num(b.dataset.k));
+  else if(a==='vtsay'&&VT)sayOne(VT.words[VT.i],'glassy',.85);
+  else if(a==='vtsayw')sayOne(b.dataset.w,'glassy',.85);
+  else if(a==='vthint'&&VT&&!VT.ok){const w=VT.words[VT.i],k=VT.tiles.findIndex(t=>!t.u&&t.c.toLowerCase()===w[VT.pos].toLowerCase());VT.miss++;if(k>=0){VT.tiles[k].u=true;VT.pos++;vtSkip()}render()}
+  else if(a==='vtnext'&&VT){if(VT.i+1<VT.words.length){VT.i++;vtLoad()}else{VT.phase='rew';VT.j=0;VT.r=null;VT.v=''}render();const el=$('vtin');if(el)el.focus()}
+  else if(a==='vtchk'&&VT)vtCheck();
+  else if(a==='vtrnext'&&VT){if(VT.j+1<VT.items.length){VT.j++;VT.r=null;VT.v='';render();const el=$('vtin');if(el)el.focus()}else vtFinish()}
+  else if(a==='aipron'){if(b.dataset.src==='pr'&&PR.res){const g=PRON.find(x=>x.id===PR.g);if(g)aiPron(g.s[PR.i][0],PR.res)}else if(b.dataset.src==='pc'&&PC.res){const g=PROC.find(x=>x.id===PC.id);if(g)aiPron(g.steps[PC.i][1],PC.res)}}
+  else if(a==='pcgo')pcStart(b.dataset.id,null);
+  else if(a==='pcback'){if(VO.run){VO.cb=null;voStop()}PC={id:null,i:0,res:null,task:PC.task};render()}
+  else if(a==='pcnav'||a==='pcstep'){if(VO.run){VO.cb=null;voStop()}const g=PROC.find(x=>x.id===PC.id);if(!g)return;PC.i=Math.max(0,Math.min(g.steps.length-1,a==='pcstep'?num(b.dataset.i):PC.i+num(b.dataset.d)));PC.res=null;render()}
+  else if(a==='pcplay'){const g=PROC.find(x=>x.id===PC.id);if(g)prSay(g.steps[PC.i][1],num(b.dataset.r)||.9)}
+  else if(a==='pcall'){const g=PROC.find(x=>x.id===PC.id);if(g)prSay(g.steps.map(s=>s[1]).join(' '),.85)}
+  else if(a==='pcrec'){const g=PROC.find(x=>x.id===PC.id);if(!g)return;PC.res=null;voStart('proc',w=>{if(w==='p'){const el=$('pclive');if(el)el.innerHTML=pcLive()}else if(w==='end')pcScore();else if(w==='audio'&&PC.res&&!PC.res.err)render()},Math.max(12000,pW(g.steps[PC.i][1]).length*1100+8000),'t');render()}
+  else if(a==='pcstop')voStop();
+  else if(a==='task'||a==='btask'){const p=P(),list=a==='task'?planToday(p).t:bonusDay(p).t,t=list.find(x=>x.id===b.dataset.id);if(!t)return;
+    if(t.k==='vtest')vtStart(t.id);else if(t.k==='proc')pcStart(PROC.some(x=>x.id===t.pid)?t.pid:PROC[0].id,t.id);
+    else if(a==='btask'&&t.k==='prac'&&TAGS[t.tag])startQuiz('Học vượt: '+TAGS[t.tag][0],pickTag(t.tag,8),{task:t.id})}
+  else if(a==='bnew'){const p=P(),bd=bonusDay(p);if(bd.r<BMAX&&(!bd.t.length||bd.done.length>=bd.t.length)){bonusNew(p,bd);save();render()}}
+});
+function vtCheck(){const it=VT.items[VT.j],el=$('vtin'),v=el?el.value.trim():'';VT.v=v;if(!v)return;const r=VT.r||{n:0};r.n++;
+  r.ok=it[3].some(x=>vtNz(x)===vtNz(v))&&/^[A-Z“"]/.test(v);VT.r=r;if(r.ok||r.n>=2){addStat(P(),it[0],r.ok&&r.n===1);if(r.ok)VT.rwOk++;save()}if(r.ok)chime(false);render()}
+document.addEventListener('keydown',e=>{if(cur!=='vtest'||!VT)return;
+  if(e.target&&e.target.id==='vtin'&&e.key==='Enter'){e.preventDefault();if(VT.r&&(VT.r.ok||VT.r.n>=2)){const b=document.querySelector('[data-act="vtrnext"]');if(b)b.click()}else vtCheck();return}
+  if(VT.phase!=='spell'||e.ctrlKey||e.metaKey||e.altKey)return;const a=e.target&&e.target.tagName;if(a==='INPUT'||a==='TEXTAREA')return;
+  if(e.key==='Enter'&&VT.ok){e.preventDefault();const b=document.querySelector('[data-act="vtnext"]');if(b)b.click();return}
+  if(/^[a-zA-Z]$/.test(e.key)){e.preventDefault();vtKey(e.key.toLowerCase())}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='vtin'&&VT)VT.v=e.target.value});
+{const _vv=V.vocab;V.vocab=function(){return _vv().replace('<div class="cards">',`<div class="box sug" style="margin-bottom:18px;border-left-color:var(--gi)"><div><h2>✏️ Kiểm tra từ mới</h2><p class="note" style="margin:0">Ghép chữ cái để nhớ chính tả và viết lại câu theo yêu cầu, dùng các từ em vừa đánh dấu “Đã thuộc”.</p></div><button class="btn" data-act="vtgo">Làm kiểm tra</button></div><div class="cards">`)}}
+
+/* ---------- Nhiệm vụ mỗi ngày: thêm kiểm tra từ và đọc to ---------- */
+{const _pt=planToday;planToday=function(p){const d=_pt(p);
+  if(!d.t.some(x=>x.id==='vtest'))d.t.push({id:'vtest',k:'vtest',l:'Kiểm tra từ mới: ghép chữ + viết lại câu'});
+  if(!d.t.some(x=>x.id==='proc')){const pc=pcPick(p);d.t.push({id:'proc',k:'proc',pid:pc.id,l:'Phát âm: đọc to “'+pc.vi+'” (có tranh)'})}
+  return d}}
+
+/* ---------- Học vượt mục tiêu: thêm vòng nhiệm vụ, thêm sao ---------- */
+const BMAX=5;
+function bonusDay(p){if(!p.bonus||typeof p.bonus!=='object'||Array.isArray(p.bonus))p.bonus={};let b=p.bonus[today()];if(!b||!Array.isArray(b.t))b=p.bonus[today()]={r:0,t:[],done:[],n:0,full:0};if(!Array.isArray(b.done))b.done=[];return b}
+function bonusNew(p,b){const n=num(b.r)+num(b.full)+daysBetween('2026-01-01',today()),wk=weakP(p).filter(t=>byTag(t).length>=5),pool=wk.length?wk:quizTags.filter(t=>byTag(t).length>=5),tg=pool[((n%pool.length)+pool.length)%pool.length],pc=pcPick(p,[...(planToday(p).t.filter(x=>x.pid).map(x=>x.pid)),...b.t.filter(x=>x.pid).map(x=>x.pid)]),r=num(b.r);
+  b.t=[{id:`b-${r}-q`,k:'prac',tag:tg,l:'Luyện thêm: '+TAGS[tg][0]+' · 8 câu'},{id:`b-${r}-v`,k:'vtest',l:'Kiểm tra từ: ghép chữ + viết lại câu'},{id:`b-${r}-p`,k:'proc',pid:pc.id,l:'Đọc to: '+pc.vi}];b.done=[];b.r=r+1}
+const bonusAll=p=>Object.values(p&&p.bonus&&typeof p.bonus==='object'?p.bonus:{}).reduce((a,b)=>({n:a.n+num(b&&b.n),f:a.f+num(b&&b.full)}),{n:0,f:0});
+function bonusDone(id){const p=P(),b=bonusDay(p);if(!b.t.some(x=>x.id===id)||b.done.includes(id))return;b.done.push(id);b.n=num(b.n)+1;p.xp=num(p.xp)+15;
+  if(b.done.length>=b.t.length){b.full=num(b.full)+1;setTimeout(()=>{toast(`🚀 Xong vòng học vượt thứ ${b.full}! +1 ⭐ cho mỗi nhiệm vụ và thưởng thêm +2 ⭐.`);chime(true)},400)}
+  else setTimeout(()=>toast('🚀 Học vượt: +15 XP, +1 ⭐'),400);save()}
+{const _td=taskDone;taskDone=function(id){if(/^b-/.test(String(id)))return bonusDone(id);return _td(id)}}
+{const _sd=sdayCount;sdayCount=function(p){const b=bonusAll(p);return _sd(p)+b.n+2*b.f}}
+function bonusBox(){const p=P(),d=planToday(p),b=bonusDay(p),open=d.done.length>=d.t.length,tot=bonusAll(p);
+  if(!open)return `<div class="box bbox lock"><div class="dayh"><div><h2 style="margin:0">🚀 Học vượt mục tiêu</h2><p class="note" style="margin:4px 0 0">Xong hết ${d.t.length} nhiệm vụ hôm nay để mở vòng học vượt: mỗi nhiệm vụ thêm <b>+15 XP, +1 ⭐</b>, xong cả vòng thưởng thêm <b>+2 ⭐</b>.</p></div><div class="big2">🔒</div></div></div>`;
+  const all=b.t.length&&b.done.length>=b.t.length;
+  return `<div class="box bbox"><div class="dayh"><div><h2 style="margin:0">🚀 Học vượt mục tiêu</h2><p class="note" style="margin:4px 0 0">Hôm nay: ${num(b.full)} vòng · tổng cộng ${tot.f} vòng, ${tot.n+2*tot.f} ⭐ từ học vượt</p></div><div class="big2">${b.t.length?b.done.length+'/'+b.t.length:'✨'}</div></div>
+  ${b.t.length&&!all?b.t.map(t=>{const ok=b.done.includes(t.id);return `<div class="tpc${ok?' okt':''}"><span>${ok?'✅':'⬜'} ${esc(t.l)}</span>${ok?'<span class="chip good">+1 ⭐</span>':`<button class="btn sm" data-act="btask" data-id="${t.id}">Bắt đầu</button>`}</div>`}).join('')
+  :num(b.r)>=BMAX?'<p style="margin:10px 0 0">🏅 Em đã học vượt 5 vòng hôm nay. Nghỉ ngơi, mai học tiếp nhé!</p>':`<div class="qact"><button class="btn" data-act="bnew">${b.t.length?'Mở vòng tiếp theo 🚀':'Mở vòng học vượt đầu tiên 🚀'}</button></div>`}</div>`}
+{const _tb=todayBox;todayBox=function(){return _tb()+bonusBox()}}
+[['ov1','🚀','Bứt phá','Hoàn thành 1 vòng học vượt',1,5,p=>bonusAll(p).f],['ov10','🛰️','Tên lửa chăm chỉ','Hoàn thành 10 vòng học vượt',10,30,p=>bonusAll(p).f],['ov30','🪐','Phi hành gia KET','Hoàn thành 30 vòng học vượt',30,80,p=>bonusAll(p).f]].forEach(b=>{if(!RWB[b[0]]){RW_BADGES.push(b);RWB[b[0]]=b}});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pcscene{position:relative;border-radius:20px;padding:22px 10px;text-align:center;margin-bottom:10px}.pcem{font-size:68px;line-height:1.2;letter-spacing:6px}
+.pcno{position:absolute;left:12px;top:10px;background:#fff;border-radius:999px;width:34px;height:34px;display:grid;place-items:center;font-weight:800;color:#6a4fb0;box-shadow:0 2px 6px #0002}
+.pcstrip{display:flex;gap:8px;overflow-x:auto;margin:14px 0;padding-bottom:4px}.pcth{flex:0 0 auto;border:2px solid transparent;border-radius:14px;padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:#333}
+.pcth span{font-size:24px}.pcth small{font-size:12px}.pcth.cur{border-color:var(--vi,#7c5cff)}.pcth.good{box-shadow:inset 0 -4px 0 #40c057}.pcth.mid{box-shadow:inset 0 -4px 0 #fab005}.pcth.weak{box-shadow:inset 0 -4px 0 #fa5252}
+.vslots{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:14px 0}.vsl{width:38px;height:46px;border-bottom:3px solid #adb5bd;font-size:28px;font-weight:800;display:grid;place-items:center;color:#6a4fb0}.vsl.on{border-color:#40c057}.vsl.nx{border-color:#6a4fb0;background:#f3ecff;border-radius:8px 8px 0 0}.vgap{width:18px}
+.vtiles{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 0}.vtl{width:48px;height:52px;border-radius:12px;border:0;background:#ffd43b;box-shadow:0 4px 0 #f08c00;font:inherit;font-size:24px;font-weight:800;color:#333;cursor:pointer}
+.vtl.used{opacity:.25;box-shadow:none}.vtl.bad{background:#ffa8a8;box-shadow:0 4px 0 #e03131;animation:vshake .35s}@keyframes vshake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.bbox{margin-bottom:22px;border-left:5px solid #f08c00}.bbox.lock{opacity:.85}
+</style>`);
 (async()=>{
   try{
     if(!window.claude||typeof claude.use!=='function')return;
@@ -4093,19 +4602,26 @@ const CHIMG=id=>`<img class="chimg" src="img/${id}.jpg" alt="" loading="lazy" de
     if(!db||!uid){db=null;render();return}
     cloud='loading';render();
     const to=setTimeout(()=>{if(cloud==='loading'){cloud='error';render()}},10000);
-    db.doc('students/'+uid).onSnapshot(snap=>{
+    /* dữ liệu trên máy của tài khoản khác thì không đẩy lên tài khoản này */
+    if(S.owner&&S.owner!==uid){const id='p'+Date.now();S=fixS({cur:id,profiles:[newProf(id,'Học sinh')]})}
+    const prog=s=>(s&&Array.isArray(s.profiles)?s.profiles:[]).reduce((a,p)=>a+num(p&&p.xp)+10*((p&&p.attempts||[]).length+(p&&p.writing||[]).length),0);
+    db.doc('students/'+uid).onSnapshot({includeMetadataChanges:true},snap=>{
+      if(snap.metadata&&snap.metadata.hasPendingWrites)return;
       if(snap.exists){
         clearTimeout(to);
-        const d=snap.data();
-        if(d&&d.s&&Array.isArray(d.s.profiles)&&d.s.profiles.length&&(!loaded||!dirty)){
-          const lc=S.cur;S=fixS(JSON.parse(JSON.stringify(d.s)));if(S.profiles.some(p=>p.id===lc))S.cur=lc;saveLocal();
-        }
-        loaded=true;cloud='on';
+        const d=snap.data()||{},ok=d.s&&Array.isArray(d.s.profiles)&&d.s.profiles.length;
+        if(!loaded){
+          const localWins=!ok||(S.t?num(S.t)>num(d.updated):prog(S)>prog(d.s));
+          if(localWins)dirty=true;
+          else{const lc=S.cur;S=fixS(JSON.parse(JSON.stringify(d.s)));if(S.profiles.some(p=>p.id===lc))S.cur=lc}
+        }else if(ok&&!dirty&&!writing&&num(d.updated)>num(S.t)){const lc=S.cur;S=fixS(JSON.parse(JSON.stringify(d.s)));if(S.profiles.some(p=>p.id===lc))S.cur=lc}
       }else if(!snap.metadata||!snap.metadata.fromCache){
-        clearTimeout(to);loaded=true;cloud='on';
-        if(S.profiles.some(p=>p.attempts.length||p.name!=='Học sinh'))scheduleSync();
+        clearTimeout(to);
+        if(!loaded&&prog(S)>0)dirty=true;
       }else return;
-      if(!busy())render();
+      const first=!loaded;loaded=true;cloud='on';S.owner=uid;saveLocal();
+      if(dirty)scheduleSync();
+      if(first||!busy())render();
     },()=>{clearTimeout(to);cloud='error';render()});
     db.collection('students').onSnapshot(q=>{
       classDocs=q.docs.map(d=>({id:d.id,...d.data()}));
