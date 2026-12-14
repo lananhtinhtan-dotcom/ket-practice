@@ -80,6 +80,7 @@ h2{font-size:22px;margin:0 0 10px;line-height:1.25}
 .timer{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;background:var(--o);color:var(--oi);border-radius:10px;padding:4px 12px}
 .qcard{margin-top:14px}
 .qq{font-size:21px;margin:14px 0 16px;font-weight:700}
+.vpic{font-size:64px;line-height:1.15;text-align:center;margin:10px 0 0}
 .opts{display:grid;gap:10px}
 .opt{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:13px 16px;font-size:17px;min-height:52px}
 .opt:hover{border-color:var(--pri)}.opt.sel{border-color:var(--pri);background:var(--soft)}
@@ -1373,7 +1374,7 @@ function quizView(){
   <div class="box qcard"><span class="chip">${TAGS[q.tag][1]} · ${TAGS[q.tag][0]}</span>
   ${x.p?`<div class="passage">${esc(PASS[x.p])}</div>`:''}${x.n?`<div class="notice">${x.n}</div>`:''}
   ${x.a?`<div class="listen"><button class="btn" data-act="listen">🔊 Nghe hội thoại</button>${d?'':`<button class="btn ghost" data-act="script">${quiz.script?'Ẩn':'Hiện'} lời thoại</button>`}</div>${quiz.script&&!d?script:''}`:''}
-  <div class="qq">${esc(q.q)}</div><div class="opts">${opts}</div>${fb}<div class="qact">${btn}</div></div></div>`;
+  ${x.pic&&(!x.pa||d)?`<div class="vpic">${esc(x.pic)}</div>`:''}<div class="qq">${esc(q.q)}</div><div class="opts">${opts}</div>${fb}<div class="qact">${btn}</div></div></div>`;
 }
 function sumView(){
   const f=quiz.fin,n=quiz.items.length,by={};
@@ -1639,14 +1640,14 @@ const SKILLDAY={1:['read','set','r-notice','Reading: thông báo & tin nhắn ·
 function planToday(p){
   if(!p.daily||typeof p.daily!=='object'||Array.isArray(p.daily))p.daily={};
   const k=today();let d=p.daily[k];
-  if(d&&Array.isArray(d.t)){if(!Array.isArray(d.done))d.done=[];d.t.forEach(x=>{if(x.id==='vocab')x.l='Dò từ vựng: 10 từ ngẫu nhiên, trộn nhiều chủ đề'});return d}
+  if(d&&Array.isArray(d.t)){if(!Array.isArray(d.done))d.done=[];d.t.forEach(x=>{if(x.id==='vocab')x.l='Dò từ vựng: 10 từ, giải nghĩa bằng tiếng Anh, có hình'});return d}
   const ph=phaseOf(p),dow=new Date().getDay(),n=daysBetween('2026-01-01',k),gv=t=>t[0]==='g'||t[0]==='v';
   let pool=weakP(p).filter(gv);if(!pool.length)pool=quizTags.filter(t=>gv(t)&&accP(p,t)===null);if(!pool.length)pool=quizTags.filter(gv);
   const tp=pool[((n%pool.length)+pool.length)%pool.length];
   const t=[{id:'weak',k:'weak',l:'Củng cố điểm yếu · 10 câu'},{id:'topic',k:'prac',tag:tp,l:'Ôn chủ điểm: '+TAGS[tp][0]+' · 5 câu'}];
   if(dow===0)t.push(ph===3?{id:'exam',k:'exam',paper:n%2?'l':'rw',test:(k=>k[Math.floor(n/7)%k.length])(Object.keys(EXAM).filter(x=>EXAM[x].l)),l:'Thi thử đề mẫu: '+(n%2?'Listening':'Reading & Writing')}:{id:'mock',k:'mock',l:'Thi thử mini · 20 câu, 20 phút'});
   else{const s=SKILLDAY[dow];t.push({id:s[0],k:s[1],tag:s[2],l:s[3]})}
-  t.push({id:'apply',k:'apply',l:'Ứng dụng: ôn thẻ từ + viết 2 câu của em'});t.push({id:'vocab',k:'vocab',l:'Dò từ vựng: 10 từ ngẫu nhiên, trộn nhiều chủ đề'});
+  t.push({id:'apply',k:'apply',l:'Ứng dụng: ôn thẻ từ + viết 2 câu của em'});t.push({id:'vocab',k:'vocab',l:'Dò từ vựng: 10 từ, giải nghĩa bằng tiếng Anh, có hình'});
   d=p.daily[k]={t,done:[],w:0};
   const ks=Object.keys(p.daily).sort();if(ks.length>45)ks.slice(0,ks.length-45).forEach(x=>delete p.daily[x]);
   return d}
@@ -1661,19 +1662,20 @@ function dayWords(p){const d=planToday(p);
 function vmixItems(p,n){const all=vmixAll(),pick=dayWords(p).map(en=>all.find(x=>x.en===en)).filter(Boolean).slice(0,n);
   return vmixQs(pick,all)}
 function vmixPick(p,n){
-  const all=vmixAll().filter(x=>x.en.length<=16&&/^[A-Za-z][A-Za-z '\-]*$/.test(x.en));
+  const all=vmixAll().filter(x=>DEFS[x.en]&&x.en.length<=16&&/^[A-Za-z][A-Za-z '\-]*$/.test(x.en));
   const w=p.wrong||{},lw=p.learned||{},bad=all.filter(x=>w['vw:'+x.en]),fresh=all.filter(x=>!w['vw:'+x.en]&&!lw[x.en]),old=all.filter(x=>!w['vw:'+x.en]&&lw[x.en]);
   const pick=shuffle(bad).slice(0,3);pick.push(...shuffle(old).slice(0,2));
   const used=new Set(pick.map(x=>x.t));
   for(const x of shuffle(fresh.length?fresh:all)){if(pick.length>=n)break;if(pick.includes(x))continue;if(used.has(x.t)&&used.size<Object.keys(VOC).length)continue;pick.push(x);used.add(x.t)}
   for(const x of shuffle(all)){if(pick.length>=n)break;if(!pick.includes(x))pick.push(x)}
   return shuffle(pick)}
-function vmixQs(pick,all){
-  return shuffle(pick).map((x,i)=>{const toEn=i%2===0,key=toEn?'en':'vi';
-    const pool=s=>shuffle(s.filter(y=>y.en!==x.en&&y.vi!==x.vi&&y[key]!==x[key]));
-    const ds=[];for(const y of [...pool(all.filter(y=>y.t===x.t)),...pool(all)]){if(ds.length>=3)break;if(!ds.includes(y[key]))ds.push(y[key])}
-    const ex=x.en+' = '+x.vi+(typeof INSEX!=='undefined'&&INSEX[x.en]?'. Ví dụ: '+INSEX[x.en]:'');
-    return {id:'vw:'+x.en,vw:x.en,tag:x.t,q:toEn?'Từ tiếng Anh nào có nghĩa là “'+x.vi+'”?':'“'+x.en+'” nghĩa là gì?',o:[x[key],...ds],a:0,ex,x:{}}})}
+function vmixQs(pick,all){all=all.filter(y=>DEFS[y.en]);
+  /* 2/3 câu: đọc định nghĩa tiếng Anh + hình → chọn từ; 1/3 câu: cho từ → chọn định nghĩa tiếng Anh (hình hiện sau khi trả lời) */
+  return shuffle(pick.filter(x=>DEFS[x.en])).map((x,i)=>{const toW=i%3!==2,D=y=>DEFS[y.en][1],val=y=>toW?y.en:D(y);
+    const pool=s=>shuffle(s.filter(y=>y.en!==x.en&&!dSyn(x.en,y.en)&&val(y)!==val(x)));
+    const ds=[];for(const y of [...pool(all.filter(y=>y.t===x.t)),...pool(all)]){if(ds.length>=3)break;if(!ds.includes(val(y)))ds.push(val(y))}
+    const ex=x.en+': '+D(x)+'.'+(INSEX[x.en]?' Example: '+INSEX[x.en]:'')+' (Tiếng Việt: '+x.vi+')';
+    return {id:'vw:'+x.en,vw:x.en,tag:x.t,q:toW?'Which word or phrase means: “'+D(x)+'”?':'What does “'+x.en+'” mean?',o:[val(x),...ds],a:0,ex,x:{pic:DEFS[x.en][0],pa:!toW}}})}
 let toastT=null;
 function toast(m){const el=$('toast');if(!el)return;el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},4500)}
 function taskDone(id){const p=P(),d=planToday(p);if(!d.t.some(x=>x.id===id)||d.done.includes(id))return;d.done.push(id);
@@ -1847,7 +1849,7 @@ document.addEventListener('click',e=>{
     else if(t.k==='mock')startMock(t.id);
     else if(t.k==='exam')startExam(EXAM[t.test]?t.test:'t1',t.paper==='l'?'l':'rw',t.id);
     else if(t.k==='write')location.hash='writing';
-    else if(t.k==='vocab')startQuiz('Dò từ vựng trộn chủ đề',vmixItems(p,10),{task:t.id})}
+    else if(t.k==='vocab')startQuiz('Dò từ vựng · giải nghĩa tiếng Anh',vmixItems(p,10),{task:t.id})}
   else if(a==='setgoal'){const s=num($('gscore').value),d=$('gdate').value;if(!validDate(d)||d<=today()){$('gmsg').textContent='Hãy chọn ngày thi sau hôm nay.';return}p.goal={score:s,date:d,start:today()};goalEdit=false;save();render()}
   else if(a==='goaledit'){goalEdit=true;render()}
   else if(a==='goalcancel'){goalEdit=false;render()}
@@ -2366,6 +2368,288 @@ const INSV={
 const INSEX={};
 Object.keys(INSV).forEach(t=>{VOC[t]=INSV[t].map(([en,vi,ex])=>{INSEX[en]=ex;return [en,vi]})});
 
+/* Từ điển Anh–Anh cho dò từ: [hình minh hoạ, định nghĩa tiếng Anh dễ hiểu (A2)] */
+const DEFS={
+"uncle":["👨","the brother of your mother or father"],
+"aunt":["👩","the sister of your mother or father"],
+"cousin":["🧒","the child of your aunt or uncle"],
+"grandparents":["👵👴","the mother and father of your mum or dad"],
+"daughter":["👧","a girl who is someone's child"],
+"son":["👦","a boy who is someone's child"],
+"parents":["👩‍👦‍👦","your mother and father"],
+"twin":["👯","one of two children born to the same mother on the same day"],
+"timetable":["🗓️","a list that shows the times of lessons, buses or trains"],
+"rubber":["🧽","a small thing you use to remove pencil marks"],
+"scissors":["✂️","a tool with two blades that you use to cut paper"],
+"playground":["🛝","a place at school or in a park where children play"],
+"subject":["📚","something you study at school, like Maths or History"],
+"homework":["📝","work that your teacher gives you to do at home"],
+"dictionary":["📖","a book that tells you what words mean"],
+"break":["⏸️","a short time between lessons when you can rest or play"],
+"breakfast":["🥣","the first meal of the day, in the morning"],
+"vegetables":["🥦","plants you eat, like carrots, beans and potatoes"],
+"chicken":["🍗","meat from a farm bird that lays eggs"],
+"sandwich":["🥪","two pieces of bread with food between them"],
+"juice":["🧃","a drink made from fruit"],
+"delicious":["😋","tasting very good"],
+"hungry":["🍽️","wanting or needing to eat"],
+"thirsty":["🥤","wanting or needing to drink"],
+"giraffe":["🦒","a tall African animal with a very long neck"],
+"dolphin":["🐬","a clever sea animal that is friendly and likes to jump"],
+"kitten":["🐱","a baby cat"],
+"parrot":["🦜","a colourful bird that can copy what people say"],
+"elephant":["🐘","a very big grey animal with a long nose"],
+"insect":["🐞","a very small animal with six legs, like a bee or an ant"],
+"tail":["🐕","the long part at the back of an animal's body"],
+"wild":["🐅","living in nature, not with people"],
+"photography":["📷","the hobby or job of taking pictures with a camera"],
+"chess":["♟️","a game for two players with black and white pieces on a board"],
+"guitar":["🎸","a musical instrument with six strings"],
+"collect":["🧸","to get and keep many things of the same kind, like stamps"],
+"dance":["💃","to move your body to music"],
+"racket":["🎾","a thing you hold to hit the ball in tennis or badminton"],
+"team":["👥","a group of people who play or work together"],
+"hobby":["🎨","something you enjoy doing in your free time"],
+"sunny":["☀️","with a lot of light from the sun"],
+"rainy":["🌧️","with a lot of water falling from the sky"],
+"foggy":["🌫️","with thick grey air, so it is hard to see"],
+"windy":["🌬️","with a lot of moving air"],
+"storm":["⛈️","very bad weather with strong wind and heavy rain"],
+"freezing":["🥶","very, very cold"],
+"cloudy":["☁️","with a grey or white sky, so you can't see the sun"],
+"temperature":["🌡️","how hot or cold something is"],
+"library":["🏛️","a place where you can borrow books"],
+"museum":["🏺","a building where you can see old and interesting things"],
+"chemist's":["💊","a shop where you buy medicine"],
+"bank":["🏦","a place where people keep their money"],
+"stadium":["🏟️","a very big place where people watch sports matches"],
+"post office":["📮","a place where you send letters and buy stamps"],
+"market":["🧺","a place, often outside, where people sell food and other things"],
+"hospital":["🏥","a building where doctors and nurses look after sick people"],
+"jacket":["🧥","a short coat"],
+"gloves":["🧤","things you wear on your hands to keep them warm"],
+"trousers":["👖","clothes that cover your legs, from your waist to your feet"],
+"sweater":["🧶","a warm piece of clothing with long arms, often made of wool"],
+"scarf":["🧣","a long piece of cloth you wear around your neck"],
+"trainers":["👟","shoes you wear for sport"],
+"uniform":["👔","the special clothes that all students at a school wear"],
+"belt":["🥋","a long thin band you wear around your waist"],
+"kitchen":["🍳","the room where you cook food"],
+"garage":["🚗","a building where you keep a car"],
+"bathroom":["🛁","the room where you wash and brush your teeth"],
+"stairs":["🪜","steps that you walk up to go to another floor"],
+"cupboard":["🗄️","a piece of furniture with doors where you keep plates or clothes"],
+"balcony":["🌇","a small place outside an upstairs window where you can stand"],
+"sofa":["🛋️","a long soft seat for two or three people"],
+"garden":["🌷","the land next to a house where you grow flowers and plants"],
+"ferry":["⛴️","a boat that takes people and cars across water"],
+"plane":["✈️","a vehicle with wings that flies in the sky"],
+"ticket":["🎫","a small piece of paper that shows you have paid to travel or see a show"],
+"station":["🚉","a place where trains or buses stop"],
+"helicopter":["🚁","an aircraft that flies with big blades turning on top"],
+"motorbike":["🏍️","a vehicle with two wheels and an engine"],
+"journey":["🧳","travelling from one place to another"],
+"airport":["🛫","a place where planes take off and land"],
+"headache":["🤕","a pain in your head"],
+"toothache":["🦷","a pain in your tooth"],
+"cough":["😷","when air comes out of your throat with a loud noise because you are ill"],
+"fever":["🤒","when your body is too hot because you are ill"],
+"medicine":["💊","something you take to get better when you are ill"],
+"dentist":["🪥","a doctor who looks after your teeth"],
+"shoulder":["💪","the part of your body between your neck and your arm"],
+"knee":["🦵","the part in the middle of your leg where it bends"],
+"healthy":["🥗","strong and well, not ill"],
+"ill":["🤧","not well; sick"],
+"pilot":["👨‍✈️","a person who flies a plane"],
+"nurse":["👩‍⚕️","a person who helps doctors and looks after sick people"],
+"farmer":["👨‍🌾","a person who grows food and keeps animals"],
+"mechanic":["🔧","a person who repairs cars and machines"],
+"firefighter":["🚒","a person whose job is to stop fires"],
+"journalist":["📰","a person who writes news for newspapers, TV or websites"],
+"chef":["👨‍🍳","a person who cooks food in a restaurant"],
+"police officer":["👮","a person who keeps people safe and catches people who break the law"],
+"shop assistant":["🛍️","a person whose job is to help people buy things in a store"],
+"engineer":["👷","a person who designs and builds machines, roads or bridges"],
+"excited":["🤩","very happy because something good is going to happen"],
+"nervous":["😬","a little afraid because something is going to happen"],
+"bored":["🥱","not interested because there is nothing to do"],
+"proud":["🏅","happy about something good that you or someone else did"],
+"angry":["😠","feeling very unhappy with someone because of what they did"],
+"surprised":["😮","feeling something unexpected has happened"],
+"friendly":["😊","happy to talk and play with other people"],
+"shy":["🙈","nervous about talking to people you don't know"],
+"kind":["🤝","nice and helpful to other people"],
+"lazy":["🛌","not wanting to work or do anything"],
+"get up":["⏰","to get out of bed in the morning"],
+"put on":["🧦","to start wearing clothes"],
+"take off":["🛫","to remove clothes; also, when a plane leaves the ground"],
+"look for":["🔍","to try to find something"],
+"look after":["🍼","to take care of someone or something"],
+"look up":["📖","to find a word in a dictionary"],
+"turn on":["💡","to make a light or a machine start working"],
+"turn off":["🌙","to make a light or a machine stop working"],
+"give up":["🏳️","to stop trying to do something difficult"],
+"get on":["🚌","to go into a bus, train or plane"],
+"get off":["🚏","to leave a bus, train or plane"],
+"grow up":["🌱","to become older and change from a child into an adult"],
+"do homework":["✏️","to do the school work your teacher gives you for home"],
+"do the shopping":["🛒","to buy food and things you need for the house"],
+"make a mistake":["❌","to do or say something that is wrong"],
+"make a noise":["📢","to be loud, for example by shouting or banging things"],
+"make friends":["🤗","to meet people and start to like each other"],
+"take a photo":["📸","to make a picture with a camera or phone"],
+"take a break":["☕","to stop working for a short time to rest"],
+"have a good time":["🎉","to enjoy yourself"],
+"have breakfast":["🍳","to eat your first meal of the day"],
+"go shopping":["🛍️","to go to the shops to buy things"],
+"go swimming":["🏊","to go to a pool, lake or the sea to swim"],
+"message":["💬","a short piece of writing you send to someone, often on a phone"],
+"download":["⬇️","to copy something from the internet onto your phone or computer"],
+"charge":["🔋","to put electricity into a phone or tablet battery"],
+"invent":["💡","to make or think of something new for the first time"],
+"website":["🌐","a place on the internet with pages of information"],
+"password":["🔒","a secret word you type to open your phone or account"],
+"programme":["📺","a show on TV or radio"],
+"screen":["🖥️","the flat part of a TV, computer or phone where you see pictures"],
+"rubbish":["🗑️","things you throw away because you don't need them"],
+"recycle":["♻️","to use old paper, glass or plastic again to make new things"],
+"forest":["🌲","a large area with a lot of trees"],
+"island":["🏝️","a piece of land with water all around it"],
+"save water":["🚰","to turn off the tap and not waste what comes out of it"],
+"deep":["🌊","going a long way down from the top"],
+"desert":["🏜️","a very dry, hot place with a lot of sand"],
+"price":["🏷️","how much money you need to buy something"],
+"cheap":["🪙","not costing much money"],
+"expensive":["💎","costing a lot of money"],
+"change":["💷","the money you get back when you pay more than the price"],
+"receipt":["🧾","a piece of paper that shows what you bought and how much you paid"],
+"sale":["🔖","a time when a shop sells things at lower prices"],
+"try on":["👗","to put on clothes in a shop to see if they fit"],
+"pay":["💳","to give money for something you buy"],
+"bakery":["🥐","a shop that makes and sells bread and cakes"],
+"size":["📏","how big or small something is, for example clothes or shoes"],
+"channel":["📡","a TV station, for example one for sport or cartoons"],
+"author":["✍️","a person who writes books"],
+"comedy":["😂","a funny film or show that makes you laugh"],
+"cartoon":["🐭","a film with drawn pictures that move"],
+"band":["🥁","a group of people who play music together"],
+"audience":["👏","the people who watch a show, film or concert"],
+"magazine":["📔","a thin book with pictures and stories that comes out every week or month"],
+"newspaper":["🗞️","large printed pages with the news, sold every day"],
+"actor":["🎭","a person who plays a part in a film or play"],
+"story":["📕","a description of things that happened, real or not real"],
+"concert":["🎤","a show where people play music or sing"],
+"festival":["🎪","a special day or time when people celebrate something"],
+"lantern":["🏮","a lamp with a cover that you can carry"],
+"mooncake":["🥮","a round sweet cake that people eat at the Mid-Autumn Festival"],
+"lucky money":["🧧","red envelopes with cash inside that children get at Chinese New Year"],
+"fireworks":["🎆","things that explode in the sky with bright colours at night"],
+"parade":["🎺","a group of people walking or dancing along the street to celebrate"],
+"present":["🎁","something you give to someone, for example on their birthday"],
+"celebrate":["🥳","to do something special because it is an important day"],
+"decorate":["🎄","to make something look pretty by putting things on it"],
+"invite":["💌","to ask someone to come to a party or event"],
+"New Year's Eve":["🎇","the night of the 31st of December, before the 1st of January"],
+"holiday":["🏖️","a time when you don't go to school or work"],
+"century":["💯","one hundred years"],
+"date":["📅","the day, month and year when something happens"],
+"twice":["✌️","two times"],
+"once":["☝️","one time"],
+"quarter past":["🕒","fifteen minutes after the hour"],
+"half past":["🕧","thirty minutes after the hour"],
+"quarter to":["🕘","fifteen minutes before the hour"],
+"fortnight":["🗓️","two weeks"],
+"weekend":["🛌","Saturday and Sunday"],
+"midnight":["🌃","twelve o'clock at night"],
+"midday":["🌞","twelve o'clock in the day"],
+"the day after tomorrow":["📆","two days from today"],
+"fridge":["🧊","a cold box in the kitchen that keeps food fresh"],
+"oven":["🍞","a hot box in the kitchen where you bake or cook food"],
+"microwave":["♨️","a small machine that heats food very quickly"],
+"air conditioner":["❄️","a machine that makes the air in a room cool"],
+"washing machine":["🫧","a machine that cleans your clothes with water and soap"],
+"fan":["🪭","a machine with turning blades that moves air to make you cool"],
+"keyboard":["⌨️","the part of a computer with keys that you press to type"],
+"charger":["🔌","a thing you use to put electricity into a phone"],
+"switch on":["🔆","to press a button so that a light or machine starts working"],
+"switch off":["🔅","to press a button so that a light or machine stops working"],
+"headphones":["🎧","things you wear on your ears to listen to music"],
+"That's all right.":["🙂","what you say when someone says sorry to you"],
+"You're welcome.":["😊","what you say when someone says thank you to you"],
+"Good luck!":["🍀","what you say to someone before a test or a match"],
+"Congratulations!":["🏆","what you say when someone wins or does something great"],
+"Excuse me.":["🙋","what you say politely before you ask a stranger something"],
+"I'd love to.":["😍","a happy way to say yes when someone invites you"],
+"Never mind.":["🤷","what you say to tell someone a problem is not important"],
+"Here you are.":["🤲","what you say when you give something to someone"],
+"Same to you!":["🔁","what you say when someone wishes you something nice, so you wish them the same"],
+"What a pity!":["😞","what you say when something sad or disappointing happens"],
+"hoop":["🏀","the ring that you throw the ball through in basketball"],
+"referee":["🧑‍⚖️","the person who makes sure players follow the rules in a match"],
+"coach":["📋","a person who trains a sports team or player"],
+"score":["⚽","to get a point or a goal in a game"],
+"win":["🥇","to be the best or first in a game or competition"],
+"lose":["👎","not to win a game or competition"],
+"match":["🏆","a game between two players or teams"],
+"competition":["🏁","an event where people try to win a prize"],
+"curious":["🧐","wanting to know or learn about something"],
+"immigrant":["🛂","a person who comes to live in a new country"],
+"learn":["🎓","to get new knowledge or a new skill"],
+"leave":["🚪","to go away from a place"],
+"ordinary":["😐","normal, not special or different"],
+"strange":["👽","unusual or not familiar; different from what you know"],
+"homesick":["🏠","sad because you are far from your home and family"],
+"breeze":["🍃","a light, gentle wind"],
+"adjust":["🔄","to slowly get used to a new place or situation"],
+"appreciate":["🙏","to be thankful for something"],
+"culture":["🎎","the language, food, music and customs of a group of people"],
+"different":["🍎🍌","not the same"],
+"opportunity":["🚪","a good chance to do something"],
+"relative":["👪","a person in your family, like an aunt or a cousin"],
+"understand":["💡","to know what something means"],
+"value":["💖","something you think is very important, like honesty"],
+"similar":["🍏🍎","almost the same"],
+"agree":["👍","to think the same as another person"],
+"community":["🏘️","the people who live in the same area"],
+"familiar":["👀","easy to know because you have seen or heard it before"],
+"native":["🏡","connected to the place where you were born"],
+"neighborhood":["🏘️","the area of a town around your home"],
+"population":["👨‍👩‍👧‍👦","the number of people who live in a place"],
+"tradition":["🏮","something people in a family or country have done for a long time"],
+"available":["✅","ready for you to get, buy or use"],
+"perfect":["💯","so good that it cannot be better"],
+"plan":["🗺️","what you decide to do in the future and how you will do it"],
+"problem":["⚠️","something that is difficult and needs to be fixed"],
+"secret":["🤫","something that you must not tell other people"],
+"statue":["🗽","a shape of a person or animal made of stone or metal"],
+"village":["🛖","a very small town in the countryside"],
+"worry":["😟","to keep thinking that something bad may happen"],
+"bucket":["🪣","an open container with a handle for carrying water"],
+"alive":["🌿","living, not dead"],
+"amount":["⚖️","how much of something there is"],
+"crop":["🌾","a plant like rice or corn that farmers grow for food"],
+"depend on":["🤲","to need someone or something to help you"],
+"globe":["🌍","a round model of the Earth"],
+"material":["🧱","something you use to make things, like wood, glass or cloth"],
+"rainfall":["☔","how much rain falls in a place"],
+"resource":["⛏️","something useful from nature, like water, wood or oil"],
+"arrive":["🛬","to get to a place"],
+"electricity":["⚡","power that makes lights and machines work"],
+"flow":["🏞️","to move along like water in a river"],
+"generate":["🔋","to make power or electricity"],
+"goods":["📦","things that are made to sell"],
+"power":["🔌","energy that makes machines work"],
+"safely":["🦺","in a way that does not cause danger"],
+"treat":["🧪","to clean water with special things to make it safe"],
+"dam":["🚧","a big wall across a river that holds back the water"]
+};
+/* Nhóm từ gần nghĩa: không dùng làm phương án nhiễu của nhau */
+const DSYN=[["turn on","switch on"],["turn off","switch off"],["power","electricity"],["charge","charger"],["do the shopping","go shopping"],["breakfast","have breakfast"],["break","take a break"],
+...["uncle","aunt","cousin","grandparents","parents","daughter","son","twin"].map(w=>["relative",w]),["community","neighborhood"],["community","population"],["neighborhood","village"],["tradition","culture"],["resource","material"],
+["storm","windy"],["storm","rainy"],["rainy","rainfall"],["windy","breeze"],["leave","get off"],["kind","friendly"],...["fever","cough","headache","toothache"].map(w=>["ill",w]),["nervous","worry"],["win","score"],["match","competition"],
+["programme","channel"],["magazine","newspaper"],["comedy","cartoon"],["understand","learn"]];
+const dSyn=(a,b)=>DSYN.some(g=>g.includes(a)&&g.includes(b));
+
 const WORDS=(()=>{const m={};Object.keys(VOC).forEach(t=>VOC[t].forEach(([en,vi])=>{if(!m[en])m[en]={vi,t}}));return m})();
 const SRSI=[1,2,4,7,14,30];
 const ensureAp=p=>{if(!p.srs||typeof p.srs!=='object'||Array.isArray(p.srs))p.srs={};if(!Array.isArray(p.journal))p.journal=[];return p};
@@ -2663,6 +2947,9 @@ function explainQ(q){const t=q.tag,x=q.x||{},ans=q.o[q.a];let h='';
   if(xq)return `<div class="why">📘 <b>Vì sao?</b> ${esc(xq[1])}</div>`;
   if(t&&t[0]==='g'){let sig=null;(SIG[t]||[]).some(([re,d])=>{const m=q.q.match(re);if(m){sig=[m[0],d];return true}});
     h=`<div class="why">📘 <b>Vì sao?</b><br>① <b>Dấu hiệu:</b> ${sig?`“<mark>${esc(sig[0])}</mark>” → ${esc(sig[1])}`:esc(SIGF[t]||'Đọc kỹ cả câu để xác định ngữ cảnh.')}<br>② <b>Quy tắc:</b> ${esc(GRAM[t]?GRAM[t][0]:'')}<br>③ <b>Áp dụng:</b> ${esc(q.ex)} → chọn <b>${esc(ans)}</b>.</div>`;return h}
+  if(q.vw&&DEFS[q.vw]){const rev=o=>Object.keys(DEFS).find(w=>DEFS[w][1]===o);
+    const others=q.o.filter((o,k)=>k!==q.a).map(o=>DEFS[o]?`<b>${esc(o)}</b>: ${esc(DEFS[o][1])}`:rev(o)?`${esc(o)} → <b>${esc(rev(o))}</b>`:esc(o)).join('<br>');
+    return `<div class="why">📘 <b>${esc(q.vw)}</b>: ${esc(DEFS[q.vw][1])}.${INSEX[q.vw]?`<br>Example: <i>${esc(INSEX[q.vw])}</i>`:''}<br><span class="note">Tiếng Việt: ${esc(WORDS[q.vw]?WORDS[q.vw].vi:'')}</span><br><br><b>Other options:</b><br>${others}</div>`}
   if(t&&t[0]==='v'){const cl=VCLUE[q.q]||[],mean=w=>{const k=String(w).replace(/^an? /,'');return OPTVI[w]||(WORDS[k]&&WORDS[k].vi)||(WORDS[w]&&WORDS[w].vi)||OPTVI[k]||''};
     const others=q.o.filter((o,k)=>k!==q.a).map(o=>`${esc(o)}${mean(o)?' ('+esc(mean(o))+')':''}`).join(', ');
     return `<div class="why">📘 <b>Vì sao?</b><br>① <b>Từ gợi ý trong câu:</b> ${cl.length?markHtml(esc(q.q),cl):esc(q.q)}<br>② <b>Đáp án:</b> <b>${esc(ans)}</b>. ${esc(q.ex)}<br>③ <b>Các lựa chọn khác:</b> ${others}.</div>`}
@@ -4787,10 +5074,10 @@ V.vtest=function(){
   if(!VT)return `<h1>Kiểm tra từ mới ✏️</h1><p class="lead">Hai phần: <b>ghép từng chữ cái</b> để nhớ chính tả, rồi <b>viết lại câu theo yêu cầu</b>. Từ được chọn từ những từ em vừa đánh dấu “Đã thuộc”.</p><div class="box"><button class="btn" data-act="vtgo">Bắt đầu kiểm tra</button></div>`;
   const head=`<div class="qhead"><button class="btn ghost sm" data-act="vtquit">← Thoát</button><b>✏️ Kiểm tra từ mới</b><span class="note">${VT.phase==='spell'?`Ghép chữ ${VT.i+1}/${VT.words.length}`:VT.phase==='rew'?`Viết lại câu ${VT.j+1}/${VT.items.length}`:'Kết quả'}</span></div>`;
   if(VT.phase==='spell'){const w=VT.words[VT.i],m=WORDS[w];
-    return head+`<div class="box prbox" style="text-align:center"><p class="note" style="margin:0">Phần 1${VT.daily?" · 10 từ vừa dò hôm nay":""} · Nghe, nhìn nghĩa rồi bấm các chữ cái theo đúng thứ tự (có thể gõ bằng bàn phím)</p>
-    <p style="font-size:24px;margin:10px 0">🇻🇳 <b>${esc(m?m.vi:'')}</b> <button class="btn ghost sm" data-act="vtsay" aria-label="Nghe">🔊</button></p>
+    return head+`<div class="box prbox" style="text-align:center"><p class="note" style="margin:0">Phần 1${VT.daily?" · 10 từ vừa dò hôm nay":""} · Đọc nghĩa tiếng Anh, nhìn hình rồi bấm các chữ cái theo đúng thứ tự (có thể gõ bằng bàn phím)</p>
+    ${DEFS[w]?`<div class="vpic">${esc(DEFS[w][0])}</div><p style="font-size:20px;margin:8px 0"><b>${esc(DEFS[w][1])}</b> `:`<p style="font-size:24px;margin:10px 0">🇻🇳 <b>${esc(m?m.vi:'')}</b> `}<button class="btn ghost sm" data-act="vtsay" aria-label="Nghe">🔊</button></p>
     <div class="vslots">${[...w].map((c,k)=>/[A-Za-z]/.test(c)?`<span class="vsl${k<VT.pos?' on':''}${k===VT.pos&&!VT.ok?' nx':''}">${k<VT.pos?esc(c):''}</span>`:c===' '?'<span class="vgap"></span>':`<span class="vsl on">${esc(c)}</span>`).join('')}</div>
-    ${VT.ok?`<p style="font-size:18px">${VT.miss<=1?'✅ Chính xác!':'👍 Xong rồi, lần sau cố gắng ít lỗi hơn nhé.'} <b>${esc(w)}</b> · ${VT.miss} lần bấm sai</p><div class="qact" style="justify-content:center"><button class="btn" data-act="vtnext">${VT.i+1<VT.words.length?'Từ tiếp →':'Sang phần viết lại câu →'}</button></div>`
+    ${VT.ok?`<p style="font-size:18px">${VT.miss<=1?'✅ Chính xác!':'👍 Xong rồi, lần sau cố gắng ít lỗi hơn nhé.'} <b>${esc(w)}</b>${DEFS[w]&&m?` <span class="note">(${esc(m.vi)})</span>`:''} · ${VT.miss} lần bấm sai</p><div class="qact" style="justify-content:center"><button class="btn" data-act="vtnext">${VT.i+1<VT.words.length?'Từ tiếp →':'Sang phần viết lại câu →'}</button></div>`
     :`<div class="vtiles">${VT.tiles.map((t,k)=>`<button class="vtl${t.u?' used':''}${k===VT.bad?' bad':''}" data-act="vtt" data-k="${k}" ${t.u?'disabled':''}>${esc(t.c.toLowerCase())}</button>`).join('')}</div>
     <p class="note">Sai ${VT.miss} lần ${VT.miss>=3?'· bấm 💡 để xem chữ tiếp theo':''}</p><div class="qact" style="justify-content:center"><button class="btn ghost sm" data-act="vthint">💡 Gợi ý 1 chữ</button></div>`}</div>`}
   if(VT.phase==='rew'){const it=VT.items[VT.j],r=VT.r;
