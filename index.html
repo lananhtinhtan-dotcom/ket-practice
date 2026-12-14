@@ -182,7 +182,7 @@ mark{background:#ffcf5c;color:inherit;border-radius:4px;padding:0 2px;border-bot
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 <script src="firebase-config.js?v=4"></script>
-<script src="cloud.js?v=6"></script>
+<script src="cloud.js?v=7"></script>
 <script>
 {
 /* ---------- Dữ liệu ---------- */
@@ -1854,6 +1854,13 @@ async function push(){
   try{await db.doc('students/'+uid).set({s:slim(S),updated:Date.now()});if(cloud!=='on'){cloud='on';render()}}catch(e){writing=false;cloud='error';render();clearTimeout(syncT);syncT=setTimeout(push,6000);return}
   writing=false;if(again){again=false;push()}else dirty=false;
 }
+/* Đăng xuất (cloud.js gọi): lưu nốt bài lên lớp rồi xoá bài trên máy, để bạn dùng máy sau không làm tiếp vào bài của bạn trước */
+window.KET_LEAVE=async()=>{
+  if(db&&uid&&loaded){clearTimeout(syncT);
+    for(let i=0;i<20&&(dirty||writing);i++){if(!writing)await push();else await new Promise(r=>setTimeout(r,300))}
+    if(dirty&&!confirm('Chưa lưu được bài vừa làm lên lớp (mất mạng?). Đăng xuất bây giờ thì bài đó sẽ mất.\n\nVẫn đăng xuất?'))return false}
+  try{localStorage.removeItem(KEY);localStorage.removeItem('ket5-guest')}catch(e){}
+  return true};
 const busy=()=>{const a=document.activeElement;return a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')};
 function paintNames(){if(!USER||cur!=='admin')return;const els=[...document.querySelectorAll('[data-acct-name]')];if(!els.length)return;
   USER.profiles([...new Set(els.map(e=>e.dataset.acctName))]).then(ps=>els.forEach(e=>{e.textContent=(ps[e.dataset.acctName]||{}).name||'Không rõ tên'}))}
@@ -5350,23 +5357,34 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
     cloud='loading';render();
     const to=setTimeout(()=>{if(cloud==='loading'){cloud='error';render()}},10000);
     /* dữ liệu trên máy của tài khoản khác thì không đẩy lên tài khoản này */
-    if(S.owner&&S.owner!==uid){const id='p'+Date.now();S=fixS({cur:id,profiles:[newProf(id,'Học sinh')]})}
+    const fresh=()=>{const id='p'+Date.now();return fixS({cur:id,profiles:[newProf(id,'Học sinh')]})};
+    if(S.owner&&S.owner!==uid)S=fresh();
     const prog=s=>(s&&Array.isArray(s.profiles)?s.profiles:[]).reduce((a,p)=>a+num(p&&p.xp)+10*((p&&p.attempts||[]).length+(p&&p.writing||[]).length),0);
+    /* Bài làm lúc CHƯA đăng nhập trên máy dùng chung có thể là của bạn khác: không tự gộp vào tài khoản */
+    const guest=!S.owner&&prog(S)>0;
+    const me=await USER.profiles([uid]).then(x=>(x[uid]||{}).name||'').catch(()=>'');
+    const keepGuest=()=>{try{localStorage.setItem('ket5-guest',JSON.stringify(S))}catch(e){}};
+    const askGuest=()=>{const g=S.profiles.map(p=>'“'+p.name+'” '+num(p.xp)+' XP').join(', ');
+      return confirm('Máy này có bài làm lúc CHƯA đăng nhập ('+g+').\n\nĐây có phải bài của '+(me||'tài khoản này')+' không?\n\nOK = lưu vào tài khoản '+(me||'này')+'\nHuỷ = không lưu (bài đó có thể là của bạn khác)')};
     db.doc('students/'+uid).onSnapshot({includeMetadataChanges:true},snap=>{
       if(snap.metadata&&snap.metadata.hasPendingWrites)return;
       if(snap.exists){
         clearTimeout(to);
         const d=snap.data()||{},ok=d.s&&Array.isArray(d.s.profiles)&&d.s.profiles.length;
         if(!loaded){
-          const localWins=!ok||(S.t?num(S.t)>num(d.updated):prog(S)>prog(d.s));
+          let localWins=!ok||(S.t?num(S.t)>num(d.updated):prog(S)>prog(d.s));
+          if(guest){keepGuest();localWins=ok?false:askGuest();if(!localWins&&!ok)S=fresh()}
           if(localWins)dirty=true;
           else{const lc=S.cur;S=fixS(JSON.parse(JSON.stringify(d.s)));if(S.profiles.some(p=>p.id===lc))S.cur=lc}
         }else if(ok&&!dirty&&!writing&&num(d.updated)>num(S.t)){const lc=S.cur;S=fixS(JSON.parse(JSON.stringify(d.s)));if(S.profiles.some(p=>p.id===lc))S.cur=lc}
       }else if(!snap.metadata||!snap.metadata.fromCache){
         clearTimeout(to);
-        if(!loaded&&prog(S)>0)dirty=true;
+        if(!loaded&&prog(S)>0){if(guest){keepGuest();if(askGuest())dirty=true;else S=fresh()}else dirty=true}
       }else return;
-      const first=!loaded;loaded=true;cloud='on';S.owner=uid;saveLocal();
+      const first=!loaded;loaded=true;cloud='on';S.owner=uid;
+      /* Hồ sơ còn tên mặc định thì lấy tên tài khoản, để nhìn là biết đang làm bài cho ai */
+      if(first&&me&&S.profiles.length===1&&S.profiles[0].name==='Học sinh'){S.profiles[0].name=me;dirty=true}
+      saveLocal();
       if(dirty)scheduleSync();
       if(first||!busy())render();
     },()=>{clearTimeout(to);cloud='error';render()});

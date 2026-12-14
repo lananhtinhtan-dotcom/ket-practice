@@ -120,7 +120,14 @@
         .catch(e => alert(/recent-login/.test(String(e && e.code)) ? 'Để đổi mật khẩu, em đăng xuất, đăng nhập lại rồi đổi ngay.' : 'Chưa đổi được. Thử lại sau.'));
     });
   }
-  function signOut() { ready.then(fb => fb && fb.auth.signOut().then(() => location.reload())); }
+  function signOut() {
+    ready.then(async fb => {
+      if (!fb) return;
+      /* trang lưu nốt bài lên lớp và xoá bài trên máy trước khi đăng xuất */
+      try { if (typeof window.KET_LEAVE === 'function' && !(await window.KET_LEAVE())) return; } catch (e) {}
+      fb.auth.signOut().then(() => location.reload());
+    });
+  }
   function paint() {
     let b = document.getElementById('fbbar');
     if (!b) {
