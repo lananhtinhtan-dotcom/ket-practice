@@ -1636,17 +1636,42 @@ const defExam=()=>{const d=new Date();return(d.getMonth()>=2?d.getFullYear()+1:d
 function rdSet(t){const all=byTag(t);if(t!=='r-text')return pickTag(t,7);
   const w=P().wrong,ps=[...new Set(all.map(q=>q.x.p))],wp=ps.filter(k=>all.some(q=>q.x.p===k&&w[q.id])),pool=wp.length?wp:ps,n=daysBetween('2026-01-01',today());
   return all.filter(q=>q.x.p===pool[((n%pool.length)+pool.length)%pool.length])}
-const SKILLDAY={1:['read','set','r-notice','Reading: thông báo & tin nhắn · 7 câu'],4:['read','set','r-text','Reading: đọc hiểu 1 câu chuyện · 5–6 câu'],2:['listen','set','l-numbers','Listening: số, giờ, giá tiền, đánh vần'],5:['listen','set','l-detail','Listening: chi tiết hội thoại'],3:['write','write','','Writing: viết 1 bài và chấm'],6:['write','write','','Writing: viết 1 bài và chấm']};
+const SKILLDAY={3:['write','write','','Writing: viết 1 bài và chấm'],6:['write','write','','Writing: viết 1 bài và chấm']};
+/* Reading và Listening mỗi ngày (Thứ 2 – Thứ 7): 13 câu đọc, 15 câu nghe, trộn các dạng bài.
+   Ưu tiên vài câu em từng sai, còn lại là câu chưa làm hoặc lâu chưa gặp. Bài đọc có đoạn văn giữ nguyên cả cụm câu. */
+const DRN=13,DLN=15,DSK={rd:['Reading',DRN,'Reading: '+DRN+' câu · thông báo, tìm thông tin, đọc hiểu'],ls:['Listening',DLN,'Listening: '+DLN+' câu · số, giờ, giá tiền và hội thoại']};
+function dsPick(p,skill,n){
+  if(!p.seenQ||typeof p.seenQ!=='object'||Array.isArray(p.seenQ))p.seenQ={};
+  const sq=p.seenQ,w=p.wrong||{},tags=Object.keys(TAGS).filter(t=>TAGS[t][1]===skill),nd=daysBetween('2026-01-01',today());
+  const units=[],byP={};
+  QS.forEach(q=>{if(!tags.includes(q.tag))return;if(q.x.p){if(!byP[q.x.p]){byP[q.x.p]=[];units.push(byP[q.x.p])}byP[q.x.p].push(q)}else units.push([q])});
+  const last=u=>Math.max(...u.map(q=>sq[q.id]==null?-1e4:sq[q.id])),bad=u=>u.some(q=>w[q.id]);
+  const order=a=>shuffle(a).sort((x,y)=>(bad(y)-bad(x))||(last(x)-last(y)));
+  /* Đoạn văn (đọc hiểu, tìm thông tin, điền từ): lấy tối đa 2 đoạn khác dạng, đoạn lâu chưa gặp trước */
+  const out=[];let used=[];
+  for(const u of order(units.filter(u=>u.length>1))){if(used.length>=2)break;if(used.includes(u[0].tag)||out.length+u.length>n-1)continue;used.push(u[0].tag);out.push(...u)}
+  /* Câu lẻ: chia theo số câu có sẵn của từng dạng, mỗi dạng ưu tiên câu sai (tối đa 1/3) rồi câu lâu chưa gặp */
+  const sm=units.filter(u=>u.length===1),st=tags.filter(t=>sm.some(u=>u[0].tag===t)),rest=n-out.length,pick=[];
+  const cnt=t=>sm.filter(u=>u[0].tag===t).length,tot=st.reduce((x,t)=>x+cnt(t),0);let acc=0;
+  st.forEach(t=>{const k=Math.round(rest*(acc+cnt(t))/tot)-Math.round(rest*acc/tot),pool=sm.filter(u=>u[0].tag===t);acc+=cnt(t);
+    const ws=order(pool.filter(bad)).slice(0,Math.ceil(k/3)),fr=order(pool.filter(u=>!ws.includes(u)));pick.push(...[...ws,...fr].slice(0,k).flat())});
+  const all=[...shuffle(pick).sort((a,b)=>tags.indexOf(a.tag)-tags.indexOf(b.tag)),...out];all.forEach(q=>{sq[q.id]=nd});return all.map(q=>q.id)}
+function dsItems(p,id){const d=planToday(p),key='q'+id,ok=a=>Array.isArray(a)&&a.length&&a.every(x=>QS.some(q=>q.id===x));
+  if(!ok(d[key])){d[key]=dsPick(p,DSK[id][0],DSK[id][1]);save()}
+  return d[key].map(x=>QS.find(q=>q.id===x))}
 function planToday(p){
   if(!p.daily||typeof p.daily!=='object'||Array.isArray(p.daily))p.daily={};
   const k=today();let d=p.daily[k];
-  if(d&&Array.isArray(d.t)){if(!Array.isArray(d.done))d.done=[];d.t.forEach(x=>{if(x.id==='vocab')x.l='Dò từ vựng: 10 từ, giải nghĩa bằng tiếng Anh, có hình'});return d}
+  if(d&&Array.isArray(d.t)){if(!Array.isArray(d.done))d.done=[];d.t.forEach(x=>{if(x.id==='vocab')x.l='Dò từ vựng: 10 từ, giải nghĩa bằng tiếng Anh, có hình'});
+    if(new Date().getDay()!==0&&!d.t.some(x=>x.id==='rd'||x.id==='ls')){const has=i=>d.done.includes(i);d.t=d.t.filter(x=>!((x.id==='read'||x.id==='listen')&&!has(x.id)));
+      const add=[];if(!has('read'))add.push({id:'rd',k:'dset',l:DSK.rd[2]});if(!has('listen'))add.push({id:'ls',k:'dset',l:DSK.ls[2]});d.t.splice(Math.min(2,d.t.length),0,...add)}
+    return d}
   const ph=phaseOf(p),dow=new Date().getDay(),n=daysBetween('2026-01-01',k),gv=t=>t[0]==='g'||t[0]==='v';
   let pool=weakP(p).filter(gv);if(!pool.length)pool=quizTags.filter(t=>gv(t)&&accP(p,t)===null);if(!pool.length)pool=quizTags.filter(gv);
   const tp=pool[((n%pool.length)+pool.length)%pool.length];
   const t=[{id:'weak',k:'weak',l:'Củng cố điểm yếu · 10 câu'},{id:'topic',k:'prac',tag:tp,l:'Ôn chủ điểm: '+TAGS[tp][0]+' · 5 câu'}];
   if(dow===0)t.push(ph===3?{id:'exam',k:'exam',paper:n%2?'l':'rw',test:(k=>k[Math.floor(n/7)%k.length])(Object.keys(EXAM).filter(x=>EXAM[x].l)),l:'Thi thử đề mẫu: '+(n%2?'Listening':'Reading & Writing')}:{id:'mock',k:'mock',l:'Thi thử mini · 20 câu, 20 phút'});
-  else{const s=SKILLDAY[dow];t.push({id:s[0],k:s[1],tag:s[2],l:s[3]})}
+  else{t.push({id:'rd',k:'dset',l:DSK.rd[2]},{id:'ls',k:'dset',l:DSK.ls[2]});const s=SKILLDAY[dow];if(s)t.push({id:s[0],k:s[1],tag:s[2],l:s[3]})}
   t.push({id:'apply',k:'apply',l:'Ứng dụng: ôn thẻ từ + viết 2 câu của em'});t.push({id:'vocab',k:'vocab',l:'Dò từ vựng: 10 từ, giải nghĩa bằng tiếng Anh, có hình'});
   d=p.daily[k]={t,done:[],w:0};
   const ks=Object.keys(p.daily).sort();if(ks.length>45)ks.slice(0,ks.length-45).forEach(x=>delete p.daily[x]);
@@ -1849,6 +1874,7 @@ document.addEventListener('click',e=>{
     else if(t.k==='mock')startMock(t.id);
     else if(t.k==='exam')startExam(EXAM[t.test]?t.test:'t1',t.paper==='l'?'l':'rw',t.id);
     else if(t.k==='write')location.hash='writing';
+    else if(t.k==='dset'&&DSK[t.id])startQuiz(DSK[t.id][0]+' mỗi ngày · '+DSK[t.id][1]+' câu',dsItems(p,t.id),{task:t.id});
     else if(t.k==='vocab')startQuiz('Dò từ vựng · giải nghĩa tiếng Anh',vmixItems(p,10),{task:t.id})}
   else if(a==='setgoal'){const s=num($('gscore').value),d=$('gdate').value;if(!validDate(d)||d<=today()){$('gmsg').textContent='Hãy chọn ngày thi sau hôm nay.';return}p.goal={score:s,date:d,start:today()};goalEdit=false;save();render()}
   else if(a==='goaledit'){goalEdit=true;render()}
@@ -5021,7 +5047,7 @@ const REW=[
 ['v-family','Viết lại câu, nghĩa không đổi, dùng từ trong ngoặc','My mum\'s sister is a doctor. (aunt)',['My aunt is a doctor.']],
 ['v-family','Đổi sang câu hỏi Yes/No','Rosie has got two cousins.',['Has Rosie got two cousins?','Does Rosie have two cousins?']],
 ['v-school','Đổi sang câu phủ định','We have Maths on Monday.',['We don\'t have Maths on Monday.']],
-['v-school','Viết lại câu, bắt đầu bằng “I like … best”','My favourite subject is English.',['I like English best.','I like English the best.','I like English most.','I like English the most.']],
+['v-school','Viết lại câu, bắt đầu bằng “The subject I like best …”','My favourite subject is English.',['The subject I like best is English.','The subject I like most is English.']],
 ['v-food','Viết lại câu, dùng từ trong ngoặc','There isn\'t any milk in the fridge. (no)',['There is no milk in the fridge.']],
 ['v-food','Đổi sang quá khứ đơn','Mum cooks noodles for dinner.',['Mum cooked noodles for dinner.']],
 ['v-animals','Viết câu so sánh, bắt đầu bằng “A tiger …”','A cat is small. A tiger is big.',['A tiger is bigger than a cat.']],
