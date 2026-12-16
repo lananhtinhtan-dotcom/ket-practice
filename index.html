@@ -3533,7 +3533,7 @@ const WRC=[
  ['Picture 1: Nick and his dog Lucky play in the park.','Where were Nick and Lucky? What were they doing?','on Sunday · dog Lucky · played · ball · park','On Sunday Nick and his dog Lucky ______ with a ball in the ______.','On Sunday Nick and his dog Lucky played with a ball in the park.','park|played|ball','🐕⚽'],
  ['Picture 2: Lucky runs after a cat. Nick can\'t find him.','What did Lucky see? What did he do? Could Nick find him?','saw · cat · ran after · looked everywhere · couldn\'t find','Lucky saw a ______ and ran after it. Nick looked ______ but he couldn\'t find him.','Then Lucky saw a cat and ran after it. Nick looked everywhere but he couldn\'t find him.','ran|cat|looked|find|lost|away','🐈🏃'],
  ['Picture 3: Nick goes home. Lucky is at the door!','Where did Nick go? Who was there? How did he feel?','went home · Lucky · at the door · happy','Nick went ______ sadly. Lucky was at the ______! Nick was very ______.','Nick went home sadly. But Lucky was at the door! Nick was very happy.','home|door|found|happy','🏠😊']]}];
-const WRSTAR=[3,2,1,0],WRHN=['Câu hỏi gợi ý','Từ khoá','Khung câu'];
+const WRSTAR=[3,3,3,3],WRHN=['Câu hỏi gợi ý','Từ khoá','Khung câu'];
 function wrState(p){if(!p.wr||typeof p.wr!=='object'||Array.isArray(p.wr))p.wr={i:0,j:0,txt:[]};if(!Array.isArray(p.wr.txt))p.wr.txt=[];
   if(!(p.wr.i>=0&&p.wr.i<WRC.length))p.wr.i=0;if(!(p.wr.j>=0&&p.wr.j<3))p.wr.j=0;if(!Array.isArray(p.wrDone))p.wrDone=[];if(!p.wrs||typeof p.wrs!=='object'||Array.isArray(p.wrs))p.wrs={};return p.wr}
 function wrToday(p,a){const w=wrState(p);if(!a.wr||!WRC[a.wr.i]||!WRC[a.wr.i].s[a.wr.j])a.wr={i:w.i,j:w.j,h:0};return a.wr}
@@ -3541,9 +3541,9 @@ function wrBox(p,a){const c=wrToday(p,a),T=WRC[c.i],S=T.s[c.j],h=num(c.h),done=!
   const prev=wrState(p).i===c.i?p.wr.txt.slice(0,c.j):[];
   const pts=T.s.map((x,k)=>`<li${k===c.j?' class="wrnow"':''}>${k<c.j||(k===c.j&&done)?'✅':k===c.j?'✍️':'⬜'} ${esc(x[0])}</li>`).join('');
   const hints=[1,2,3].filter(k=>k<=h).map(k=>`<div class="wrh"><b>💡 Gợi ý ${k} · ${WRHN[k-1]}</b><div class="wrht">${esc(S[k]).replace(/\n/g,'<br>')}</div></div>`).join('');
-  const nextBtn=!done&&h<3?`<button class="btn ghost sm" data-act="wrhint">💡 Mở gợi ý ${h+1}: ${WRHN[h]} (còn ${WRSTAR[h+1]}⭐)</button>`:'';
+  const nextBtn=!done&&h<3?`<button class="btn ghost sm" data-act="wrhint">💡 Mở gợi ý ${h+1}: ${WRHN[h]}</button>`:'';
   let body;
-  if(done){const full=c.j===2;body=`<p>✅ Đã lưu: <i>${esc(c.txt||'')}</i></p><p>Em được <b>${'⭐'.repeat(st)||'0 ⭐'}</b> ${st===3?'vì tự viết, không cần gợi ý. Giỏi lắm!':st?'(đã dùng gợi ý).':'(đã dùng khung câu). Lần sau thử tự viết để được nhiều sao hơn nhé!'}</p>
+  if(done){const full=c.j===2;body=`<p>✅ Đã lưu: <i>${esc(c.txt||'')}</i></p><p>Em được <b>${'⭐'.repeat(st)||'0 ⭐'}</b> ${num(c.h)?'Em đã biết dùng gợi ý để viết. Lần sau thử viết với ít gợi ý hơn nhé!':'Em tự viết, không cần gợi ý. Giỏi lắm!'}</p>
     ${full?`<div class="wrfull"><b>📄 Bài hoàn chỉnh của em</b><div class="pre">${esc(c.full||'')}</div></div><p class="note">Ngày mai em bắt đầu bài Writing mới.</p>`:`<p class="note">Ngày mai em viết tiếp ý ${c.j+2}/3 của bài này.</p>`}`}
   else body=`<textarea id="wrsent" rows="${c.j===0&&T.kind==='email'?4:3}" spellcheck="false" placeholder="Viết ${T.kind==='story'?'1–2 câu kể tranh này (thì quá khứ)':'1–2 câu cho ý này'}…">${esc(a.wrDraft||'')}</textarea>
     ${a.fb?`<div class="why">${a.fb}</div>`:''}<div class="qact"><button class="btn" data-act="wrsend">Kiểm tra và lưu</button>${nextBtn}</div>`;
@@ -3552,7 +3552,7 @@ function wrBox(p,a){const c=wrToday(p,a),T=WRC[c.i],S=T.s[c.j],h=num(c.h),done=!
   <p style="margin:4px 0"><b>${esc(T.p)}</b></p><ul class="wrpts">${pts}</ul>
   ${prev.length?`<div class="note wrprev">Em đã viết: <i>${esc(prev.join(' '))}</i></div>`:''}
   ${S[6]?`<div class="wrpic">${S[6]}</div>`:''}<p style="margin:6px 0"><b>Hôm nay viết:</b> ${esc(S[0].replace(/^Picture \d: /,''))}</p>
-  ${done?'':`<p class="note" style="margin:0 0 6px">Tự viết được <b>⭐⭐⭐</b>. Mở gợi ý thì ít sao hơn: gợi ý 1 còn ⭐⭐, gợi ý 2 còn ⭐, gợi ý 3 không cộng sao (vẫn tính hoàn thành).</p>`}
+  ${done?'':`<p class="note" style="margin:0 0 6px">Viết xong ý này được <b>⭐⭐⭐</b>. Nếu chưa biết viết gì, em cứ mở gợi ý: câu hỏi gợi ý → từ khoá → khung câu. Dùng gợi ý vẫn được đủ sao.</p>`}
   ${hints}${body}</div>`}
 function wrSubmit(){const p=ensureAp(P()),a=apDay(p),c=wrToday(p,a),T=WRC[c.i],S=T.s[c.j],el=$('wrsent');if(!el||c.ok)return;const v=el.value.trim();a.wrDraft=v;
   const wc=v?v.split(/\s+/).length:0,cks=[['Viết ít nhất 6 từ (em viết '+wc+' từ)',wc>=6],['Viết hoa chữ cái đầu',/^[A-Z]/.test(v)],['Trả lời đúng ý: '+S[0].replace(/^Picture \d: /,''),new RegExp('\\b('+S[5]+')','i').test(v)]];
