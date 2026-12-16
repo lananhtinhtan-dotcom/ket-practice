@@ -2129,7 +2129,7 @@ const norm=s=>String(s==null?'':s).toLowerCase().trim().replace(/[.,:\s'’\-]/g
 const isOk=(it,v)=>Array.isArray(it.a)?norm(v)!==''&&it.a.some(x=>norm(x)===norm(v)):v===it.a;
 const clz=t=>esc(t).replace(/\((\d+)\)/g,'<span class="gap">$1</span>').replace(/\n/g,'<br>');
 const lines=a=>a.map(l=>`<b>${l[0]}:</b> ${esc(l[1])}`).join('<br>');
-function playBtn(key){const n=num(exam.plays[key]);return `<button class="btn sm" data-act="eplay" data-k="${key}" ${n>=2?'disabled':''}>🔊 Nghe (${n}/2)</button>`}
+function playBtn(key){const n=num(exam.plays[key]);return `<button class="btn sm" data-act="eplay" data-k="${key}" ${n>=2&&!exam.src?'disabled':''}>🔊 ${exam.src?(n?'Nghe lại':'Nghe'):`Nghe (${n}/2)`}</button>`}
 const optBtns=(key,opts,lt)=>`<div class="opts">${opts.map((o,j)=>`<button class="opt${exam.ans[key]===j?' sel':''}" data-act="eans" data-k="${key}" data-v="${j}">${lt[j]}. ${esc(o)}</button>`).join('')}</div>`;
 function partView(pt,pi){
   const s=qStart(EP(),pi),K=i=>pi+'-'+i;
@@ -2224,7 +2224,7 @@ document.addEventListener('click',e=>{
   else if(a==='esubmit'&&exam){if(exam.arm!=='sub'){exam.arm='sub';render()}else examSubmit()}
   else if(a==='equit'&&exam){if(exam.arm!=='quit'){exam.arm='quit';render()}else{exam=null;if(TTS)try{TTS.stop()}catch(er){}render()}}
   else if(a==='eplay'&&exam){const k=b.dataset.k,parts=EP();let ln;if(k[0]==='p')ln=parts[num(k.slice(1))].audio;else{const[pi,i]=k.split('-').map(Number);ln=parts[pi]&&parts[pi].items[i]&&parts[pi].items[i].audio}if(!ln)return;
-    const n=num(exam.plays[k]);if(n>=2)return;exam.plays[k]=n+1;b.textContent=`🔊 Nghe (${n+1}/2)`;if(n+1>=2)b.disabled=true;speak(ln)}
+    const n=num(exam.plays[k]);if(n>=2&&!exam.src)return;exam.plays[k]=n+1;b.textContent=exam.src?'🔊 Nghe lại':`🔊 Nghe (${n+1}/2)`;if(n+1>=2&&!exam.src)b.disabled=true;speak(ln)}
   else if(a==='eai'&&exam&&exam.res&&SAMPLE&&!exam.aiBusy){const n=num(b.dataset.k),pt=EP().find(x=>x.n===n),w=exam.res.w&&exam.res.w['p'+n];if(!pt||!w)return;exam.aiBusy=n;render();const ex0=exam;
     aiGrade('Part '+n,pt.prompt+(pt.sc?' Pictures: '+pt.sc.map(x=>x[1]).join(' / '):''),w.t).then(g=>{ex0.ai[n]=g;w.ai=g.s;const rec=P().exams[ex0.ix];if(rec&&rec.w&&rec.w['p'+n])rec.w['p'+n].ai=g.s;save()}).catch(er=>toast(aiErr(er))).finally(()=>{ex0.aiBusy=false;if(exam===ex0)render()})}
   else if(a==='aiquiz')aiQuiz();
@@ -5089,8 +5089,21 @@ function sdaySet(p){const s=new Set();if(p&&p.sday&&typeof p.sday==='object')Obj
   if(p&&Array.isArray(p.days))p.days.forEach(k=>{k=String(k);if(k<SD_RULE)s.add(k)});return s}
 function sdayCount(p){return p&&p.sday&&typeof p.sday==='object'?Object.keys(p.sday).length:0}
 {const _td2=taskDone;taskDone=function(id){_td2(id);const p=P(),d=planToday(p);if(!p.sday||typeof p.sday!=='object')p.sday={};
-  if(d.t.length&&d.done.length/d.t.length>=SD_MIN&&!p.sday[today()]){p.sday[today()]=1;save();const n=streakP(p),nx=SD_MS.find(m=>m[0]>n);
+  if(d.t.length&&coreLeft(d)===0&&!p.sday[today()]){p.sday[today()]=1;save();const n=streakP(p),nx=SD_MS.find(m=>m[0]>n);
     setTimeout(()=>toast(`🔥 Đã giữ lửa hôm nay! Chuỗi ${n} ngày, +1 ⭐.${nx?` Còn ${nx[0]-n} ngày nữa tới mốc ${nx[0]} ngày (+${nx[1]} ⭐).`:''}`),d.done.length>=d.t.length?5200:400)}}}
+/* ---------- Nhiệm vụ 2 mức: 🔥 Giữ chuỗi (bắt buộc, giữ lửa +1 ⭐) và 🌟 Hoàn thành tốt (tuỳ chọn, xong cả hai mức +2 ⭐) ---------- */
+const CORE=new Set(['weak','rd','ls','apply','vocab','exam','mock']);
+const coreT=d=>d.t.filter(t=>CORE.has(t.id)),coreLeft=d=>coreT(d).filter(t=>!d.done.includes(t.id)).length;
+{const _pt=planToday;planToday=function(p){const d=_pt(p);if(d&&Array.isArray(d.t))d.t.forEach(x=>{if(x.id==='weak')x.l='Củng cố điểm yếu · 8 câu'});return d}}
+{const _sw=startWeak;startWeak=function(task){const s=startQuiz;startQuiz=function(t,items,o){return s(t,items.slice(0,8),o)};try{return _sw(task)}finally{startQuiz=s}}}
+todayBox=function(){const p=P(),d=planToday(p),star=!!(p.stars&&p.stars[today()]),kept=!!(p.sday&&p.sday[today()]),C=coreT(d),X=d.t.filter(t=>!CORE.has(t.id));
+  const nd=a=>a.filter(t=>d.done.includes(t.id)).length,cn=nd(C),xn=nd(X);
+  const row=t=>{const ok=d.done.includes(t.id);return `<div class="tpc${ok?' okt':''}"><span>${ok?'✅':'⬜'} ${esc(t.l)}</span>${ok?'<span class="chip good">Xong</span>':`<button class="btn sm" data-act="task" data-id="${t.id}">Bắt đầu</button>`}</div>`};
+  return `<div class="box" style="margin-bottom:22px"><div class="dayh"><div><h2 style="margin:0">Nhiệm vụ hôm nay ${star?'🌟':kept?'🔥':''}</h2><p class="note" style="margin:4px 0 0">${star?'Em đã xong cả hai mức hôm nay. Giỏi lắm!':kept?`Em đã giữ chuỗi 🔥 ${streakP(p)} ngày. Làm thêm mức Hoàn thành tốt để được +2 ⭐ nữa nhé.`:`Xong mức 🔥 Giữ chuỗi để giữ lửa (+1 ⭐) · xong cả mức 🌟 Hoàn thành tốt được thêm +2 ⭐`}</p></div><div class="big2">${d.done.length}/${d.t.length}</div></div>
+  <div class="tier"><div class="dayh"><b>🔥 Giữ chuỗi · bắt buộc · khoảng 30 phút</b><span class="chip ${cn>=C.length?'good':'none'}">${cn}/${C.length}</span></div>${C.map(row).join('')}</div>
+  ${X.length?`<div class="tier t2"><div class="dayh"><b>🌟 Hoàn thành tốt · tuỳ chọn · khoảng 20 phút</b><span class="chip ${xn>=X.length?'good':'none'}">${xn}/${X.length}</span></div>${X.map(row).join('')}</div>`:''}
+  <div class="dayh" style="margin-top:14px"><b>14 ngày gần đây</b><span class="note">Tổng: ${starCount(p)} ⭐</span></div>${starStrip(p,14)}</div>`};
+{const st=document.createElement('style');st.textContent='.tier{margin-top:12px;padding:10px 12px;border-radius:14px;border:2px solid #ffd2a8;background:#fff8f0}.tier.t2{border-color:#cfe3ff;background:#f5f9ff}.tier .dayh{margin-bottom:4px}';document.head.appendChild(st)}
 /* Giá phụ kiện ×3 */
 Object.values(RWIT).forEach(it=>{it.price*=3});
 /* Mốc chuỗi ngày: [ngày, sao, id huy hiệu, emoji, tên] */
@@ -5139,7 +5152,7 @@ function sdBox(p){const n=streakP(p),best=bestStreak(p),d=planToday(p),N=d.t.len
   const pr=nx?Math.min(100,(n-from)/(nx[0]-from)*100):100,got=rwShop(p).got;
   const gift=b=>RW_ITEMS.filter(r=>r[5]==='b:'+b).map(r=>RWIT[r[0]]);
   return `<div class="box sdbox"><div class="sdh"><div class="sdfire${ok?'':' off'}">🔥<b>${n}</b></div><div style="flex:1"><h2 style="margin:0">Chuỗi ngày học: ${n} ngày</h2>
-  <p class="note" style="margin:4px 0 8px">${ok?'✅ Hôm nay em đã giữ lửa rồi!':`Hôm nay cần xong ít nhất <b>${need}/${N}</b> nhiệm vụ (${Math.round(SD_MIN*100)}%) để giữ lửa. Đang được ${d.done.length}/${N}.`} Bỏ một ngày là chuỗi về 0. Kỷ lục: ${best} ngày.</p>
+  <p class="note" style="margin:4px 0 8px">${ok?'✅ Hôm nay em đã giữ lửa rồi!':`Hôm nay cần xong mức <b>🔥 Giữ chuỗi</b> để giữ lửa. Đang được ${coreT(d).length-coreLeft(d)}/${coreT(d).length}.`} Bỏ một ngày là chuỗi về 0. Kỷ lục: ${best} ngày.</p>
   ${nx?`<div class="prog"><i style="width:${pr}%"></i></div><span class="note">Còn <b>${nx[0]-n}</b> ngày tới mốc ${nx[0]} ngày: +${nx[1]} ⭐${gift(nx[2]).length?' và '+gift(nx[2]).map(it=>esc(it.name)).join(', '):''}</span>`:'<span class="note">Em đã đạt mốc cao nhất. Huyền thoại!</span>'}</div></div>
   <div class="sdms">${SD_MS.map(([dd,st,b,ic,nm])=>{const has=!!got[b],g=gift(b);return `<div class="sdm${has?' on':''}"><div class="sdmi">${g.length&&g[0].slot==='base'?g[0].em:ic}</div><b>${dd} ngày</b><span>+${st} ⭐</span>${g.length?`<small>${g.map(it=>esc(it.name)).join(', ')}</small>`:''}<small>${has?'✅ Đã đạt':'🔒'}</small></div>`}).join('')}</div></div>`}
 {const _rw2=V.reward;V.reward=function(){const h=_rw2(),i=h.indexOf('<div class="chips rwtabs"');return i<0?h+sdBox(P()):h.slice(0,i)+sdBox(P())+h.slice(i)}}
@@ -6267,6 +6280,56 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
     },()=>{});
   }catch(e){cloud='error';render()}
 })();
+/* ---------- Bài nghe: chọn tốc độ chậm, dừng / nghe tiếp, nghe lại (trừ khi thi thử) ---------- */
+const AUD={lines:null,ctx:'',on:false,paused:false,g:0};
+const audSlow=()=>{try{return localStorage.getItem('ket_lspd')==='slow'}catch(e){return false}};
+const audCtx=()=>quiz?'q'+quiz.i:exam?'e'+exam.pi:'d'+(DR.id||'');
+const audLimited=()=>!!((exam&&!exam.src&&!exam.res)||(quiz&&quiz.mock&&!quiz.fin)||(!quiz&&!exam&&DR.id&&!DR.done));
+speak=function(lines){if(!Array.isArray(lines)||!lines.length)return;const g=++AUD.g,slow=audSlow();AUD.lines=lines;AUD.ctx=audCtx();AUD.on=true;AUD.paused=false;
+  const end=()=>{if(g===AUD.g){AUD.on=false;AUD.paused=false;audBar()}};
+  if(TTS){TTS.speak(lines.map(([w,t])=>({text:t,voice:VOICE[w]||'rounded',language:'en',rate:slow?.72:.9}))).then(end).catch(e=>{end();if(e&&e.code==='not_granted'){TTS=null;speak(lines)}});audBar();return}
+  if(!('speechSynthesis' in window)){AUD.on=false;if(quiz){quiz.script=true;render()}return}
+  const ss=window.speechSynthesis;ss.cancel();const vf=bestVoice('f'),vm=bestVoice('m'),us=[];
+  lines.forEach(([who,txt])=>{const fem=/airy|glassy/.test(VOICE[who]||'')||/Girl|Woman|Teacher|Anna|Mum|Mia|Holly/.test(who),v=fem?vf:vm;
+    (slow?aiSplit(txt):[txt]).forEach(s=>{const u=new SpeechSynthesisUtterance(s);u.lang='en-GB';u.rate=slow?.66:.88;if(v){u.voice=v;u.lang=v.lang}u.pitch=1;us.push(u)})});
+  us.forEach((u,i)=>{if(i===us.length-1){u.onend=end;u.onerror=end}ss.speak(u)});audBar()};
+function audBar(){let el=document.getElementById('audbar');
+  const has=!!document.querySelector('main [data-act="eplay"],main [data-act="listen"],main [data-act="drplay"]');
+  if(!has){if(el)el.hidden=true;document.body.classList.remove('hasaud');return}
+  if(!el){el=document.createElement('div');el.id='audbar';document.body.appendChild(el)}
+  const slow=audSlow(),mine=AUD.lines&&AUD.ctx===audCtx();
+  el.innerHTML=`<span class="note">Tốc độ:</span><button class="chip ${slow?'on':''}" data-act="aspd" data-v="slow">🐢 Chậm</button><button class="chip ${slow?'':'on'}" data-act="aspd" data-v="norm">🙂 Bình thường</button>`+
+    (mine&&AUD.on?`<button class="btn ghost sm" data-act="apause">${AUD.paused?'▶️ Nghe tiếp':'⏸️ Dừng'}</button>`:'')+
+    (mine&&!audLimited()?`<button class="btn ghost sm" data-act="areplay">🔁 Nghe lại</button>`:mine&&audLimited()?'<span class="note">Thi thử: chỉ nghe 2 lần</span>':'');
+  el.hidden=false;document.body.classList.add('hasaud')}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{audBar()}catch(e){}return x}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='aspd'){try{localStorage.setItem('ket_lspd',b.dataset.v)}catch(x){}if(AUD.on&&AUD.lines&&AUD.ctx===audCtx()&&!audLimited())speak(AUD.lines);else audBar()}
+  else if(a==='apause'){if(TTS){try{TTS.stop()}catch(x){}AUD.g++;AUD.on=false;audBar();return}const ss=window.speechSynthesis;if(!ss)return;
+    if(AUD.paused){ss.resume();AUD.paused=false}else{ss.pause();AUD.paused=true}audBar()}
+  else if(a==='areplay'){if(AUD.lines&&AUD.ctx===audCtx()&&!audLimited())speak(AUD.lines)}});
+window.addEventListener('hashchange',()=>{AUD.g++;AUD.on=false;AUD.lines=null;try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}});
+{const st=document.createElement('style');st.textContent='#audbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;background:var(--card,#fff);border:1px solid rgba(0,0,0,.12);box-shadow:0 6px 24px rgba(0,0,0,.18);border-radius:16px;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px)}#audbar[hidden]{display:none}body.hasaud main{padding-bottom:90px}';document.head.appendChild(st)}
+
+/* ---------- Làm thêm ngoài nhiệm vụ trong ngày: +1 ⭐ mỗi bài (thi thử +2 ⭐), tối đa 5 ⭐ mỗi ngày ---------- */
+const XMAX=5;
+function xExtra(id){if(!id)return true;if(/^b-/.test(id))return false;const d=planToday(P());return !d.t.some(x=>x.id===id)}
+function xStar(n,what){const p=P();if(!p.xst||typeof p.xst!=='object'||Array.isArray(p.xst))p.xst={};const d=today(),have=num(p.xst[d]),add=Math.min(n,XMAX-have);
+  if(add<=0){setTimeout(()=>toast('Hôm nay em đã nhận đủ '+XMAX+' ⭐ làm thêm. Giỏi lắm!'),400);return}
+  p.xst[d]=have+add;const ks=Object.keys(p.xst).sort();if(ks.length>400)delete p.xst[ks[0]];save();
+  setTimeout(()=>toast('⭐ +'+add+' sao làm thêm: '+what+' (hôm nay '+(have+add)+'/'+XMAX+')'),450)}
+{const _sd=sdayCount;sdayCount=function(p){const x=p&&p.xst&&typeof p.xst==='object'?p.xst:{};return _sd(p)+Object.values(x).reduce((s,v)=>s+num(v),0)}}
+{const _f=finish;finish=function(){const q=quiz,ok=q&&!q.fin&&!q.diag&&xExtra(q.task)&&q.res.length>=5,r=ok?q.res:null,t=q&&q.title;const out=_f.apply(this,arguments);
+  if(r){const c=r.filter(x=>x.ok).length;if(c/r.length>=.5)xStar(1,t||'bài luyện');else setTimeout(()=>toast('Làm đúng từ một nửa số câu trở lên để được thêm ⭐ nhé.'),450)}return out}}
+{const _es=examSubmit;examSubmit=function(){const e=exam,ok=e&&!e.res&&xExtra(e.task||'exam');const out=_es.apply(this,arguments);
+  if(ok&&e.res)xStar(e.src?1:2,e.src?'Part đề luyện':'đề thi thử');return out}}
+{const _vf=vtFinish;vtFinish=function(){const ok=xExtra(VT.task);const out=_vf.apply(this,arguments);if(ok)xStar(1,'kiểm tra từ');return out}}
+{const _dn=dcNext;dcNext=function(){const ok=xExtra(DC.task),was=!!DC.fin;const out=_dn.apply(this,arguments);if(ok&&!was&&DC.fin)xStar(1,'nghe chép chính tả');return out}}
+{const _ps=pcScore;pcScore=function(){const g=PROC.find(x=>x.id===PC.id),ok=g&&xExtra(PC.task),all=()=>g.steps.every((x,i)=>num(pcBest(pcP(),g.id)[i])>0),was=ok&&all();
+  const out=_ps.apply(this,arguments);if(ok&&!was&&all())xStar(1,'đọc to '+g.vi);return out}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="drcheck"]');if(!b)return;
+  if(DR.done&&DR.res&&DR._x!==DR.res){DR._x=DR.res;xStar(1,'luyện dạng bài')}});
+
 go();
 }
 </script>
