@@ -1639,7 +1639,7 @@ function rdSet(t){const all=byTag(t);if(t!=='r-text')return pickTag(t,7);
 const SKILLDAY={3:['write','write','','Writing: viết 1 bài và chấm'],6:['write','write','','Writing: viết 1 bài và chấm']};
 /* Reading và Listening mỗi ngày (Thứ 2 – Thứ 7): 13 câu đọc, 15 câu nghe, trộn các dạng bài.
    Ưu tiên vài câu em từng sai, còn lại là câu chưa làm hoặc lâu chưa gặp. Bài đọc có đoạn văn giữ nguyên cả cụm câu. */
-const DRN=13,DLN=15,DSK={rd:['Reading',DRN,'Reading: '+DRN+' câu · thông báo, tìm thông tin, đọc hiểu'],ls:['Listening',DLN,'Listening: '+DLN+' câu · số, giờ, giá tiền và hội thoại']};
+const DRN=8,DLN=10,DSK={rd:['Reading',DRN,'Reading: '+DRN+' câu · thông báo, tìm thông tin, đọc hiểu'],ls:['Listening',DLN,'Listening: '+DLN+' câu · số, giờ, giá tiền và hội thoại']};
 function dsPick(p,skill,n){
   if(!p.seenQ||typeof p.seenQ!=='object'||Array.isArray(p.seenQ))p.seenQ={};
   const sq=p.seenQ,w=p.wrong||{},tags=Object.keys(TAGS).filter(t=>TAGS[t][1]===skill),nd=daysBetween('2026-01-01',today());
@@ -1976,7 +1976,7 @@ const BKSEQ={rw:[],l:[]};
 Object.keys(BOOK).forEach(id=>{const B=BOOK[id];(B.rw||[]).forEach((pt,i)=>BKSEQ.rw.push({k:id+':rw:'+pt.n,id,pt}));[...(B.l||[]),...(B.lx||[])].forEach(pt=>BKSEQ.l.push({k:id+':l:'+pt.n,id,pt}))});
 /* Ghép các Part liền nhau cho đủ khoảng n câu, không cắt ngang một Part */
 function bkPick(p,paper){
-  const seq=BKSEQ[paper],lo=paper==='rw'?11:13,hi=paper==='rw'?15:17;if(!seq.length)return[];
+  const seq=BKSEQ[paper],lo=paper==='rw'?1:10,hi=paper==='rw'?99:12;if(!seq.length)return[];
   if(!p.bookDone||typeof p.bookDone!=='object'||Array.isArray(p.bookDone))p.bookDone={};
   let i=seq.findIndex(x=>!p.bookDone[x.k]);
   if(i<0){seq.forEach(x=>delete p.bookDone[x.k]);i=0}
@@ -1989,8 +1989,8 @@ function bkLabel(id,keys){const xs=keys.map(bkGet).filter(Boolean),n=xs.reduce((
   return (id==='rd'?'Reading':'Listening')+': '+n+' câu · '+Object.keys(by).map(b=>BOOK[b].name+' Part '+by[b].join(', ')).join(' + ')}
 function bkPlan(p,d){if(!d||!Array.isArray(d.t))return d;d.bk=d.bk&&typeof d.bk==='object'?d.bk:{};
   d.t.forEach(t=>{if(t.k!=='dset'||!DSK[t.id])return;const paper=t.id==='rd'?'rw':'l';
-    if(!Array.isArray(d.bk[t.id])||!d.bk[t.id].length||!d.bk[t.id].every(bkGet)){d.bk[t.id]=bkPick(p,paper);setTimeout(save,0)}
-    if(d.bk[t.id].length)t.l=bkLabel(t.id,d.bk[t.id])});return d}
+    if(!Array.isArray(d.bk[t.id])||!d.bk[t.id].length||!d.bk[t.id].every(bkGet)||(d.bkv!==2&&!(d.done||[]).includes(t.id))){d.bk[t.id]=bkPick(p,paper);setTimeout(save,0)}
+    if(d.bk[t.id].length)t.l=bkLabel(t.id,d.bk[t.id])});if(d.bkv!==2){d.bkv=2;d.t=d.t.filter(t=>t.id!=='wlad'||(d.done||[]).includes('wlad'));setTimeout(save,0)}return d}
 {const _pt=planToday;planToday=function(p){return bkPlan(p,_pt(p))}}
 function bkStart(p,t){const d=planToday(p),keys=(d.bk&&d.bk[t.id])||[],xs=keys.map(bkGet).filter(Boolean);if(!xs.length)return false;
   const paper=t.id==='rd'?'rw':'l',ids=[...new Set(xs.map(x=>x.id))],n=xs.reduce((a,x)=>a+x.pt.items.length,0);
@@ -2655,7 +2655,7 @@ document.addEventListener('change',e=>{if(wl&&e.target&&e.target.dataset&&e.targ
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&wl&&!wl.chk&&e.target&&(e.target.id==='wlfix'||e.target.id==='wlans')){e.preventDefault();document.querySelectorAll('[data-wv]').forEach(el=>{wl.v[el.dataset.wv]=el.value});wlCheck()}});
 window.addEventListener('hashchange',()=>{wl=null});
 (()=>{const i=NAV.findIndex(n=>Array.isArray(n)&&n[0]==='writing');NAV.splice(i,0,['wlad','🪜','Luyện viết từng bước'])})();
-SKILLDAY[3]=['wlad','wlad','','Writing: luyện viết từng bước (1 bậc)'];
+delete SKILLDAY[3];
 /* ---------- Giải thích chi tiết cho luyện viết ---------- */
 ['Trật tự câu cơ bản: Chủ ngữ (I) + trạng từ tần suất (usually) + động từ (walk) + nơi chốn (to school) + với ai (with my sister). Trạng từ tần suất như usually, always luôn đứng TRƯỚC động từ thường.',
 'Câu so sánh hơn: Chủ ngữ (My brother) + is + tính từ thêm -er (taller) + than + người được so sánh (me).',
