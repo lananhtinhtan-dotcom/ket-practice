@@ -6280,36 +6280,28 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
     },()=>{});
   }catch(e){cloud='error';render()}
 })();
-/* ---------- Bài nghe: chọn tốc độ chậm, dừng / nghe tiếp, nghe lại (trừ khi thi thử) ---------- */
-const AUD={lines:null,ctx:'',on:false,paused:false,g:0};
-const audSlow=()=>{try{return localStorage.getItem('ket_lspd')==='slow'}catch(e){return false}};
-const audCtx=()=>quiz?'q'+quiz.i:exam?'e'+exam.pi:'d'+(DR.id||'');
-const audLimited=()=>!!((exam&&!exam.src&&!exam.res)||(quiz&&quiz.mock&&!quiz.fin)||(!quiz&&!exam&&DR.id&&!DR.done));
-speak=function(lines){if(!Array.isArray(lines)||!lines.length)return;const g=++AUD.g,slow=audSlow();AUD.lines=lines;AUD.ctx=audCtx();AUD.on=true;AUD.paused=false;
-  const end=()=>{if(g===AUD.g){AUD.on=false;AUD.paused=false;audBar()}};
-  if(TTS){TTS.speak(lines.map(([w,t])=>({text:t,voice:VOICE[w]||'rounded',language:'en',rate:slow?.72:.9}))).then(end).catch(e=>{end();if(e&&e.code==='not_granted'){TTS=null;speak(lines)}});audBar();return}
+/* ---------- Bài nghe: cạnh mỗi nút 🔊 Nghe có thêm 🐢 Nghe chậm và ⏸️ Dừng / ▶️ Nghe tiếp; bấm Nghe lần nữa là nghe lại ---------- */
+const AUD={on:false,paused:false,g:0,once:''};
+speak=function(lines){if(!Array.isArray(lines)||!lines.length)return;const g=++AUD.g,slow=AUD.once==='slow';AUD.once='';AUD.on=true;AUD.paused=false;
+  const end=()=>{if(g===AUD.g){AUD.on=false;AUD.paused=false;audSync()}};
+  if(TTS){TTS.speak(lines.map(([w,t])=>({text:t,voice:VOICE[w]||'rounded',language:'en',rate:slow?.72:.9}))).then(end).catch(e=>{end();if(e&&e.code==='not_granted'){TTS=null;speak(lines)}});audSync();return}
   if(!('speechSynthesis' in window)){AUD.on=false;if(quiz){quiz.script=true;render()}return}
   const ss=window.speechSynthesis;ss.cancel();const vf=bestVoice('f'),vm=bestVoice('m'),us=[];
   lines.forEach(([who,txt])=>{const fem=/airy|glassy/.test(VOICE[who]||'')||/Girl|Woman|Teacher|Anna|Mum|Mia|Holly/.test(who),v=fem?vf:vm;
     (slow?aiSplit(txt):[txt]).forEach(s=>{const u=new SpeechSynthesisUtterance(s);u.lang='en-GB';u.rate=slow?.66:.88;if(v){u.voice=v;u.lang=v.lang}u.pitch=1;us.push(u)})});
-  us.forEach((u,i)=>{if(i===us.length-1){u.onend=end;u.onerror=end}ss.speak(u)});audBar()};
-function audBar(){let el=document.getElementById('audbar');
-  const has=!!document.querySelector('main [data-act="eplay"],main [data-act="listen"],main [data-act="drplay"]');
-  if(!has){if(el)el.hidden=true;document.body.classList.remove('hasaud');return}
-  if(!el){el=document.createElement('div');el.id='audbar';document.body.appendChild(el)}
-  const slow=audSlow(),mine=AUD.lines&&AUD.ctx===audCtx();
-  el.innerHTML=`<span class="note">Tốc độ:</span><button class="chip ${slow?'on':''}" data-act="aspd" data-v="slow">🐢 Chậm</button><button class="chip ${slow?'':'on'}" data-act="aspd" data-v="norm">🙂 Bình thường</button>`+
-    (mine&&AUD.on?`<button class="btn ghost sm" data-act="apause">${AUD.paused?'▶️ Nghe tiếp':'⏸️ Dừng'}</button>`:'')+
-    (mine&&!audLimited()?`<button class="btn ghost sm" data-act="areplay">🔁 Nghe lại</button>`:mine&&audLimited()?'<span class="note">Thi thử: chỉ nghe 2 lần</span>':'');
-  el.hidden=false;document.body.classList.add('hasaud')}
+  us.forEach((u,i)=>{if(i===us.length-1){u.onend=end;u.onerror=end}ss.speak(u)});audSync()};
+function audSync(){document.querySelectorAll('.audx [data-act="apause"]').forEach(x=>{x.textContent=AUD.paused?'▶️ Nghe tiếp':'⏸️ Dừng';x.disabled=!AUD.on})}
+function audBar(){document.querySelectorAll('main [data-act="eplay"],main [data-act="listen"],main [data-act="drplay"]').forEach(b=>{
+    if(b.nextElementSibling&&b.nextElementSibling.classList.contains('audx'))return;
+    const s=document.createElement('span');s.className='audx';s.innerHTML='<button class="btn ghost sm" data-act="aslow">🐢 Nghe chậm</button><button class="btn ghost sm" data-act="apause">⏸️ Dừng</button>';b.after(s)});
+  audSync()}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{audBar()}catch(e){}return x}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
-  if(a==='aspd'){try{localStorage.setItem('ket_lspd',b.dataset.v)}catch(x){}if(AUD.on&&AUD.lines&&AUD.ctx===audCtx()&&!audLimited())speak(AUD.lines);else audBar()}
-  else if(a==='apause'){if(TTS){try{TTS.stop()}catch(x){}AUD.g++;AUD.on=false;audBar();return}const ss=window.speechSynthesis;if(!ss)return;
-    if(AUD.paused){ss.resume();AUD.paused=false}else{ss.pause();AUD.paused=true}audBar()}
-  else if(a==='areplay'){if(AUD.lines&&AUD.ctx===audCtx()&&!audLimited())speak(AUD.lines)}});
-window.addEventListener('hashchange',()=>{AUD.g++;AUD.on=false;AUD.lines=null;try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}});
-{const st=document.createElement('style');st.textContent='#audbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;background:var(--card,#fff);border:1px solid rgba(0,0,0,.12);box-shadow:0 6px 24px rgba(0,0,0,.18);border-radius:16px;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px)}#audbar[hidden]{display:none}body.hasaud main{padding-bottom:90px}';document.head.appendChild(st)}
+  if(a==='aslow'){const pb=b.closest('.audx')&&b.closest('.audx').previousElementSibling;if(!pb||pb.disabled)return;AUD.once='slow';pb.click();if(AUD.once==='slow')AUD.once=''}
+  else if(a==='apause'){if(!AUD.on)return;if(TTS){try{TTS.stop()}catch(x){}AUD.g++;AUD.on=false;audSync();return}const ss=window.speechSynthesis;if(!ss)return;
+    if(AUD.paused){ss.resume();AUD.paused=false}else{ss.pause();AUD.paused=true}audSync()}});
+window.addEventListener('hashchange',()=>{AUD.g++;AUD.on=false;AUD.paused=false;try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}});
+{const st=document.createElement('style');st.textContent='.audx{display:inline-flex;gap:6px;margin-left:6px;flex-wrap:wrap;vertical-align:middle}.audx .btn[disabled]{opacity:.45}';document.head.appendChild(st)}
 
 /* ---------- Làm thêm ngoài nhiệm vụ trong ngày: +1 ⭐ mỗi bài (thi thử +2 ⭐), tối đa 5 ⭐ mỗi ngày ---------- */
 const XMAX=5;
