@@ -6258,7 +6258,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
         clearTimeout(to);
         const d=snap.data()||{},ok=d.s&&Array.isArray(d.s.profiles)&&d.s.profiles.length;
         if(!loaded){
-          let localWins=!ok||(S.t?num(S.t)>num(d.updated):prog(S)>prog(d.s));
+          const pl=prog(S),pc=ok?prog(d.s):0;let localWins=!ok||pl>pc||(pl===pc&&pl>0&&num(S.t)>num(d.updated));
           if(guest){keepGuest();localWins=ok?false:askGuest();if(!localWins&&!ok)S=fresh()}
           if(localWins)dirty=true;
           else{const lc=S.cur;S=fixS(JSON.parse(JSON.stringify(d.s)));if(S.profiles.some(p=>p.id===lc))S.cur=lc}
