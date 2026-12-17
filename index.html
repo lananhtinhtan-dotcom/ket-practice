@@ -6322,6 +6322,39 @@ function xStar(n,what){const p=P();if(!p.xst||typeof p.xst!=='object'||Array.isA
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="drcheck"]');if(!b)return;
   if(DR.done&&DR.res&&DR._x!==DR.res){DR._x=DR.res;xStar(1,'luyện dạng bài')}});
 
+/* ---------- Trang Quản trị: tải bản sao lưu tiến độ cả lớp và khôi phục từ file ---------- */
+const BKUP={file:null,msg:'',busy:false,sel:{}};
+const bkPs=s=>s&&Array.isArray(s.profiles)?s.profiles.filter(p=>p&&typeof p==='object'):[];
+const bkProg=s=>bkPs(s).reduce((a,p)=>a+num(p.xp)+10*((Array.isArray(p.attempts)?p.attempts.length:0)+(Array.isArray(p.writing)?p.writing.length:0)),0);
+const bkSum=s=>{const ps=bkPs(s);return ps.length?ps.map(p=>`${esc(String(p.name||'?'))} (${num(p.xp)} XP, ${Array.isArray(p.attempts)?p.attempts.length:0} bài)`).join(', '):'trống'};
+function bkupBox(){const f=BKUP.file;let last='';try{last=localStorage.getItem('ket_bk_last')||''}catch(e){}
+  let body='';
+  if(f){const cur={};classDocs.forEach(d=>{cur[d.id]=d});const n=Object.values(BKUP.sel).filter(Boolean).length;
+    body=`<div style="margin-top:12px"><p style="margin:0 0 6px">File sao lưu lúc <b>${esc(new Date(f.at).toLocaleString('vi-VN'))}</b> · ${f.docs.length} tài khoản. Trang đã tự đánh dấu những em mà bản sao lưu <b>nhiều tiến độ hơn</b> bây giờ. Cô có thể bỏ hoặc thêm dấu.</p>
+    ${f.docs.map(d=>{const c=cur[d.id],more=bkProg(d.s)>(c?bkProg(c.s):0);return `<label class="tpc" style="cursor:pointer"><span><input type="checkbox" data-bks="${esc(d.id)}" ${BKUP.sel[d.id]?'checked':''}> ${more?'⬆️':'·'} <b>Sao lưu:</b> ${bkSum(d.s)}</span><span class="note"><b>Hiện tại:</b> ${c?bkSum(c.s):'chưa có tài khoản này trên lớp'}</span></label>`}).join('')}
+    <div class="qact"><button class="btn" data-act="bkdo" ${BKUP.busy||!n?'disabled':''}>📤 Khôi phục ${n} tài khoản đã chọn</button><button class="btn ghost" data-act="bkcancel">Huỷ</button></div></div>`}
+  return `<div class="box" style="margin-bottom:18px"><h2>💾 Sao lưu tiến độ cả lớp</h2>
+  <p class="note" style="margin:0 0 8px">Nên tải bản sao lưu <b>mỗi tuần một lần</b> và cất file trên máy cô. Khi có sự cố, bấm Khôi phục từ file và chọn file đó để đưa tiến độ của các em trở lại.${last?` Lần tải gần nhất trên máy này: <b>${esc(fmtD(last))}</b>.`:' Máy này chưa tải bản sao lưu nào.'}</p>
+  <div class="qact"><button class="btn" data-act="bkdown">📥 Tải bản sao lưu cả lớp</button><label class="btn ghost" style="cursor:pointer">📤 Khôi phục từ file<input type="file" accept=".json,application/json" id="bkfile" hidden></label></div>
+  ${BKUP.msg?`<div class="why">${BKUP.msg}</div>`:''}${body}</div>`}
+function bkDown(){const docs=classDocs.map(d=>({id:d.id,s:d.s,updated:num(d.updated)}));const data={kind:'ket-practice-backup',v:1,at:Date.now(),docs};
+  const name='ket-sao-luu-'+today()+'.json',a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);try{localStorage.setItem('ket_bk_last',today())}catch(e){}
+  BKUP.msg=`✅ Đã tải file <b>${name}</b> (${docs.length} tài khoản, ${docs.reduce((a,d)=>a+bkPs(d.s).length,0)} học sinh). File nằm trong thư mục Tải về (Downloads) của máy. Cô cất file này cẩn thận nhé.`;render()}
+function bkRead(file){if(!file)return;const r=new FileReader();r.onload=()=>{let d=null;try{d=JSON.parse(String(r.result))}catch(e){}
+    if(!d||d.kind!=='ket-practice-backup'||!Array.isArray(d.docs)){BKUP.file=null;BKUP.msg='⚠️ File này không phải bản sao lưu của trang. Cô chọn file có tên dạng ket-sao-luu-….json nhé.';render();return}
+    d.docs=d.docs.filter(x=>x&&typeof x.id==='string'&&x.id&&!/\//.test(x.id)&&bkPs(x.s).length);const cur={};classDocs.forEach(c=>{cur[c.id]=c});
+    BKUP.sel={};d.docs.forEach(x=>{BKUP.sel[x.id]=bkProg(x.s)>(cur[x.id]?bkProg(cur[x.id].s):0)});BKUP.file=d;BKUP.msg='';render()};r.readAsText(file)}
+async function bkDo(){const f=BKUP.file;if(!f||!db||!isAdmin||BKUP.busy)return;const ids=f.docs.filter(x=>BKUP.sel[x.id]);if(!ids.length)return;
+  if(!confirm('Khôi phục '+ids.length+' tài khoản từ bản sao lưu?\n\nTiến độ hiện tại của các tài khoản này sẽ được thay bằng bản sao lưu. Các em nên tải lại trang sau khi cô khôi phục.'))return;
+  BKUP.busy=true;render();let ok=0,bad=0;
+  for(const x of ids){try{const s=fixS(JSON.parse(JSON.stringify(x.s)));await db.doc('students/'+x.id).set({s,updated:Date.now()});ok++}catch(e){bad++}}
+  BKUP.busy=false;BKUP.file=null;BKUP.sel={};BKUP.msg=`✅ Đã khôi phục ${ok} tài khoản.${bad?` ⚠️ ${bad} tài khoản chưa khôi phục được (kiểm tra mạng rồi thử lại).`:''} Nhắc các em tải lại trang để thấy tiến độ cũ.`;render()}
+{const _ad=V.admin;V.admin=function(){const h=_ad();if(!isAdmin||cloud!=='on')return h;const k='<p class="lead">',i=h.indexOf(k),j=i<0?-1:h.indexOf('</p>',i);return j<0?bkupBox()+h:h.slice(0,j+4)+bkupBox()+h.slice(j+4)}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='bkdown')bkDown();else if(a==='bkdo')bkDo();else if(a==='bkcancel'){BKUP.file=null;BKUP.sel={};BKUP.msg='';render()}});
+document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='bkfile'){bkRead(t.files&&t.files[0]);t.value=''}else if(t.dataset&&t.dataset.bks){BKUP.sel[t.dataset.bks]=t.checked;render()}});
+
 go();
 }
 </script>
