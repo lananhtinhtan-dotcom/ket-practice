@@ -4939,12 +4939,12 @@ function prPage(){const g=PRON.find(x=>x.id===PR.g),it=g.s[PR.i],r=prP().pron[g.
   <div class="prdots">${g.s.map((x,i)=>{const v=num(r[i]);return `<span class="${i===PR.i?'cur ':''}${v>=80?'good':v>=50?'mid':v?'weak':''}" title="Câu ${i+1}: ${v||'chưa đọc'}${v?'%':''}"></span>`}).join('')}</div>
   <button class="btn ghost" data-act="prnav" data-d="1" ${PR.i<g.s.length-1?'':'disabled'}>Câu sau →</button></div>`}
 function prLive(){if(!(VO.run&&VO.owner==='pron'))return '';return `<div class="vosay" style="text-align:center">${esc((VO.txt+' '+VO.pt).trim())||'🎙️ Đang nghe em đọc…'}</div>`}
-function prResult(R){if(R.err)return `<p class="note" style="color:var(--pi);text-align:center">${esc(R.err)}</p>`;
+function prResult(R){if(R.err)return `<p class="note" style="color:var(--pi);text-align:center">${esc(R.err)}</p>`;const au='url' in R?R.url:VO.url;
   const sc=R.sc,lv=sc>=90?['🌟','Xuất sắc! Em đọc rất rõ.','good']:sc>=70?['👍','Tốt lắm! Đọc lại những từ màu đỏ cho rõ hơn.','good']:sc>=40?['💪','Khá rồi. Nghe chậm rồi đọc lại từng cụm nhé.','mid']:['🔁','Máy chưa nghe rõ. Em nghe mẫu và đọc chậm, to hơn nhé.','weak'];
   return `<div class="prres ${lv[2]}"><div class="prpc">${lv[0]} ${sc}%</div><p style="margin:4px 0">${lv[1]}</p>
   <p class="note" style="margin:4px 0">Máy nghe được: “${esc(R.said||'(không nghe thấy)')}”</p>
   ${R.miss.length?`<p class="note" style="margin:4px 0">Từ cần đọc rõ hơn: <b>${R.miss.map(esc).join(', ')}</b></p>`:''}
-  ${VO.url?`<p class="note" style="margin:8px 0 4px">🎧 Nghe lại giọng em rồi so với giọng mẫu (chỉ lưu trên máy này):</p><audio controls src="${VO.url}" style="width:100%"></audio>`:''}</div>`}
+  ${au?`<p class="note" style="margin:8px 0 4px">🎧 Nghe lại giọng em rồi so với giọng mẫu (chỉ lưu trên máy này):</p><audio controls src="${au}" style="width:100%"></audio>`:''}</div>`}
 function prScore(){const g=PRON.find(x=>x.id===PR.g),it=g.s[PR.i];
   if(VO.err){PR.res={err:VO.err};return render()}
   const tw=pW(it[0]),hit=pLCS(tw,pFit(tw,pW(VO.txt))),sc=Math.round(100*hit.filter(Boolean).length/tw.length),miss=[...new Set(tw.filter((w,i)=>!hit[i]))];
@@ -5697,7 +5697,7 @@ function pcMenu(){const p=pcP();
   return `<h1>Đọc to: việc nhà và nấu ăn 🍳</h1><p class="lead">Mỗi bài là các bước làm một việc quen thuộc, có tranh minh hoạ. Em nghe giọng mẫu, đọc to từng bước, máy chấm độ rõ. Bấm 🤖 để AI góp ý cách đọc.</p>
   <div class="rlg">${PROC.map(g=>{const b=pcBest(p,g.id),n=g.steps.filter((x,i)=>num(b[i])>=70).length;
     return `<div class="rlc"><div style="font-size:34px">${g.ic}</div><b>${esc(g.vi)}</b><span class="note">${esc(g.en)}</span><span class="note">${n}/${g.steps.length} bước đạt ≥70%</span><button class="btn sm" data-act="pcgo" data-id="${g.id}">Luyện đọc</button></div>`}).join('')}</div>`}
-function pcPage(){const g=PROC.find(x=>x.id===PC.id),st=g.steps[PC.i],b=pcBest(pcP(),g.id),R=PC.res,lis=VO.run&&VO.owner==='proc';
+function pcPage(){const g=PROC.find(x=>x.id===PC.id),st=g.steps[PC.i],b=pcBest(pcP(),g.id),R=PC.res,lis=VO.run&&!VO.stopping&&VO.owner==='proc';
   return `<div class="qhead"><button class="btn ghost sm" data-act="pcback">← Các bài</button><b>${g.ic} ${esc(g.vi)} · <i>${esc(g.en)}</i></b><span class="note">Bước ${PC.i+1}/${g.steps.length}</span></div>
   <div class="box prbox"><div class="pcscene" style="background:${g.bg}"><span class="pcno">${PC.i+1}</span><div class="pcem">${st[0]}</div></div>
   <div class="prs">${prShow(st[1],R&&R.hit,false)}</div><p class="note" style="text-align:center;margin:4px 0 10px">${esc(st[2])}</p>
@@ -5705,13 +5705,14 @@ function pcPage(){const g=PROC.find(x=>x.id===PC.id),st=g.steps[PC.i],b=pcBest(p
   ${lis?'<button class="btn spmic on" data-act="pcstop">✅ Đọc xong</button>':pcRecB()}</div>
   ${lis?'':`<p class="note" id="pchint" style="text-align:center;margin:6px 0 0">${pcHint()}</p>`}
   <div id="pclive">${pcLive()}</div>${R&&!lis?prResult(R):''}${!R&&num(b[PC.i])?`<p class="note" style="text-align:center">Điểm cao nhất của em ở bước này: ${num(b[PC.i])}%</p>`:''}</div>
+  <div id="pwbox">${lis?'':pwInner()}</div>
   <div class="pcstrip">${g.steps.map((s,i)=>{const v=num(b[i]);return `<button class="pcth${i===PC.i?' cur':''} ${v>=70?'good':v>=40?'mid':v?'weak':''}" data-act="pcstep" data-i="${i}" style="background:${g.bg}"><span>${s[0]}</span><small>${i+1}${v?' · '+v+'%':''}</small></button>`}).join('')}</div>
   <div class="qact" style="justify-content:space-between"><button class="btn ghost" data-act="pcnav" data-d="-1" ${PC.i?'':'disabled'}>← Bước trước</button><button class="btn ghost" data-act="pcall">🔊 Nghe cả bài</button><button class="btn ${R&&R.sc>=70?'':'ghost'}" data-act="pcnav" data-d="1" ${PC.i<g.steps.length-1?'':'disabled'}>Bước sau →</button></div>
   <div class="box" style="margin-top:16px"><h2>Từ vựng trong bài</h2><div class="chips">${g.words.map(([en,vi])=>`<button class="btn ghost sm" data-act="vtsayw" data-w="${esc(en)}">🔊 <b>${esc(en)}</b> · ${esc(vi)}</button>`).join('')}</div></div>`}
 function pcLive(){if(!(VO.run&&VO.owner==='proc'))return '';return `<div class="vosay" style="text-align:center">${esc((VO.txt+' '+VO.pt).trim())||'🎙️ Đang nghe em đọc…'}</div>`}
 function pcScore(){const g=PROC.find(x=>x.id===PC.id);if(!g)return;
   if(VO.err){PC.res={err:VO.err};return render()}
-  const R=strictScore(g.steps[PC.i][1]);PC.res=R;const p=pcP(),b=pcBest(p,g.id);
+  const R=strictScore(g.steps[PC.i][1]);R.url=null;PC.res=R;const p=pcP(),b=pcBest(p,g.id);pwUpd(p,g,PC.i,R);
   if(R.sc>num(b[PC.i])){if(R.sc>=70&&num(b[PC.i])<70)p.xp=num(p.xp)+3;b[PC.i]=R.sc}markDay();
   if(PC.task&&g.steps.every((x,i)=>num(b[i])>0)){const t=PC.task;PC.task=null;taskDone(t);setTimeout(()=>toast('🎉 Em đã đọc hết các bước! Nhiệm vụ phát âm hoàn thành.'),300)}
   save();if(R.sc>=90)chime(false);render()}
@@ -5936,7 +5937,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   else if(a==='pcnav'||a==='pcstep'){if(VO.run){VO.cb=null;voStop()}const g=PROC.find(x=>x.id===PC.id);if(!g)return;PC.i=Math.max(0,Math.min(g.steps.length-1,a==='pcstep'?num(b.dataset.i):PC.i+num(b.dataset.d)));PC.res=null;render()}
   else if(a==='pcplay'){const g=PROC.find(x=>x.id===PC.id);if(g)prSay(g.steps[PC.i][1],num(b.dataset.r)||.9)}
   else if(a==='pcall'){const g=PROC.find(x=>x.id===PC.id);if(g)prSay(g.steps.map(s=>s[1]).join(' '),.85)}
-  else if(a==='pcrec'){const g=PROC.find(x=>x.id===PC.id);if(!g||!pcOk()||PCH.play)return;PC.res=null;voStart('proc',w=>{if(w==='p'){const el=$('pclive');if(el)el.innerHTML=pcLive()}else if(w==='end')pcScore();else if(w==='audio'&&PC.res&&!PC.res.err)render()},Math.max(12000,pW(g.steps[PC.i][1]).length*1100+8000),'t');render()}
+  else if(a==='pcrec'){const g=PROC.find(x=>x.id===PC.id);if(!g||!pcOk()||PCH.play||VO.run)return;if(PC.res&&PC.res.url)URL.revokeObjectURL(PC.res.url);PC.res=null;voStart('proc',w=>{if(w==='p'){const el=$('pclive');if(el)el.innerHTML=pcLive()}else if(w==='end')pcScore();else if(w==='audio'&&PC.res&&!PC.res.err){PC.res.url=VO.url;VO.url=null;render()}},Math.max(12000,pW(g.steps[PC.i][1]).length*1100+8000),'t');render()}
   else if(a==='pcstop')voStop();
   else if(a==='task'||a==='btask'){const p=P(),list=a==='task'?planToday(p).t:bonusDay(p).t,t=list.find(x=>x.id===b.dataset.id);if(!t)return;
     if(t.k==='vtest')vtStart(t.id);else if(t.k==='proc')pcStart(PROC.some(x=>x.id===t.pid)?t.pid:PROC[0].id,t.id);
@@ -6033,14 +6034,14 @@ async function aiPlay(text,rate){const g=++AIS.gen,sp=aiV();if(sp==='web')return
 /* Giọng máy: đọc liền mạch, giữ cao độ tự nhiên (không nâng giọng, không lên xuống nhân tạo) */
 function webSay(text,rate){const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const male=/draco|apollo/.test(aiV()),v=bestVoice(male?'m':'f');
   aiSplit(text).forEach(p=>{const u=new SpeechSynthesisUtterance(p);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=Math.max(.5,Math.min(1.3,rate||.9));u.pitch=1;ss.speak(u)})}
-prSay=function(text,rate){if(VO.run&&VO.owner==='proc')return;if(window.speechSynthesis)speechSynthesis.cancel();aiStop();aiUnlock();
+prSay=function(text,rate){if(VO.run&&/^proc/.test(VO.owner))return;if(window.speechSynthesis)speechSynthesis.cancel();aiStop();aiUnlock();
   const pr=aiPlay(prPlain(text),rate||.9),g=AIS.gen,mine=()=>g===AIS.gen;pcPlay(g,text);
   pr.then(ok=>ok||!mine()?ok:webSay(prPlain(text),rate||.9)).catch(()=>'none').then(r=>{if(mine())pcHeard(text,r)})};
 /* ---------- Đọc to: phải nghe hết câu mẫu rồi mới mở nút ghi âm ---------- */
 const PCH={id:null,h:{},play:false};
 const pcG=()=>PROC.find(x=>x.id===PC.id),pcOk=()=>PCH.id===PC.id&&!!PCH.h[PC.i];
 const pcAllT=g=>g.steps.map(s=>s[1]).join(' ');
-function pcRecB(){return `<span id="pcrecb"><button class="btn spmic" data-act="pcrec" ${pcOk()&&!PCH.play?'':'disabled'}>${pcOk()?'🎤 Đọc to':'🔒 Đọc to'}</button></span>`}
+function pcRecB(){return `<span id="pcrecb"><button class="btn spmic" data-act="pcrec" ${pcOk()&&!PCH.play&&!(VO.run&&!VO.stopping)?'':'disabled'}>${pcOk()?'🎤 Đọc to':'🔒 Đọc to'}</button></span>`}
 function pcHint(){return PCH.play?'🔊 Em nghe hết câu mẫu nhé…':pcOk()?'Em đã nghe câu mẫu. Bấm 🎤 để đọc và ghi âm.':'Bấm 🔊 và nghe hết câu mẫu để mở nút 🎤 Đọc to.'}
 function pcPaint(){const b=$('pcrecb'),h=$('pchint');if(b)b.outerHTML=pcRecB();if(h)h.textContent=pcHint()}
 function pcPlay(g,text){const L=cur==='proc'&&pcG();PCH.play=!!L&&(text===pcAllT(L)||L.steps.some(s=>s[1]===text));pcPaint()}
@@ -6287,7 +6288,7 @@ pcMenu=function(){const p=pcP();
   return `<h1>Đọc to theo tranh 🗣️</h1><p class="lead">Mỗi bài có 7 câu kèm tranh: việc nhà, một ngày của em, các địa điểm ở TP. Hồ Chí Minh, Harry Potter, thú cưng và món ngon. Em nghe giọng mẫu, đọc to từng câu, máy chấm độ rõ. Bấm 🤖 để AI góp ý.</p>
   ${prVoices()}
   ${PCAT.map(([c,ic,t])=>{const L=PROC.filter(g=>g.cat===c);if(!L.length)return '';return `<h2 style="margin:22px 0 10px">${ic} ${esc(t)} <span class="note">(${L.length} bài)</span></h2><div class="rlg">${L.map(g=>{const b=pcBest(p,g.id),n=g.steps.filter((x,i)=>num(b[i])>=70).length;
-    return `<div class="rlc"><div style="font-size:34px">${g.ic}</div><b>${esc(g.vi)}</b><span class="note">${esc(g.en)}</span><span class="note">${n}/${g.steps.length} câu đạt ≥70%</span><button class="btn sm" data-act="pcgo" data-id="${g.id}">Luyện đọc</button></div>`}).join('')}</div>`}).join('')}`};
+    return `<div class="rlc"><div style="font-size:34px">${g.ic}</div><b>${esc(g.vi)}</b><span class="note">${esc(g.en)}</span><span class="note">${n}/${g.steps.length} câu đạt ≥70%</span>${pwN(p,g.id)?`<span class="chip weak">🔁 ${pwN(p,g.id)} từ cần đọc lại</span>`:''}<button class="btn sm" data-act="pcgo" data-id="${g.id}">Luyện đọc</button></div>`}).join('')}</div>`}).join('')}`};
 {const _pp=pcPage;pcPage=function(){const h=_pp(),k='<div class="prs">';return h.includes(k)?h.replace('<div class="box prbox">','<div class="box prbox">'+prVoices()):h}}
 
 /* ---------- Luyện âm khó với người Việt ---------- */
@@ -7464,6 +7465,55 @@ document.head.insertAdjacentHTML('beforeend',`<style>.hdk{margin:14px 0 6px;font
   const out=[...ez.slice(0,warm),...mix.slice(0,n-Math.min(warm,ez.length))];for(const q of base){if(out.length>=n)break;if(!out.includes(q))out.push(q)}return out.slice(0,n)}}
 {const _pf=pickFresh;pickFresh=function(t,n){return /^g-/.test(t)?pickTag(t,n):_pf(t,n)}}
 
+/* ---------- Đọc to: luyện lại từng từ đọc chưa chuẩn. p.procW={bài:{'câu:vị trí':'từ hoặc cụm ngắn'}} ---------- */
+const PW={cur:null,ok:{},hd:{},tr:{},msg:{},play:null};
+const PWF=new Set('a an the of to in on at it is i am be and or for so as by my me we he she us our your you with from up out off if do its his her not are was then than some this that'.split(' '));
+const PWH='flour flower|two to too|four for|eight ate|one won|sea see c|meat meet|buy by bye|write right|sun son|pour poor paw|wait weight|week weak|hour our|new knew|no know|there their|wear where|peel peal|been bean|eye i|time thyme|piece peace|whole hole|pear pair|road rode|tail tale|dear deer|blue blew|red read|here hear|cereal serial|leek leak|steak stake|need knead|roll role|plane plain|board bored|wood would|tea t|be bee b|you u|are r|dough doe|sauce source|mum mom|colour color|favourite favorite|grey gray|plates plate\'s|leaves leaf\'s'.split('|').map(x=>x.split(' '));
+const pwSame=(a,b)=>a===b||PWH.some(g=>g.includes(a)&&g.includes(b));
+const pwMap=(p,id)=>{if(!p.procW||typeof p.procW!=='object'||Array.isArray(p.procW))p.procW={};return p.procW[id]||{}};
+const pwN=(p,id)=>Object.keys((p.procW&&p.procW[id])||{}).length;
+const pwCl=t=>String(t).replace(/\*/g,'').replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g,'');
+/* Từ rất ngắn (a, of, to…) máy khó nghe khi đọc lẻ, nên cho đọc kèm từ bên cạnh */
+function pwSay(T,j){const w=pwCl(T[j]);if(!PWF.has(w.toLowerCase())&&w.length>2)return w;
+  let a=j,b=j;const end=k=>/[.,!?;:]$/.test(T[k]);while(b<T.length-1&&b-a<2&&!end(b)){b++;if(!PWF.has(pwCl(T[b]).toLowerCase()))break}
+  if(PWF.has(pwCl(T[b]).toLowerCase())&&a>0)a--;return T.slice(a,b+1).map(pwCl).filter(Boolean).join(' ')}
+function pwUpd(p,g,i,R){if(!String(R.said||'').trim())return;const m={...pwMap(p,g.id)},T=String(g.steps[i][1]).split(' '),un=new Set(R.unsure||[]),bad=[];let k=0;
+  Object.keys(m).forEach(x=>{if(x.startsWith(i+':'))delete m[x]});Object.keys(PW.ok).forEach(x=>{if(x.startsWith(i+':'))delete PW.ok[x]});
+  T.forEach((t,j)=>{const w=pW(t),n=w.length;if(n&&w.some((x,z)=>!R.hit[k+z]||un.has(x)))bad.push(j);k+=n});
+  const seen=new Set();bad.map(j=>[j,pwSay(T,j)]).filter(([j,s])=>s&&!seen.has(s.toLowerCase())&&seen.add(s.toLowerCase())).sort((a,b)=>(PWF.has(pwCl(T[a[0]]).toLowerCase())?1:0)-(PWF.has(pwCl(T[b[0]]).toLowerCase())?1:0)||a[0]-b[0])
+    .filter(([j,s],n,L)=>!L.some(([q,z])=>q!==j&&z.split(' ').length>s.split(' ').length&&(' '+z.toLowerCase()+' ').includes(' '+s.toLowerCase()+' '))).slice(0,6)
+    .forEach(([j,s])=>{const key=i+':'+j;m[key]=s;delete PW.tr[key];delete PW.msg[key]});
+  if(Object.keys(m).length)p.procW[g.id]=m;else delete p.procW[g.id]}
+function pwOk(say){const T=pW(say),C=[VO.txt+' '+VO.pt,...(Array.isArray(VO.seg)?VO.seg:[]).flatMap(s=>s.a||[])];
+  return C.some(c=>{const h=pFit(T,pW(c)),j=h.join('');return T.every(w=>h.some(x=>pwSame(w,x)))||(T.join('').length>4&&j.includes(T.join('')))})}
+function pwInner(){const g=pcG();if(!g)return '';const m=pwMap(P(),g.id),all={...PW.ok,...m},ks=Object.keys(all).sort((a,b)=>{const A=a.split(':').map(Number),B=b.split(':').map(Number);return (A[0]===PC.i?0:1)-(B[0]===PC.i?0:1)||A[0]-B[0]||A[1]-B[1]});
+  if(!ks.length)return '';const left=Object.keys(m).length,busy=VO.run&&!VO.stopping;
+  return `<div class="box pwbox"><h2 style="margin-top:0">🔁 Đọc lại từ chưa chuẩn <span class="chip ${left?'none':'good'}">${left?'còn '+left+' từ':'xong hết 🎉'}</span></h2>
+  <p class="note" style="margin:0 0 8px">${left?'Với mỗi từ: bấm 🔊 nghe mẫu, rồi bấm 🎤 đọc lại. Đọc đúng thì từ đó chuyển sang ✅.':'Em đã đọc chuẩn các từ này. Giờ đọc lại cả câu để tăng điểm nhé!'}</p>
+  ${ks.map(k=>{const s=all[k],ok=!m[k],rec=PW.cur===k,pl=PW.play===k,hd=PW.hd[k];return `<div class="pwrow${ok?' ok':''}"><div class="pww"><b>${ok?'✅ ':''}${esc(s)}</b><small>câu ${+k.split(':')[0]+1}</small></div><div class="pwb">
+    <button class="btn ghost sm" data-act="pwplay" data-k="${k}" ${busy?'disabled':''}>${pl?'🔊 Đang đọc…':'🔊 Nghe'}</button>
+    ${ok?'':rec?'<button class="btn sm spon" data-act="pwstop">✅ Đọc xong</button>':`<button class="btn sm" data-act="pwrec" data-k="${k}" ${hd&&!pl&&!busy?'':'disabled'}>${hd?'🎤 Đọc lại':'🔒 Đọc lại'}</button>`}
+    ${!ok&&num(PW.tr[k])>=3&&!rec?`<button class="btn ghost sm" data-act="pwskip" data-k="${k}">Bỏ qua</button>`:''}</div>
+    ${rec?'<span class="note pwm">🎙️ Đang nghe em đọc…</span>':PW.msg[k]&&!ok?`<span class="note pwm">${esc(PW.msg[k])}</span>`:''}</div>`}).join('')}</div>`}
+function pwPaint(){const b=$('pwbox');if(b)b.innerHTML=pwInner()}
+function pwDrop(k){const p=P(),m={...pwMap(p,PC.id)};delete m[k];if(Object.keys(m).length)p.procW[PC.id]=m;else delete p.procW[PC.id];save()}
+function pwEnd(k,say){PW.cur=null;if(VO.err)PW.msg[k]=VO.err;
+  else if(pwOk(say)){PW.ok[k]=say;pwDrop(k);chime(false);if(!pwN(P(),PC.id))toast('🎉 Em đã sửa hết các từ chưa chuẩn!')}
+  else{PW.tr[k]=num(PW.tr[k])+1;const h=VO.txt.trim();PW.msg[k]=(h?'Máy nghe thành “'+h+'”. ':'Máy chưa nghe thấy gì. ')+(PW.tr[k]>=3?'Từ này khó, em nghe chậm lại lần nữa hoặc bỏ qua để đọc sau.':'Em nghe lại mẫu rồi đọc chậm, rõ âm cuối nhé.')}
+  render()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;if(/^(pcnav|pcstep|pcback|pcgo)$/.test(b.dataset.act)){PW.cur=null;PW.play=null}},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b||!/^pw/.test(b.dataset.act))return;const a=b.dataset.act,g=pcG();if(!g)return;
+  const k=b.dataset.k,say=k&&(pwMap(P(),g.id)[k]||PW.ok[k]);
+  if(a==='pwstop')return voStop();if(!say)return;
+  if(a==='pwplay'){if(VO.run)return;prSay(say,.75);PW.play=k;pwPaint()}
+  else if(a==='pwrec'){if(!PW.hd[k]||PW.play===k||VO.run)return;aiStop();PW.cur=k;delete PW.msg[k];voStart('procw',w=>{if(w==='p'){if(VO.run&&!VO.stopping&&pwOk(say))voStop()}else if(w==='end')pwEnd(k,say)},7000,'t');pcPaint();pwPaint()}
+  else if(a==='pwskip'){pwDrop(k);pwPaint()}});
+/* Nghe hết từ mẫu thì mở nút 🎤 của từ đó */
+{const _h=pcHeard;pcHeard=function(text,r){const k=PW.play;if(k){const g=pcG(),s=g&&(pwMap(P(),g.id)[k]||PW.ok[k]);PW.play=null;if(s===text&&r!=='cut')PW.hd[k]=1;pwPaint()}return _h(text,r)}}
+{const _as=aiStop;aiStop=function(){_as();if(PW.play){PW.play=null;pwPaint()}}}
+{const _ps=pcStart;pcStart=function(){Object.assign(PW,{cur:null,ok:{},hd:{},tr:{},msg:{},play:null});return _ps.apply(this,arguments)}}
+window.addEventListener('hashchange',()=>{PW.cur=null;PW.play=null});
+{const st=document.createElement('style');st.textContent='.pwbox{max-width:760px;margin:16px auto}.pwrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:#fff5f5;margin-top:8px}.pwrow.ok{background:#ebfbee}.pww b{font-size:20px}.pww small{margin-left:8px;color:var(--mut,#777)}.pwb{display:flex;gap:6px;flex-wrap:wrap}.pwm{flex-basis:100%}.btn.spon{background:#e8590c}';document.head.appendChild(st)}
 go();
 }
 </script>
