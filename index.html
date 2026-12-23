@@ -1453,7 +1453,7 @@ function pickTag(t,n){const w=P().wrong;return shuffle(byTag(t)).sort((a,b)=>(w[
 
 /* ---------- Bài làm ---------- */
 let quiz=null,cur='home',vtopic='v-family',flip={},wsel=0,wfb=null,resetArm=false;
-const shufQ=q=>{if(!q||!/^[gv]-/.test(q.tag)||!Array.isArray(q.o)||q.o.length!==4)return q;const ord=shuffle([0,1,2,3]);return Object.assign({},q,{o:ord.map(k=>q.o[k]),a:ord.indexOf(q.a)})};
+const shufQ=q=>{if(!q||!/^[gv]-/.test(q.tag)||!Array.isArray(q.o)||q.o.length!==4||(q.x&&q.x.ns))return q;const ord=shuffle([0,1,2,3]);return Object.assign({},q,{o:ord.map(k=>q.o[k]),a:ord.indexOf(q.a)})};
 function startQuiz(title,items,opt={}){if(!items.length)return;items=items.map(shufQ);quiz={title,items,i:0,pick:null,done:false,res:[],script:false,mock:!!opt.mock,diag:!!opt.diag,end:opt.mock?Date.now()+opt.mock*60000:0,fin:null,task:opt.task||null};exam=null;render();window.scrollTo(0,0)}
 function startWeak(task){
   let tags=weakTags();
@@ -1464,7 +1464,7 @@ function startWeak(task){
   startQuiz('Bài tập điểm yếu',shuffle(items).slice(0,10),{task});
 }
 function startDiag(){
-  const items=[];quizTags.filter(t=>t[0]==='g'||t[0]==='v').forEach(t=>items.push(shuffle(byTag(t))[0]));
+  const items=[];quizTags.filter(t=>t[0]==='g'||t[0]==='v').forEach(t=>items.push(shuffle(byTag(t).filter(q=>!(q.x&&q.x.k)))[0]));
   items.push(...shuffle(byTag('r-notice')).slice(0,2),...(()=>{const a=byTag('r-text'),ps=[...new Set(a.map(q=>q.x.p))],pp=shuffle(ps)[0];return shuffle(a.filter(q=>q.x.p===pp)).slice(0,2)})(),...shuffle(byTag('l-numbers')).slice(0,2),...shuffle(byTag('l-detail')).slice(0,2));
   startQuiz('Kiểm tra đầu vào',items,{diag:true});
 }
@@ -3525,6 +3525,7 @@ const hasPhr=(s,phr)=>phr.some(p=>s.toLowerCase().includes(p.toLowerCase()));
 function explainQ(q){const t=q.tag,x=q.x||{},ans=q.o[q.a];let h='';
   const key=q.q+'|'+ans,xq=XQ[key];
   if(xq)return `<div class="why">📘 <b>Vì sao?</b> ${esc(xq[1])}</div>`;
+  if(x.hd)return `<div class="why">📘 <b>Vì sao?</b> ${esc(q.ex)}${GRAM[t]?`<br><span class="note"><b>Nhớ lại quy tắc:</b> ${esc(GRAM[t][0])}</span>`:''}</div>`;
   if(t&&t[0]==='g'){let sig=null;(SIG[t]||[]).some(([re,d])=>{const m=q.q.match(re);if(m){sig=[m[0],d];return true}});
     h=`<div class="why">📘 <b>Vì sao?</b><br>① <b>Dấu hiệu:</b> ${sig?`“<mark>${esc(sig[0])}</mark>” → ${esc(sig[1])}`:esc(SIGF[t]||'Đọc kỹ cả câu để xác định ngữ cảnh.')}<br>② <b>Quy tắc:</b> ${esc(GRAM[t]?GRAM[t][0]:'')}<br>③ <b>Áp dụng:</b> ${esc(q.ex)} → chọn <b>${esc(ans)}</b>.</div>`;return h}
   if(q.vw&&DEFS[q.vw]){const rev=o=>Object.keys(DEFS).find(w=>DEFS[w][1]===o);
@@ -5753,15 +5754,142 @@ const REW=[
 ['v-social','Viết lời đáp lịch sự','Your friend says: “Thank you for the present!”',['You\'re welcome.','You are welcome.','You\'re welcome!']],
 ['v-sport','Viết lại câu, bắt đầu bằng “Who …?” để hỏi người huấn luyện','Mr Norris teaches our basketball team.',['Who teaches your basketball team?','Who is the coach of your basketball team?','Who is your coach?']],
 ['v-house','Viết lại câu, dùng “next to”','The sofa is beside the TV.',['The sofa is next to the TV.']]];
+/* Kho câu viết lại, đợt 2. Chỉ thêm vào CUỐI (REW.push) vì p.rws nhớ câu đã làm theo thứ tự trong mảng. */
+const REWOLD=REW.length;
+REW.push(...[
+['v-family','Viết lại câu, bắt đầu bằng “Nam is …”','Mai is Nam\'s sister.',['Nam is Mai\'s brother.']],
+['v-family','Viết lại câu, dùng “older than”','My brother is 15. I am 12.',['My brother is older than me.','My brother is older than I am.','My brother is three years older than me.']],
+['v-family','Viết lại câu, dùng từ trong ngoặc','My mother\'s father lives with us. (grandfather)',['My grandfather lives with us.']],
+['v-family','Viết lại câu, bắt đầu bằng “There are …”','My family has five people.',['There are five people in my family.']],
+['v-school','Viết lại câu, dùng “favourite”','I like Science best of all the subjects.',['My favourite subject is Science.','Science is my favourite subject.']],
+['v-school','Viết lại câu, bắt đầu bằng “Our teacher …”','We have a very kind teacher.',['Our teacher is very kind.']],
+['v-school','Viết lại câu, dùng “have to”','It is necessary for us to wear a uniform.',['We have to wear a uniform.']],
+['v-school','Viết lại câu, bắt đầu bằng “Nobody …”','There isn\'t anybody in the classroom.',['Nobody is in the classroom.']],
+['v-food','Viết lại câu, dùng “hungry”','I want to eat something now.',['I am hungry.','I am hungry now.']],
+['v-food','Viết lại câu, dùng “Would you like …?”','Do you want a cup of tea?',['Would you like a cup of tea?']],
+['v-food','Viết lại câu, dùng “How about …?”','Let\'s have pizza for lunch.',['How about having pizza for lunch?','How about pizza for lunch?']],
+['v-food','Viết lại câu, dùng “prefer”','I like rice more than bread.',['I prefer rice to bread.']],
+['v-food','Viết lại câu, bắt đầu bằng “We don\'t …”','There are no eggs in our kitchen.',['We don\'t have any eggs in our kitchen.','We don\'t have eggs in our kitchen.','We don\'t have any eggs.']],
+['v-animals','Viết lại câu, bắt đầu bằng “No animal …”','The cheetah is the fastest animal on land.',['No animal on land is faster than the cheetah.','No animal is faster than the cheetah on land.']],
+['v-animals','Viết lại câu, dùng “afraid of”','Snakes frighten my sister.',['My sister is afraid of snakes.']],
+['v-animals','Viết lại câu, dùng “can”','Parrots are able to talk.',['Parrots can talk.']],
+['v-hobbies','Viết lại câu, dùng “interested in”','I find history interesting.',['I am interested in history.']],
+['v-hobbies','Viết lại câu, bắt đầu bằng “My hobby is …”','I collect stamps in my free time.',['My hobby is collecting stamps.','My hobby is collecting stamps in my free time.']],
+['v-hobbies','Viết lại câu, dùng “can\'t”','Tom doesn\'t know how to swim.',['Tom can\'t swim.']],
+['v-hobbies','Viết lại câu, bắt đầu bằng “Reading …”','It is fun to read comics.',['Reading comics is fun.']],
+['v-hobbies','Viết lại câu, dùng “Why don\'t we …?”','Let\'s go camping this weekend.',['Why don\'t we go camping this weekend?']],
+['v-weather','Viết lại câu, bắt đầu bằng “There was …”','It snowed a lot last night.',['There was a lot of snow last night.']],
+['v-weather','Viết lại câu, dùng “because”','It was foggy, so we drove slowly.',['We drove slowly because it was foggy.','Because it was foggy, we drove slowly.']],
+['v-weather','Viết lại câu, bắt đầu bằng “Today is …”','Yesterday was hotter than today.',['Today is cooler than yesterday.','Today is colder than yesterday.','Today is not as hot as yesterday.','Today isn\'t as hot as yesterday.']],
+['v-places','Viết lại câu, dùng “near”','The bank isn\'t far from my house.',['The bank is near my house.']],
+['v-places','Viết lại câu, dùng “between”','The café has the bank on its left and the museum on its right.',['The café is between the bank and the museum.','The cafe is between the bank and the museum.','The café is between the museum and the bank.','The cafe is between the museum and the bank.']],
+['v-places','Viết lại câu, dùng “behind”','The school is in front of the park.',['The park is behind the school.']],
+['v-places','Viết lại câu, bắt đầu bằng “How far …?”','What is the distance from here to the station?',['How far is it from here to the station?','How far is the station from here?','How far is it to the station?','How far is the station?']],
+['v-clothes','Viết lại câu, dùng “big enough”','This jacket is too small for me.',['This jacket isn\'t big enough for me.']],
+['v-clothes','Viết lại câu, dùng “wearing”','Lan has a yellow hat on today.',['Lan is wearing a yellow hat today.']],
+['v-clothes','Viết lại câu, bắt đầu bằng “Whose …?”','Who does this scarf belong to?',['Whose scarf is this?','Whose is this scarf?']],
+['v-clothes','Viết lại câu, dùng “mine”','This is my coat.',['This coat is mine.']],
+['v-house','Viết lại câu, dùng “under”','The table is over the cat.',['The cat is under the table.']],
+['v-house','Viết lại câu, bắt đầu bằng “My bedroom …”','I have a small bedroom.',['My bedroom is small.']],
+['v-house','Viết lại câu, dùng “above”','The picture is on the wall. The bed is below it.',['The picture is above the bed.']],
+['v-house','Viết lại câu, dùng “Can you …?”','Please clean the kitchen.',['Can you clean the kitchen?','Can you clean the kitchen, please?','Can you please clean the kitchen?']],
+['v-transport','Viết lại câu, dùng “on foot”','My father walks to work.',['My father goes to work on foot.']],
+['v-transport','Viết lại câu, dùng “drives”','My uncle goes to work by car.',['My uncle drives to work.']],
+['v-transport','Viết lại câu, dùng “faster”','The bus is slower than the train.',['The train is faster than the bus.']],
+['v-transport','Viết lại câu, bắt đầu bằng “The journey …”','It took us three hours to get to Hue.',['The journey to Hue took three hours.','The journey to Hue took us three hours.','The journey took three hours.','The journey took us three hours.']],
+['v-transport','Viết lại câu, dùng “late for”','I didn\'t arrive at school on time.',['I was late for school.']],
+['v-health','Viết lại câu, dùng “a cold”','Ben is coughing and has a runny nose. He isn\'t well.',['Ben has a cold.','Ben has got a cold.','He has a cold.','He has got a cold.']],
+['v-health','Viết lại câu, dùng “hurts”','I have a pain in my leg.',['My leg hurts.']],
+['v-health','Viết lại câu, dùng “shouldn\'t”','It is a bad idea to eat too many sweets.',['You shouldn\'t eat too many sweets.','We shouldn\'t eat too many sweets.']],
+['v-health','Viết lại câu, dùng “healthy”','Vegetables are good for you.',['Vegetables are healthy.']],
+['v-jobs','Viết lại câu, dùng từ trong ngoặc','My aunt teaches English. (teacher)',['My aunt is an English teacher.','My aunt is a teacher of English.']],
+['v-jobs','Viết lại câu, bắt đầu bằng “What …?”','What is your mother\'s job?',['What does your mother do?']],
+['v-jobs','Viết lại câu, bắt đầu bằng “Mr Hung is …”','Mr Hung cooks food in a restaurant.',['Mr Hung is a cook.','Mr Hung is a chef.','Mr Hung is a cook in a restaurant.','Mr Hung is a chef in a restaurant.']],
+['v-feelings','Nối hai câu bằng “so”','I was tired. I went to bed early.',['I was tired, so I went to bed early.']],
+['v-feelings','Viết lại câu, dùng “bored”','The film was boring for me.',['I was bored with the film.','I was bored by the film.']],
+['v-feelings','Viết lại câu, bắt đầu bằng “What …!”','She is a very kind girl.',['What a kind girl!','What a kind girl she is!']],
+['v-shopping','Viết lại câu, dùng “cheaper”','The red pen is more expensive than the blue pen.',['The blue pen is cheaper than the red pen.','The blue pen is cheaper.']],
+['v-shopping','Viết lại câu, dùng “cost”','The price of these shoes is 20 dollars.',['These shoes cost 20 dollars.']],
+['v-shopping','Viết lại câu, dùng “enough money”','I can\'t buy the game because I only have a little money.',['I don\'t have enough money to buy the game.','I haven\'t got enough money to buy the game.']],
+['v-shopping','Viết lại câu, dùng “sells”','You can buy bread at that shop.',['That shop sells bread.']],
+['v-time','Viết lại câu, dùng “quarter to”','The lesson finishes at 9.45.',['The lesson finishes at quarter to ten.','The lesson finishes at a quarter to ten.']],
+['v-time','Viết lại câu, dùng “before”','I have breakfast after I brush my teeth.',['I brush my teeth before I have breakfast.','I brush my teeth before having breakfast.','I brush my teeth before breakfast.']],
+['v-time','Viết lại câu, dùng “birthday”','Lan was born on 5 May.',['Lan\'s birthday is on 5 May.','Lan\'s birthday is 5 May.','Lan\'s birthday is on the 5 May.']],
+['v-time','Viết lại câu, dùng “always”','I never forget my homework.',['I always remember my homework.','I always do my homework.']],
+['v-sport','Viết lại câu, dùng “better than”','Nam plays football well, but Minh plays very well.',['Minh plays football better than Nam.','Minh plays better than Nam.']],
+['v-sport','Viết lại câu, bắt đầu bằng “We …”','The other team won the game against us.',['We lost the game.','We lost the game against the other team.','We lost.','We lost to the other team.']],
+['v-sport','Viết lại câu, dùng “member”','Hoa is in the swimming club.',['Hoa is a member of the swimming club.']],
+['v-festival','Viết lại câu, dùng “give”','I always get a present from my parents at Christmas.',['My parents always give me a present at Christmas.']],
+['v-festival','Đổi sang tương lai với “going to”','We visit our grandparents at Tet. (next Tet)',['We are going to visit our grandparents next Tet.','We are going to visit our grandparents at Tet.','Next Tet we are going to visit our grandparents.']],
+['v-nature','Viết lại câu, bắt đầu bằng “Mount Everest …”','No mountain in the world is higher than Mount Everest.',['Mount Everest is the highest mountain in the world.']],
+['v-nature','Viết lại câu, dùng “must”','It is important to protect the forests.',['We must protect the forests.','You must protect the forests.','People must protect the forests.']],
+['v-appliance','Viết lại câu, dùng “turn on”','Please switch on the light.',['Please turn on the light.','Please turn the light on.']],
+['v-appliance','Viết lại câu, dùng “doesn\'t work”','The washing machine is broken.',['The washing machine doesn\'t work.']],
+['v-media','Viết lại câu, dùng “exciting”','I was excited by the film.',['The film was exciting.','The film was exciting for me.']],
+['v-media','Viết lại câu, bắt đầu bằng “What kind …?”','Do you like pop, rock or jazz music?',['What kind of music do you like?']],
+['v-social','Viết lại câu, dùng “Can I …?”','I want to borrow your pen, please.',['Can I borrow your pen?','Can I borrow your pen, please?','Can I please borrow your pen?']],
+['v-social','Viết lại câu, dùng “sorry”','I apologise for being late.',['I am sorry I am late.','I am sorry for being late.','Sorry I am late.','Sorry for being late.','I am sorry that I am late.']],
+['v-tech','Viết lại câu, dùng “send”','I got an email from Anna yesterday. (Anna …)',['Anna sent me an email yesterday.','Anna sent an email to me yesterday.','Yesterday Anna sent me an email.']],
+['v-tech','Viết lại câu, dùng “online”','My sister uses the internet to buy clothes.',['My sister buys clothes online.']],
+['g-passive','Đổi sang câu bị động','They make these cars in Japan.',['These cars are made in Japan.']],
+['g-passive','Đổi sang câu bị động','Somebody stole my bike yesterday.',['My bike was stolen yesterday.','Yesterday my bike was stolen.']],
+['g-passive','Đổi sang câu bị động, dùng “by”','Mr Lee painted this picture.',['This picture was painted by Mr Lee.']],
+['g-passive','Đổi sang câu bị động','People speak English in Australia.',['English is spoken in Australia.']],
+['g-passive','Đổi sang câu bị động','They will build a new school next year.',['A new school will be built next year.','Next year a new school will be built.']],
+['g-passive','Đổi sang câu bị động','You must finish the work today.',['The work must be finished today.']],
+['g-usedto','Viết lại câu, dùng “used to”','I lived in Da Nang when I was small, but I don\'t now.',['I used to live in Da Nang.','I used to live in Da Nang when I was small.']],
+['g-usedto','Viết lại câu, dùng “used to”','My dad doesn\'t play tennis now, but he played in the past.',['My dad used to play tennis.','My dad used to play tennis in the past.']],
+['g-usedto','Viết lại câu, dùng “didn\'t use to”','Hoa likes fish now, but she didn\'t like it before.',['Hoa didn\'t use to like fish.','She didn\'t use to like fish.']],
+['g-usedto','Viết lại câu, dùng “is used to”','Getting up early is normal for Tom.',['Tom is used to getting up early.']],
+['g-asas','Viết lại câu, dùng “as … as”','Lan is 150 cm tall. Mai is 150 cm tall, too.',['Lan is as tall as Mai.','Mai is as tall as Lan.']],
+['g-asas','Viết lại câu, dùng “not as … as”','My bag is heavier than yours. (Your bag …)',['Your bag isn\'t as heavy as mine.','Your bag isn\'t as heavy as my bag.']],
+['g-asas','Viết lại câu, dùng “the same”','Your shoes and my shoes are not different.',['Your shoes and my shoes are the same.','Your shoes are the same as mine.','Your shoes are the same as my shoes.','My shoes are the same as yours.','My shoes are the same as your shoes.']],
+['g-asas','Viết lại câu, dùng “different from”','My school and your school are not the same.',['My school is different from yours.','My school is different from your school.','Your school is different from mine.','Your school is different from my school.']],
+['g-compare','Viết lại câu, dùng so sánh nhất','Nobody in my class is taller than Huy.',['Huy is the tallest in my class.','Huy is the tallest student in my class.','Huy is the tallest person in my class.','Huy is the tallest boy in my class.']],
+['g-compare','Viết lại câu, dùng “more difficult”','English is easier than Maths.',['Maths is more difficult than English.']],
+['g-compare','Viết lại câu, dùng “worse”','The weather today is better than yesterday. (Yesterday\'s weather …)',['Yesterday\'s weather was worse than today\'s.','Yesterday\'s weather was worse than today.','Yesterday\'s weather was worse.','Yesterday\'s weather was worse than today\'s weather.']],
+['g-reported','Đổi sang câu tường thuật: “Lan said …”','“I am hungry,” said Lan.',['Lan said she was hungry.','Lan said that she was hungry.']],
+['g-reported','Đổi sang câu tường thuật: “Ben told me …”','“I like your bike,” Ben said to me.',['Ben told me he liked my bike.','Ben told me that he liked my bike.']],
+['g-reported','Đổi sang câu tường thuật: “Mum told me …”','“Close the window,” Mum said to me.',['Mum told me to close the window.']],
+['g-reported','Đổi sang câu tường thuật: “The teacher told us …”','“Don\'t talk,” the teacher said to us.',['The teacher told us not to talk.']],
+['g-perfect','Viết lại câu, dùng “for”','I started learning English five years ago.',['I have learned English for five years.','I have learnt English for five years.','I have been learning English for five years.']],
+['g-perfect','Viết lại câu, dùng “since”','We moved to this house in 2020 and we still live here.',['We have lived in this house since 2020.','We have lived here since 2020.','We have been living in this house since 2020.','We have been living here since 2020.']],
+['g-perfect','Viết lại câu, bắt đầu bằng “I have never …”','This is the first time I have eaten sushi.',['I have never eaten sushi before.','I have never eaten sushi.']],
+['g-perfect','Viết lại câu, dùng “just”','Dad came home a minute ago.',['Dad has just come home.']],
+['g-pastcont','Nối hai câu bằng “when”','I was having a shower. The phone rang.',['I was having a shower when the phone rang.','When the phone rang, I was having a shower.']],
+['g-pastcont','Nối hai câu bằng “while”','Mum was cooking. I was doing my homework.',['Mum was cooking while I was doing my homework.','I was doing my homework while Mum was cooking.','While Mum was cooking, I was doing my homework.','While I was doing my homework, Mum was cooking.']],
+['g-cond','Viết lại câu, dùng “if”','Hurry, or you will miss the bus. (If you don\'t …)',['If you don\'t hurry, you will miss the bus.']],
+['g-cond','Nối hai câu bằng “if”, bắt đầu bằng “If …”','Maybe it will be sunny. Then we will go to the beach.',['If it is sunny, we will go to the beach.']],
+['g-cond','Viết lại câu, dùng “unless”','You can\'t go out if you don\'t finish your homework.',['You can\'t go out unless you finish your homework.','Unless you finish your homework, you can\'t go out.']],
+['g-tooenough','Viết lại câu, dùng “too … to”','The box is very heavy. I can\'t lift it.',['The box is too heavy to lift.','The box is too heavy for me to lift.']],
+['g-tooenough','Viết lại câu, dùng “old enough”','My brother is only 10, so he can\'t drive.',['My brother isn\'t old enough to drive.','He isn\'t old enough to drive.']],
+['g-tooenough','Viết lại câu, dùng “such a”','The film was so good.',['It was such a good film.']],
+['g-edng','Viết lại câu, dùng “interested”','The museum was interesting to us.',['We were interested in the museum.']],
+['g-edng','Viết lại câu, dùng “tiring”','I was tired after the long walk.',['The long walk was tiring.','The walk was tiring.']],
+['g-both','Nối hai câu bằng “Both … and …”','Lan likes cats. Hoa likes cats, too.',['Both Lan and Hoa like cats.','Both Hoa and Lan like cats.']],
+['g-both','Viết lại câu, dùng “Neither … nor …”','Tom can\'t swim. Ben can\'t swim, either.',['Neither Tom nor Ben can swim.','Neither Ben nor Tom can swim.']],
+['g-verbobj','Viết lại câu, bắt đầu bằng “My parents let me …”','I am allowed to watch TV at weekends.',['My parents let me watch TV at weekends.','My parents let me watch TV at the weekend.']],
+['g-verbobj','Viết lại câu, bắt đầu bằng “Mum wants …”','“Please help me, Nam,” says Mum.',['Mum wants Nam to help her.']],
+['g-conj','Nối hai câu bằng “who”','I have a friend. She lives in London.',['I have a friend who lives in London.']],
+['g-conj','Nối hai câu bằng “which”','This is the book. I bought it yesterday.',['This is the book which I bought yesterday.']],
+['g-conj','Nối hai câu bằng “but”','The hotel was old. It was very clean.',['The hotel was old, but it was very clean.','The hotel was old but very clean.','The hotel was old, but very clean.']],
+['g-conj','Nối hai câu bằng “to” để chỉ mục đích','I went to the shop. I wanted to buy some milk.',['I went to the shop to buy some milk.']]
+]);
 let VT=null;
-const vtNz=s=>pW(s).join(' ');
+const vtNz=s=>pW(String(s||'').replace(/[’`]/g,"'").replace(/\bcannot\b/gi,'can not').replace(/\b(has|must|should|could|would|were|had)n't\b/gi,'$1 not').replace(/\b(he|she|it|we|they)'ll\b/gi,'$1 will').replace(/\b(we|they|you)'ve\b/gi,'$1 have').replace(/\bcafé/gi,'cafe').replace(/['‘]/g,"'")).join(' ');
+/* Chọn câu viết lại: câu chưa làm trước (2 câu cùng chủ đề từ hôm nay), hết câu mới thì lấy câu làm lâu nhất. p.rws={số thứ tự: ngày làm} */
+function rwPick(p,tg,n){const m=p.rws&&typeof p.rws==='object'&&!Array.isArray(p.rws)?p.rws:{},key=i=>m[i]?String(m[i]):i<REWOLD?'1':'0';
+  const all=shuffle(REW.map((r,i)=>i)).sort((a,b)=>key(a)<key(b)?-1:key(a)>key(b)?1:0),out=[],add=(xs,k)=>{for(const i of xs){if(out.length>=k)break;if(!out.includes(i)&&!out.some(j=>REW[j][1]===REW[i][1]))out.push(i)}};
+  add(all.filter(i=>tg.includes(REW[i][0])&&key(i)==='0'),2);add(all,n);for(const i of all){if(out.length>=n)break;if(!out.includes(i))out.push(i)}
+  return shuffle(out).map(i=>REW[i])}
+function rwMark(p,it){const i=REW.indexOf(it);if(i<0)return;if(!p.rws||typeof p.rws!=='object'||Array.isArray(p.rws))p.rws={};p.rws[i]=today()}
 function vtWords(p){if(!p.lt||typeof p.lt!=='object'||Array.isArray(p.lt))p.lt={};
   const lt=Object.keys(p.lt).filter(w=>WORDS[w]&&p.learned[w]).sort((a,b)=>String(p.lt[b]).localeCompare(String(p.lt[a])));
   const fromTopic=shuffle((VOC[vtopic]||[]).map(x=>x[0]));const all=[...lt,...fromTopic,...shuffle(Object.keys(p.learned).filter(w=>WORDS[w]))];
   return all.filter((w,i,a)=>a.indexOf(w)===i&&w.length<=16&&/^[A-Za-z][A-Za-z '\-]*$/.test(w)).slice(0,6)}
 function vtStart(task){const p=P(),daily=task==='vtest',ws=daily?dayWords(p).filter(w=>WORDS[w]):vtWords(p);if(!ws.length){toast('Em hãy học vài từ ở mục Từ vựng trước nhé.');return}
-  const tg=[...new Set(ws.map(w=>WORDS[w].t))];const mine=shuffle(REW.filter(r=>tg.includes(r[0]))),rest=shuffle(REW.filter(r=>!tg.includes(r[0])));
-  VT={task:task||null,daily,phase:'spell',words:ws,i:0,items:[...mine,...rest].slice(0,4),j:0,spOk:0,rwOk:0};vtLoad();
+  const tg=[...new Set(ws.map(w=>WORDS[w].t))];
+  VT={task:task||null,daily,phase:'spell',words:ws,i:0,items:rwPick(p,tg,4),j:0,spOk:0,rwOk:0};vtLoad();
   if(cur==='vtest')render();else location.hash='vtest';window.scrollTo(0,0)}
 function vtLoad(){const w=VT.words[VT.i];VT.pos=0;VT.miss=0;VT.bad=-1;VT.ok=false;VT.tiles=shuffle([...w].filter(c=>/[A-Za-z]/.test(c)).map(c=>({c,u:false})));vtSkip()}
 function vtSkip(){const w=VT.words[VT.i];while(VT.pos<w.length&&!/[A-Za-z]/.test(w[VT.pos]))VT.pos++;if(VT.pos>=w.length&&!VT.ok){VT.ok=true;if(VT.miss<=1)VT.spOk++;const t=WORDS[w]&&WORDS[w].t;if(t)addStat(P(),t,VT.miss<=1);sayOne(w,'glassy',.85);chime(false)}}
@@ -5816,7 +5944,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   else if(a==='bnew'){const p=P(),bd=bonusDay(p);if(bd.r<BMAX&&(!bd.t.length||bd.done.length>=bd.t.length)){bonusNew(p,bd);save();render()}}
 });
 function vtCheck(){const it=VT.items[VT.j],el=$('vtin'),v=el?el.value.trim():'';VT.v=v;if(!v)return;const r=VT.r||{n:0};r.n++;
-  r.ok=it[3].some(x=>vtNz(x)===vtNz(v))&&/^[A-Z“"]/.test(v);VT.r=r;if(r.ok||r.n>=2){addStat(P(),it[0],r.ok&&r.n===1);if(r.ok)VT.rwOk++;save()}if(r.ok)chime(false);render()}
+  r.ok=it[3].some(x=>vtNz(x)===vtNz(v))&&/^[A-Z“"]/.test(v);VT.r=r;if(r.ok||r.n>=2){rwMark(P(),it);addStat(P(),it[0],r.ok&&r.n===1);if(r.ok)VT.rwOk++;save()}if(r.ok)chime(false);render()}
 document.addEventListener('keydown',e=>{if(cur!=='vtest'||!VT)return;
   if(e.target&&e.target.id==='vtin'&&e.key==='Enter'){e.preventDefault();if(VT.r&&(VT.r.ok||VT.r.n>=2)){const b=document.querySelector('[data-act="vtrnext"]');if(b)b.click()}else vtCheck();return}
   if(VT.phase!=='spell'||e.ctrlKey||e.metaKey||e.altKey)return;const a=e.target&&e.target.tagName;if(a==='INPUT'||a==='TEXTAREA')return;
@@ -6620,11 +6748,13 @@ let FAC=null;function fishSfx(k){try{if(FSET.mute)return;FAC=FAC||new (window.Au
   const m={key:[660,0.04,.035],bad:[160,0.12,.07],hit:[880,0.18,.08],lose:[220,0.35,.09]}[k];o.type=k==='bad'||k==='lose'?'sawtooth':'square';o.frequency.setValueAtTime(m[0],t);if(k==='hit')o.frequency.exponentialRampToValueAtTime(1600,t+m[1]);if(k==='lose')o.frequency.exponentialRampToValueAtTime(90,t+m[1]);
   v.gain.setValueAtTime(m[2],t);v.gain.exponentialRampToValueAtTime(.0001,t+m[1]);o.start(t);o.stop(t+m[1]+.02)}catch(e){}}
 function fishKey(ch){const g=GM;if(!g||g.st!=='play')return;const c=ch.toLowerCase();if(!/^[a-z' -]$/.test(c))return;g.keys++;
-  if(!g.tgt){if(c===' ')return;const cand=g.fish.filter(f=>f.w[0].toLowerCase()===c).sort((a,b)=>a.x-b.x)[0];if(!cand){g.bad++;g.combo=0;fishSfx('bad');return}g.tgt=cand;g.typed=''}
+  if(!g.tgt){if(c===' ')return;const cand=g.fish.filter(f=>f.w[0].toLowerCase()===c).sort((a,b)=>a.x-b.x)[0];if(!cand){if(g.mode!=='vi'||!g.fish.length){g.bad++;g.combo=0;fishSfx('bad');return}g.tgt=g.fish.slice().sort((a,b)=>a.x-b.x)[0]}else g.tgt=cand;g.typed=''}
   const f=g.tgt,need=f.w[g.typed.length];if(need&&need.toLowerCase()===c){g.typed+=need;g.err=null;f.miss=0;fishSfx('key');if(g.typed.length>=f.w.length)fishKill(f);return}
   g.bad++;g.combo=0;fishSfx('bad');g.shake=.12;
   if(g.typed.length>1&&c===f.w[0].toLowerCase()){g.typed=f.w[0];g.err=null;return}
   g.err={c,l:.7};f.miss=(f.miss||0)+1;if(f.miss>=3)f.hint=Math.max(f.hint||0,g.typed.length+1)}
+function fishPick(f){const g=GM;if(!g||!f)return;g.tgt=f;g.typed='';g.err=null;if(g.mode!=='vi')fishReplay(f)}
+function fishNext(){const g=GM;if(!g||!g.fish.length)return;const l=g.fish.slice().sort((a,b)=>a.x-b.x),i=l.indexOf(g.tgt);g.tgt=l[(i+1)%l.length];g.typed='';g.err=null;if(g.mode!=='vi')fishReplay(g.tgt)}
 function fishBack(){const g=GM;if(!g||!g.tgt)return;if(g.err){g.err=null;return}if(g.typed.length>1)g.typed=g.typed.slice(0,-1);else{g.tgt=null;g.typed=''}}
 function fishKill(f){const g=GM;g.hit++;g.combo++;g.best=Math.max(g.best,g.combo);g.score+=10+Math.min(10,g.combo>1?(g.combo-1)*2:0);g.caught.push(f.w);g.flash=.15;
   g.fx.push({k:'ray',x:f.x,y:f.y,l:.2,m:.2});fishBurst(f.x,f.y,[...f.pal.slice(0,3),'#fff','#5ff4ff']);
@@ -6672,13 +6802,13 @@ V.fish=function(){const g=GM;
   const dpr=Math.min(2,window.devicePixelRatio||1);
   return `<div class="fwrap"><canvas id="fcv" width="${FW*dpr}" height="${FH*dpr}"></canvas><div class="fctl"><button data-act="fpause">${g.st==='pause'?'▶ Chơi tiếp':'⏸ Dừng'}</button><button data-act="fmute" aria-label="Âm thanh">${FSET.mute?'🔇':'🔈'}</button><button data-act="fquit">✕ Thoát</button></div></div>
   <input id="fin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Gõ từ ở đây" style="position:absolute;opacity:0;width:1px;height:1px;left:-9999px">
-  <p class="fhint">${g.mode==='au'?'Nghe rồi gõ từ · ':'Gõ từ trên con cá · '}Enter hoặc bấm vào cá: nghe lại · Gõ sai: gõ lại chữ đúng · Backspace: xoá một chữ · Esc: tạm dừng</p>`};
+  <p class="fhint">${g.mode==='au'?'Nghe rồi gõ từ · Enter hoặc bấm vào cá: nghe lại ·':'Bấm vào cá (hoặc Tab) để chọn cá, rồi gõ từ tiếng Anh ·'} Gõ sai: gõ lại chữ đúng · Backspace: xoá một chữ · Esc: tạm dừng</p>`};
 {const _r=render;render=function(){if(cur==='fish'&&GM&&(GM.st==='play'||GM.st==='pause')&&$('fcv')){const m=$('main');const h=m.innerHTML;_r();if(!$('fcv'))m.innerHTML=h;fishFocus();return}_r();if(cur==='fish'&&GM&&(GM.st==='play'||GM.st==='pause'))fishFocus()}}
 function fishFocus(){const i=$('fin');if(i&&document.activeElement!==i)try{i.focus({preventScroll:true})}catch(e){}}
 (()=>{const i=NAV.findIndex(n=>Array.isArray(n)&&n[0]==='vocab');NAV.splice(i+1,0,['fish','🐠','Game bắn cá từ vựng'])})();
 document.addEventListener('change',e=>{if(e.target.id==='fsrc')FSET.src=e.target.value});
 const fsetPause=()=>{const b=document.querySelector('[data-act="fpause"]');if(b)b.textContent=GM.st==='pause'?'▶ Chơi tiếp':'⏸ Dừng'};
-document.addEventListener('click',e=>{if(cur!=='fish')return;if(e.target.id==='fcv'){fishFocus();if(GM&&GM.st==='play'){const r=e.target.getBoundingClientRect(),px=(e.clientX-r.left)*FW/r.width,py=(e.clientY-r.top)*FH/r.height;const f=GM.fish.find(f=>Math.abs(f.x-px)<55*f.sz&&Math.abs(f.y-py)<55);if(f)fishReplay(f)}return}const b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+document.addEventListener('click',e=>{if(cur!=='fish')return;if(e.target.id==='fcv'){fishFocus();if(GM&&GM.st==='play'){const r=e.target.getBoundingClientRect(),px=(e.clientX-r.left)*FW/r.width,py=(e.clientY-r.top)*FH/r.height;const f=GM.fish.find(f=>Math.abs(f.x-px)<55*f.sz&&Math.abs(f.y-py)<55);if(f)fishPick(f)}return}const b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='fm'){FSET.mode=b.dataset.m==='vi'?'vi':'au';render()}
   else if(a==='fgo'){if(GM)GM.st='off';fishStart();setTimeout(fishFocus,50)}
   else if(a==='fmenu'||a==='fquit'){if(GM&&GM.st==='play'&&a==='fquit'&&GM.hit)fishEnd();if(GM)GM.st='off';GM=null;render()}
@@ -6689,7 +6819,8 @@ document.addEventListener('input',e=>{if(e.target.id!=='fin')return;const v=e.ta
 document.addEventListener('keydown',e=>{if(cur!=='fish'||!GM)return;
   if(e.key==='Escape'&&(GM.st==='play'||GM.st==='pause')){e.preventDefault();GM.st=GM.st==='pause'?'play':'pause';GM.last=0;fsetPause();return}
   if(e.key==='Backspace'&&GM.st==='play'){e.preventDefault();fishBack();return}
-  if(e.key==='Enter'&&GM.st==='play'){e.preventDefault();fishReplay();return}
+  if(e.key==='Tab'&&GM.st==='play'){e.preventDefault();fishNext();return}
+  if(e.key==='Enter'&&GM.st==='play'){e.preventDefault();if(GM.mode==='vi')fishNext();else fishReplay();return}
   if(GM.st==='play'&&e.target.id!=='fin'&&e.key.length===1&&!e.ctrlKey&&!e.metaKey){e.preventDefault();fishKey(e.key)}});
 function fishCard(){const n=fishPool('day').length;if(n<3)return '';return `<div class="fhero" style="margin:14px 0 4px;text-align:left"><div class="frow" style="justify-content:space-between"><div><b style="font-size:20px">🐠 Chơi bắn cá với ${n} từ vừa học</b><div class="frec" style="margin-top:4px">Nghe từ, gõ đúng để bắn cá · phần làm thêm, chơi tốt được thêm ⭐</div></div><button class="fplay" data-act="fday">▶ Chơi ngay</button></div></div>`}
 {const _vt=V.vtest;V.vtest=function(){const h=_vt();if(!VT||VT.phase!=='end'||!VT.daily)return h;const card=fishCard();
@@ -6955,6 +7086,364 @@ pickTag=function(t,n){const p=P(),w=p.wrong||{},sn=p.qseen&&typeof p.qseen==='ob
   const fresh=all.filter(q=>!sn[q.id]&&!w[q.id]),old=all.filter(q=>sn[q.id]&&sn[q.id]!==td&&!w[q.id]).sort((a,b)=>String(sn[a.id]).localeCompare(String(sn[b.id])));
   const wr=all.filter(q=>w[q.id]&&sn[q.id]!==td),now=all.filter(q=>sn[q.id]===td);return [...fresh,...old,...wr,...now].slice(0,n)};
 {const _fq=finish;finish=function(){try{if(quiz&&Array.isArray(quiz.res)){const p=P();if(!p.qseen||typeof p.qseen!=='object'||Array.isArray(p.qseen))p.qseen={};const d=today();quiz.res.forEach(r=>{if(r&&r.q&&r.q.id)p.qseen[r.q.id]=d})}}catch(e){}return _fq.apply(this,arguments)}}
+
+/* ---------- Ngữ pháp sát đề (đợt 4): hội thoại, tìm lỗi, đổi dạng từ, câu cùng nghĩa, sắp xếp câu ----------
+   m: chọn đáp án (đáp án đúng đứng đầu, trang tự xáo) · e: tìm chỗ sai, số = vị trí ngoặc sai · f: đổi dạng từ
+   t: viết câu cùng nghĩa · o: sắp xếp từ · Chỉ thêm vào CUỐI mỗi chủ điểm vì mã câu = chủ điểm + thứ tự. */
+const HD={
+'g-present':[
+['m',"My parents both work in a hospital, but my dad ___ on Sundays, so we often go out together then.",["doesn't work","don't work","isn't work","not works"],"my dad = he → doesn't + V. Đừng nhầm với “my parents” ở đầu câu."],
+['m',"“How often ___ Nam ___ his grandparents?” – “Once a month, usually.”",["does / visit","does / visits","is / visit","do / visit"],"Nam = he → does + V nguyên mẫu (visit)."],
+['e',"My cousin {lives} in Can Tho and she {studys} at a school {which} is {near} the river.",1,"studies","study tận cùng phụ âm + y → studies."],
+['f',"The shop assistant ___ the doors at nine every evening. (CLOSE)",["closes"],"Thói quen; the shop assistant = he / she → closes."],
+['t',"Mr Brown is our Maths teacher.","Mr Brown ___ us Maths.",["teaches"],"is our teacher = teaches us; Mr Brown = he → teaches."],
+['o',"doesn't / my little brother / to bed / before ten / go / usually",["My little brother doesn't usually go to bed before ten."],"doesn't + usually + V: trạng từ tần suất đứng sau doesn't."]],
+'g-continuous':[
+['m',"“Can I speak to Lucy, please?” – “Sorry, she ___ a shower. Can you call back in ten minutes?”",["is having","has","have","having"],"Đang xảy ra lúc nói → is + V-ing."],
+['m',"Tom usually wears a uniform, but this week he ___ his own clothes because it's sports week.",["is wearing","wears","wear","is wear"],"this week, khác thường ngày → hiện tại tiếp diễn."],
+['e',"Please {be} quiet. I {am trying} to study and the baby {is} {sleep}.",3,"sleeping","is + V-ing: is sleeping."],
+['e',"I {am not understanding} this question. {Can} you {help} me {with} it?",0,"don't understand","understand là động từ chỉ trạng thái, không dùng ở thì tiếp diễn."],
+['f',"Look! Those boys are ___ across the lake. (SWIM)",["swimming"],"swim gấp đôi m → swimming."],
+['o',"are / what / doing / at the moment / your friends / ?",["What are your friends doing at the moment?"],"What + are + chủ ngữ + V-ing?"]],
+'g-past':[
+['m',"“Why ___ you ___ to Mai's party last night?” – “I had a bad cold.”",["didn't / come","didn't / came","don't / come","weren't / come"],"last night → didn't + V nguyên mẫu."],
+['m',"We ___ a taxi because the last bus ___ at half past ten and we were too late for it.",["took / left","take / left","took / leaves","taken / left"],"Chuyện đã xong → take–took, leave–left."],
+['e',"I {didn't} {went} to school yesterday because I {felt} {ill}.",1,"go","Sau didn't dùng V nguyên mẫu: didn't go."],
+['f',"My uncle ___ me how to ride a bike when I was six. (TEACH)",["taught"],"teach → taught."],
+['t',"Our trip to Hue was three days long.","We ___ three days in Hue.",["spent","stayed"],"spend + thời gian: spent three days in Hue."],
+['o',"buy / where / you / did / that lovely jacket / ?",["Where did you buy that lovely jacket?"],"Where + did + chủ ngữ + V?"]],
+'g-future':[
+['m',"“Oh no, I've left my wallet at home!” – “Don't worry. I ___ you some money.”",["'ll lend","lend","'m lending","lent"],"Quyết định ngay lúc nói → will."],
+['m',"Look at those black clouds! It ___.",["is going to rain","rains","will raining","rained"],"Có dấu hiệu trước mắt → be going to."],
+['e',"My sister {is going} to {studies} English {in} London {next} summer.",1,"study","be going to + V nguyên mẫu."],
+['t',"I plan to buy a new bike next month.","I'm ___ a new bike next month.",["going to buy"],"Dự định → be going to + V."],
+['f',"I promise I ___ anybody your secret. (NOT / TELL)",["won't tell","will not tell"],"Lời hứa → will; phủ định won't + V."],
+['o',"will / the weather / think / be / I / better / tomorrow",["I think the weather will be better tomorrow.","I think tomorrow the weather will be better."],"I think + chủ ngữ + will + V."]],
+'g-compare':[
+['m',"Of the three phones in the shop, the black one was ___, so I bought it.",["the cheapest","cheaper","the cheaper","cheap"],"So sánh trong 3 cái → so sánh nhất: the cheapest."],
+['m',"My new school is ___ from my house than my old one, so I have to get up earlier.",["further","far","furthest","more far"],"có than → so sánh hơn: far → further / farther."],
+['e',"Today's test {was} {more easier} {than} the one we {had} last week.",1,"easier","easier đã là so sánh hơn, không thêm more."],
+['f',"This is the ___ film I have ever seen. I nearly fell asleep! (BAD)",["worst"],"bad → the worst."],
+['t',"No student in my class runs faster than Linh.","Linh is the ___ in my class.",["fastest runner","fastest","fastest student"],"Không ai nhanh hơn → nhanh nhất: the fastest."],
+['o',"more / this book / interesting / is / than / the film / much",["This book is much more interesting than the film.","The film is much more interesting than this book."],"much + so sánh hơn + than."]],
+'g-prep':[
+['m',"We're meeting ___ the bus stop ___ front of the library.",["at / in","in / at","on / in","at / on"],"at the bus stop; in front of."],
+['m',"There's a lovely photo of my grandparents ___ the wall ___ the sofa.",["on / above","in / above","on / between","at / over to"],"on the wall; above the sofa: phía trên ghế."],
+['e',"My aunt {lives} {in} the third floor {of} a building {near} the park.",1,"on","on the third floor."],
+['m',"The supermarket is ___ the bank and the post office, just ___ the corner.",["between / around","among / in","next / around","between / in the"],"between A and B; around the corner."],
+['t',"The bus stop is opposite the cinema. The bakery is beside the cinema.","The bakery is ___ the cinema.",["next to","near","beside"],"beside = next to."],
+['o',"at the back / the children / were sitting / of the bus",["The children were sitting at the back of the bus."],"at the back of: ở phía cuối."]],
+'g-modal':[
+['m',"“Do I need to bring food?” – “No, you ___. There'll be lots of pizza.”",["don't have to","mustn't","can't","shouldn't to"],"Không cần → don't have to. mustn't là cấm."],
+['m',"You ___ use your phone in the exam. If you do, the teacher will take your paper.",["mustn't","don't have to","needn't to","may"],"Bị cấm → mustn't."],
+['m',"Take a coat with you. It ___ get cold this evening, I'm not sure.",["might","must","has to","should to"],"I'm not sure → might: có thể."],
+['e',"You {should} {to see} a doctor if your leg {still} {hurts}.",1,"see","should + V, không có to."],
+['t',"It isn't necessary to wear a uniform on Saturdays.","You ___ wear a uniform on Saturdays.",["don't have to","don't need to","needn't","do not have to"],"Không cần thiết → don't have to / don't need to / needn't."],
+['o',"last year / to / Mum / had / work / on Sundays",["Mum had to work on Sundays last year.","Last year Mum had to work on Sundays."],"Quá khứ của have to → had to + V."]],
+'g-question':[
+['m',"“___ are these trainers?” – “They're Ben's, I think.”",["Whose","Who","Who's","Which"],"Trả lời “của Ben” → hỏi sở hữu: Whose."],
+['m',"“How ___ does it take to get to the airport?” – “About forty minutes.”",["long","far","much","often"],"Hỏi thời gian mất bao lâu → How long."],
+['m',"“Who ___ you that joke?” – “My cousin did.”",["told","did tell","did you tell","tell"],"Who làm chủ ngữ → không dùng did: Who told you…?"],
+['e',"What time {does} the film {starts} {this} {evening}?",1,"start","does + V nguyên mẫu."],
+['t',"What is the price of this umbrella?","How ___ this umbrella?",["much is"],"Hỏi giá → How much is…?"],
+['o',"languages / how many / speak / can / your teacher / ?",["How many languages can your teacher speak?"],"How many + danh từ số nhiều + can + chủ ngữ + V?"]],
+'g-quant':[
+['m',"“Is there anything for breakfast?” – “We've got ___ eggs, but there isn't ___ bread.”",["a few / any","a little / any","a few / some","much / no"],"eggs đếm được → a few; phủ định + bread → any."],
+['m',"Hurry up! We only have ___ time before the train leaves.",["a little","a few","many","much of"],"time không đếm được → a little."],
+['e',"There {are} too {much} cars {in} the city centre {these days}.",1,"many","cars đếm được → too many."],
+['e',"Our teacher {gave} us {a lot of} {homeworks} {for} the weekend.",2,"homework","homework không đếm được, không thêm s."],
+['t',"There isn't any milk in the fridge.","There is ___ milk in the fridge.",["no"],"isn't any = is no."],
+['o',"sugar / how much / you / do / in your tea / want / ?",["How much sugar do you want in your tea?"],"How much + danh từ không đếm được."]],
+'g-perfect':[
+['m',"“Would you like to see the new superhero film?” – “No, thanks. I ___ it twice.”",["'ve already seen","already saw","'m already seeing","see already"],"Trải nghiệm đến nay, twice → have already seen."],
+['m',"I haven't finished my project ___, but I've ___ done the pictures.",["yet / already","already / yet","just / yet","yet / ever"],"yet cuối câu phủ định; already trong câu khẳng định."],
+['e',"My best friend {has} {live} {in} Da Lat {since} 2021.",1,"lived","has + V3: lived."],
+['f',"Have you ever ___ a letter to a famous person? (WRITE)",["written"],"write – wrote – written."],
+['t',"I met Anna two years ago and we are still friends.","I ___ Anna for two years.",["have known","'ve known"],"Quen từ đó đến nay → have known + for."],
+['o',"never / to / been / another country / has / my grandma",["My grandma has never been to another country."],"has + never + V3."]],
+'g-pastcont':[
+['m',"I ___ along the beach when I ___ a gold ring in the sand.",["was walking / found","walked / was finding","was walking / was finding","walk / found"],"Việc đang diễn ra: was walking; việc cắt ngang: found."],
+['m',"“I called you at eight, but you didn't answer.” – “Sorry, we ___ dinner.”",["were having","had","have","was having"],"Lúc 8 giờ đang ăn → were having."],
+['e',"The boys {was} {playing} football {when} it {started} to snow.",0,"were","The boys số nhiều → were."],
+['f',"What were you ___ when the lights went out? (DO)",["doing"],"were + V-ing."],
+['t',"I was in the middle of my homework. The phone rang.","The phone rang while I ___ my homework.",["was doing"],"while + quá khứ tiếp diễn."],
+['o',"was / while / Dad / I / cooking / the table / laid",["I laid the table while Dad was cooking.","While Dad was cooking, I laid the table."],"while + việc đang diễn ra (was cooking)."]],
+'g-article':[
+['m',"My brother is ___ engineer. He works for ___ biggest computer company in the city.",["an / the","a / the","an / a","the / a"],"engineer bắt đầu bằng nguyên âm → an; so sánh nhất → the."],
+['m',"We had ___ lunch in ___ small café. ___ café was next to the river.",["– / a / The","the / a / A","a / the / The","– / the / A"],"have lunch không mạo từ; nhắc lần đầu a; lần hai the."],
+['e',"I waited {for} {a} hour, but {the} bus {didn't} come.",1,"an","hour có h câm → an hour."],
+['e',"She {plays} {piano} {in} the school {band}.",1,"the piano","play the + nhạc cụ."],
+['m',"“How do you get to ___ school?” – “By ___ bus.”",["– / –","the / the","a / a","– / the"],"go to school, by bus: không mạo từ."],
+['o',"a university / at / my sister / in Hanoi / studies",["My sister studies at a university in Hanoi."],"university đọc /ju:/ → a university."]],
+'g-pronoun':[
+['m',"“Is this your umbrella?” – “No, ___ is blue. Maybe it's ___.”",["mine / hers","my / her","mine / her","me / hers"],"Không có danh từ theo sau → mine, hers."],
+['m',"Lan and ___ are going to the pool. Do you want to come with ___?",["I / us","me / us","I / we","me / we"],"Chủ ngữ → I; sau giới từ with → us."],
+['e',"The dog {is} looking {for} {it's} ball {under} the sofa.",2,"its","its = của nó; it's = it is."],
+['e',"Tom gave {my} brother and {I} {two} tickets for {the} match.",1,"me","Sau động từ gave → tân ngữ: me."],
+['t',"This skateboard belongs to them.","This skateboard is ___.",["theirs"],"belongs to them = is theirs."],
+['o',"showed / their / me / new kitten / they",["They showed me their new kitten."],"show + người + vật."]],
+'g-adverb':[
+['m',"You speak too ___. Could you say that again more ___, please?",["quickly / slowly","quick / slow","quickly / slow","quick / slowly"],"Bổ nghĩa cho động từ → trạng từ."],
+['m',"My brother works very ___ all week, so he's always tired on Fridays.",["hard","hardly","hardily","harder"],"work hard: chăm chỉ. hardly = hầu như không."],
+['e',"Emma {is} a {good} singer and she plays {the guitar} {good}, too.",3,"well","Bổ nghĩa cho plays → well."],
+['f',"The road was icy, so Dad drove ___. (CAREFUL)",["carefully"],"Bổ nghĩa cho drove → carefully."],
+['t',"My father is a safe driver.","My father drives ___.",["safely"],"driver (danh từ) dùng safe; drives (động từ) dùng safely."],
+['o',"always / on time / my friends / arrive / nearly",["My friends nearly always arrive on time."],"nearly always đứng trước động từ thường."]],
+'g-ing':[
+['m',"My parents have decided ___ house because ours isn't big enough.",["to move","moving","move","moved"],"decide + to V."],
+['m',"Would you mind ___ the window? I'm trying ___ and it's noisy outside.",["closing / to study","to close / to study","closing / study","close / studying"],"mind + V-ing; try + to V: cố gắng."],
+['e',"I {finished} {to read} that book {about} dolphins {last} night.",1,"reading","finish + V-ing."],
+['f',"He left without ___ goodbye to anyone. (SAY)",["saying"],"Sau giới từ without → V-ing."],
+['t',"It is fun to cook with my grandma.","I enjoy ___ with my grandma.",["cooking"],"enjoy + V-ing."],
+['o',"forget / the lights / don't / turn off / to",["Don't forget to turn off the lights."],"forget + to V: quên phải làm gì."]],
+'g-passive':[
+['m',"“This castle is amazing!” – “Yes, it ___ over 600 years ago.”",["was built","built","is built","has built"],"Lâu đài được xây, ago → was built."],
+['m',"About 200 students ___ English at this centre every year.",["are taught","teach","are teaching","taught by"],"Học sinh được dạy → are taught."],
+['e',"These photos {were} {took} {by} my uncle {in} 1998.",1,"taken","were + V3: take – took – taken."],
+['f',"A lot of rice is ___ in this part of Vietnam. (GROW)",["grown"],"is + V3: grow – grew – grown."],
+['t',"Someone cleans our classroom every day.","Our classroom ___ every day.",["is cleaned"],"Hiện tại đơn bị động: is + V3."],
+['o',"was / to / the letter / the wrong address / sent",["The letter was sent to the wrong address."],"was + V3 + to."]],
+'g-conj':[
+['m',"___ it was raining hard, we still enjoyed the football match.",["Although","Because","So","But"],"Hai ý trái ngược, đứng đầu câu → Although."],
+['m',"The woman ___ son is in my class works at the museum.",["whose","who","which","that"],"con trai của người phụ nữ đó → whose."],
+['m',"I like the café ___ we had lunch on Sunday. The one ___ has a garden.",["where / which","which / where","where / who","that / where"],"nơi chốn → where; the one (quán) → which."],
+['e',"I {didn't} have {any} money, {because} I {couldn't} buy the ticket.",2,"so","Kết quả → so."],
+['t',"I went to the market because I wanted to buy some fruit.","I went to the market ___ some fruit.",["to buy","to get","in order to buy"],"Chỉ mục đích → to + V."],
+['o',"that / is / the girl / the race / won / who",["That is the girl who won the race."],"the girl who + động từ."]],
+'g-time':[
+['m',"The match is ___ Saturday ___ three o'clock, so let's meet ___ the morning first.",["on / at / in","in / at / on","on / in / at","at / on / in"],"on + thứ, at + giờ, in the morning."],
+['m',"The museum is open ___ nine ___ five every day except Monday.",["from / to","since / to","from / for","at / until to"],"from … to: từ … đến."],
+['e',"We {have} an English test {in} Friday {morning}, {before} lunch.",1,"on","Có thứ + buổi → on Friday morning."],
+['m',"I have to finish this ___ Thursday. My teacher won't take it after that.",["by","until","since","during"],"Hạn chót → by Thursday."],
+['t',"The concert started at 7 and I arrived at 7.30.","The concert started ___ I arrived.",["before"],"Bắt đầu trước khi tôi đến → before."],
+['o',"was born / in / my grandfather / on / a small village / 2 September",["My grandfather was born on 2 September in a small village.","My grandfather was born in a small village on 2 September."],"on + ngày; in + ngôi làng."]],
+'g-adjprep':[
+['m',"Vietnam is famous ___ its food, and I'm really proud ___ that.",["for / of","of / for","for / with","about / of"],"famous for; proud of."],
+['m',"Mum was angry ___ me because I was late ___ dinner again.",["with / for","for / with","at / to","with / to"],"angry with + người; late for."],
+['e',"My little sister {is} {afraid} {from} big {dogs}.",2,"of","afraid of."],
+['e',"Are you {interested} {on} {joining} our {chess} club?",1,"in","interested in + V-ing."],
+['t',"Huy can cook very well.","Huy is very good ___.",["at cooking"],"good at + V-ing."],
+['o',"different / your city / is / from / how / mine / ?",["How is your city different from mine?"],"different from."]],
+'g-request':[
+['m',"“I can't carry all these books.” – “___”",["Shall I help you?","Would you help me?","Do you like help?","Can you carry them?"],"Đề nghị giúp người khác → Shall I…?"],
+['m',"“Would you like to come to the cinema tonight?” – “___, but I have to study.”",["I'd love to","Yes, I like","I would","Yes, please do"],"Từ chối lịch sự: I'd love to, but…"],
+['e',"{Why} don't we {going} {to} the beach {on} Sunday?",1,"go","Why don't we + V?"],
+['e',"{How} {about} {have} a picnic {this} weekend?",2,"having","How about + V-ing?"],
+['t',"Let's play badminton.","How about ___ badminton?",["playing"],"How about + V-ing."],
+['o',"me / could / the way / tell / you / to the station / ?",["Could you tell me the way to the station?"],"Could you + V…? nhờ lịch sự."]],
+'g-noun':[
+['m',"The ___ changing room is on the left, and the ___ is on the right.",["men's / women's","mens' / womens'","men / women","man's / woman"],"men, women là số nhiều bất quy tắc → thêm 's."],
+['m',"“Could you give me ___ about hotels in Nha Trang?” – “Of course.”",["some information","an information","some informations","a few information"],"information không đếm được."],
+['e',"{There} are three {knifes} and two {forks} {on} the table.",1,"knives","knife → knives."],
+['f',"Two ___ were waiting outside the dentist's. (CHILD)",["children"],"child → children."],
+['t',"This bedroom belongs to my sisters.","This is my ___ bedroom.",["sisters'","sisters’"],"Nhiều chị em → sisters' (dấu ' sau s)."],
+['o',"a piece / you / of / would / like / cake / ?",["Would you like a piece of cake?"],"a piece of + danh từ không đếm được."]]
+};
+
+Object.assign(HD,{
+'g-adjective':[
+['m',"For her birthday, Mia got a ___ bag from her parents.",["beautiful small brown leather","leather brown small beautiful","brown beautiful leather small","small leather beautiful brown"],"Trật tự: ý kiến – kích cỡ – màu – chất liệu – danh từ."],
+['m',"The soup smells ___. What did you put in it?",["delicious","deliciously","deliciousness","more deliciously"],"smell, look, taste + tính từ."],
+['e',"My cousin {has} {hair long} and {beautiful} {green} eyes.",1,"long hair","Tính từ đứng trước danh từ."],
+['f',"It was very ___ yesterday, so we could not have our picnic. We stayed inside all day. (RAIN)",["rainy"],"was + tính từ: rain → rainy."],
+['t',"The question was difficult.","It was ___ question.",["a difficult"],"a + tính từ + danh từ."],
+['o',"an / table / they / wooden / old / bought",["They bought an old wooden table."],"tuổi (old) đứng trước chất liệu (wooden)."]],
+'g-cond':[
+['m',"If you ___ the last bus, my dad ___ you home.",["miss / will drive","will miss / drives","missed / will drive","miss / drove"],"Loại 1: If + hiện tại đơn, will + V."],
+['m',"“Can I go out with my friends?” – “Yes, ___ you're back by nine.”",["if","unless","so","although"],"Điều kiện → if: miễn là em về trước 9 giờ."],
+['e',"{If} it {will be} sunny tomorrow, we {will have} lunch {in} the garden.",1,"is","Sau if không dùng will."],
+['t',"You won't pass the test if you don't study.","You won't pass the test ___ you study.",["unless"],"if … not = unless."],
+['t',"Take a map, or you'll get lost.","If you ___ a map, you'll get lost.",["don't take","do not take"],"or = nếu không → If you don't…"],
+['o',"what / you / if / do / will / he / doesn't call / ?",["What will you do if he doesn't call?"],"What will you do if + hiện tại đơn?"]],
+'g-indef':[
+['m',"“Did you meet ___ interesting at the party?” – “No, there was ___ I knew.”",["anyone / no one","someone / anyone","anyone / anyone","no one / someone"],"Câu hỏi → anyone; nghĩa phủ định, động từ khẳng định → no one."],
+['m',"Be careful with that knife! You might cut ___.",["yourself","you","your","yours"],"Tự làm mình đau → yourself."],
+['e',"I {looked} {everywhere}, but I {couldn't} find my keys {nowhere}.",3,"anywhere","Đã có couldn't → không dùng thêm từ phủ định: anywhere."],
+['e',"Everybody {in} my class {like} {the} new Art {teacher}.",1,"likes","Everybody + động từ số ít."],
+['t',"There was nothing in the box.","There wasn't ___ in the box.",["anything"],"nothing = not … anything."],
+['o',"made / himself / this birthday card / my brother",["My brother made this birthday card himself."],"himself: tự mình làm."]],
+'g-tooenough':[
+['m',"This coffee is ___ hot ___ drink. Wait a few minutes.",["too / to","so / to","enough / to","too / for"],"too + tính từ + to V: quá … không thể."],
+['m',"It was ___ interesting book ___ I read it in one day.",["such an / that","so / that","such / than","so an / that"],"such + a / an + tính từ + danh từ + that."],
+['e',"My brother {isn't} {enough old} {to} {ride} a motorbike.",1,"old enough","tính từ + enough."],
+['t',"The film was so boring that I fell asleep.","It was ___ a boring film that I fell asleep.",["such"],"so + tính từ = such a + tính từ + danh từ."],
+['t',"The bag is too heavy for me to carry.","I'm not strong ___ to carry the bag.",["enough"],"không đủ khoẻ → not strong enough."],
+['o',"enough / we / have / for everyone / don't / chairs",["We don't have enough chairs for everyone."],"enough + danh từ."]],
+'g-edng':[
+['m',"I was ___ when I heard the ___ news about the school trip.",["excited / exciting","exciting / excited","excited / excited","exciting / exciting"],"Người cảm thấy → -ed; tin tức gây ra → -ing."],
+['m',"The instructions were really ___, so everybody got lost.",["confusing","confused","confuse","confusion"],"Hướng dẫn gây khó hiểu → confusing."],
+['e',"We {were} {surprising} {when} our teacher {started} to sing.",1,"surprised","Người cảm thấy → surprised."],
+['f',"After ten hours on the plane, everyone felt ___. (TIRE)",["tired"],"Cảm giác của người → tired."],
+['f',"The documentary about sharks was ___. I learned a lot. (INTEREST)",["interesting"],"Tính chất của phim → interesting."],
+['o',"bored / with / I / computer games / am / playing",["I am bored with playing computer games."],"bored with + V-ing."]],
+'g-futplan':[
+['m',"“Are you free on Saturday?” – “No, I ___ my cousins at the station at ten. Mum has already bought the tickets.”",["'m meeting","meet","met","'ll meeting"],"Kế hoạch đã sắp xếp → hiện tại tiếp diễn."],
+['m',"“What would you like ___ for your birthday?” – “I'd like ___ to the water park.”",["to do / to go","do / go","doing / going","to do / going"],"would like + to V."],
+['e',"{We} {are fly} to Phu Quoc {on} {Friday} evening.",1,"are flying","are + V-ing."],
+['e',"{Would} you {like} {going} shopping {with} me tomorrow?",2,"to go","would like + to V."],
+['t',"My plan is to visit Hoi An this summer. I have booked the hotel.","I ___ Hoi An this summer.",["am visiting","am going to visit","'m visiting"],"Kế hoạch chắc chắn → am visiting / am going to visit."],
+['o',"having / we / a barbecue / are / on Sunday afternoon",["We are having a barbecue on Sunday afternoon.","On Sunday afternoon we are having a barbecue."],"Kế hoạch: are + V-ing."]],
+'g-short':[
+['m',"Your sister can play the violin, ___?",["can't she","can she","doesn't she","isn't she"],"Vế trước khẳng định can → can't she?"],
+['m',"“I didn't like that restaurant.” – “___. The food was cold.”",["Neither did I","So did I","Neither do I","Nor I did"],"Đồng ý câu phủ định quá khứ → Neither did I."],
+['m',"They've never been to Japan, ___?",["have they","haven't they","do they","are they"],"never mang nghĩa phủ định → câu hỏi đuôi khẳng định."],
+['e',"“I {love} {spicy} food.” – “So {am} {I}!”",2,"do","love là động từ thường → So do I."],
+['t',"I live near the park. Minh lives near the park, too.","I live near the park and so ___.",["does Minh"],"so + does + chủ ngữ (hiện tại đơn, Minh = he)."],
+['o',"he / isn't / Ben / late / is / ? / ,",["Ben isn't late, is he?"],"Vế trước isn't → is he?"]],
+'g-sentence':[
+['m',"Which sentence is correct?",["I have never seen such a big fish.","I never have seen such a big fish.","I have never saw such a big fish.","I have seen never such a big fish."],"have + never + V3."],
+['m',"Choose the best sentence: Anna / late / school / yesterday / because / she / miss / bus.",["Anna was late for school yesterday because she missed the bus.","Anna is late for school yesterday because she missed the bus.","Anna was late for school yesterday because of she missed the bus.","Anna was late to school yesterday because she misses the bus."],"yesterday → was, missed; because + mệnh đề."],
+['m',"Choose the best sentence: There / be / many / tourist / Hoi An / last summer.",["There were many tourists in Hoi An last summer.","There was many tourists in Hoi An last summer.","There were many tourist in Hoi An last summer.","There are many tourists in Hoi An last summer."],"tourists số nhiều + last summer → There were."],
+['e',"{I} {very like} {listening} to music in {my} free time.",1,"really like / like … very much","very không đứng trước động từ: I really like…"],
+['o',"gave / a book / my grandparents / about space / me",["My grandparents gave me a book about space."],"give + người + vật."],
+['o',"your new school / don't / tell / about / why / you / us / ?",["Why don't you tell us about your new school?"],"Why don't you + V?"]],
+'g-agree':[
+['m',"The news about the storm ___ very bad this morning.",["was","were","are","have been"],"news không đếm được → động từ số ít."],
+['m',"One of my friends ___ in a house that ___ a swimming pool.",["lives / has","live / has","lives / have","live / have"],"One of … → số ít; a house → has."],
+['e',"My jeans {is} {too} short, so I {need} {some} new ones.",0,"are","jeans luôn là số nhiều → are."],
+['e',"Every student {in} our school {have} {to learn} {a} musical instrument.",1,"has","Every + danh từ số ít → has."],
+['f',"Maths ___ my favourite subject this year. (BE)",["is"],"Maths là tên môn học → số ít: is."],
+['o',"both / work / my parents / in a bank",["My parents both work in a bank.","Both my parents work in a bank."],"parents số nhiều → work."]],
+'g-usedto':[
+['m',"“Your English is great!” – “Thanks. I ___ be afraid of speaking, but now I'm ___ talking to people.”",["used to / used to","am used to / used to","used to / using to","use to / use to"],"used to + V (trước đây); be used to + V-ing (đã quen)."],
+['m',"Where ___ before you moved to Hanoi?",["did you use to live","did you used to live","you used to live","are you used to living"],"Did + chủ ngữ + use to + V."],
+['e',"My grandpa {is} {used to} {get} up at five {every} morning.",2,"getting","be used to + V-ing."],
+['e',"There {didn't} {used to} {be} so many cars {in} our street.",1,"use to","Sau didn't → use to."],
+['t',"My mother worked in a bank, but now she's a teacher.","My mother ___ in a bank.",["used to work"],"Việc trong quá khứ, nay không còn → used to + V."],
+['o',"used to / me / my grandmother / stories / tell / at bedtime",["My grandmother used to tell me stories at bedtime.","At bedtime my grandmother used to tell me stories."],"used to + V: thói quen trong quá khứ."]],
+'g-reported':[
+['m',"Jack said he ___ come to the match because he ___ ill.",["couldn't / was","can't / is","couldn't / is","can't / was"],"said → lùi thì: can't → couldn't, am → was."],
+['m',"The guide told us ___ the paintings in the museum.",["not to touch","don't touch","to not touching","didn't touch"],"tell + người + not to V."],
+['e',"My aunt {asked} me {where} {did I go} {to} school.",2,"I went","Câu hỏi tường thuật không đảo ngữ, không dùng did."],
+['e',"Sarah {said} {me} {that} she {was} learning Vietnamese.",0,"told","Có người đi liền sau → told me."],
+['t',"“Do you like fish?” Mum asked Peter.","Mum asked Peter ___ liked fish.",["if he","whether he"],"Câu hỏi Yes / No → if / whether + he."],
+['o',"to / us / the coach / arrive / told / early",["The coach told us to arrive early."],"tell + người + to V."]],
+'g-ppps':[
+['m',"“___ you ever ___ in a helicopter?” – “Yes, I ___ in one last year.”",["Have / flown / flew","Did / fly / flew","Have / flew / flown","Have / flown / have flown"],"ever → hiện tại hoàn thành; last year → quá khứ đơn."],
+['m',"My sister ___ her arm, so she can't play tennis today. She ___ it on Monday.",["has broken / broke","broke / has broken","has broke / broke","has broken / has broken"],"Kết quả bây giờ → has broken; on Monday → broke."],
+['e',"I {have seen} {that} programme {on} TV {yesterday}.",0,"saw","yesterday → quá khứ đơn."],
+['t',"When did you start playing the guitar?","How long ___ the guitar?",["have you played","have you been playing"],"How long + hiện tại hoàn thành."],
+['t',"The last time I saw Tim was in June.","I ___ Tim since June.",["haven't seen","have not seen"],"Lần cuối là tháng 6 → haven't seen … since June."],
+['o',"has / my dad / gone / just / to the supermarket",["My dad has just gone to the supermarket."],"has + just + V3."]],
+'g-verbobj':[
+['m',"Loud music makes my grandfather ___, so please turn it down.",["angry","angrily","to be angry","anger"],"make + người + tính từ."],
+['m',"The teacher asked Nam ___ the door and then let us ___ home early.",["to close / go","close / go","to close / to go","closing / going"],"ask + người + to V; let + người + V."],
+['e',"My parents {want} {that I} {to become} a doctor {one} day.",1,"me","want + người + to V."],
+['e',"This {warm} coat will {keep} {you} {warmly} in winter.",3,"warm","keep + người + tính từ."],
+['t',"I think this exercise is difficult.","I find this exercise ___.",["difficult","hard"],"find + vật + tính từ."],
+['o',"help / will / you / me / this sofa / move / ?",["Will you help me move this sofa?"],"help + người + V."]],
+'g-asas':[
+['m',"Your phone looks ___ mine, but it takes much better photos.",["the same as","the same","as same as","same like"],"the same as."],
+['m',"The second half of the film wasn't ___ the first half. I nearly fell asleep.",["as exciting as","so exciting than","more exciting as","as exciting than"],"not as + tính từ + as."],
+['e',"My brother {doesn't} eat {as} {more} vegetables {as} I do.",2,"many","as + many + danh từ đếm được + as."],
+['t',"Football is more popular than tennis here.","Tennis isn't ___ football here.",["as popular as","so popular as"],"A hơn B → B không bằng A: not as … as."],
+['t',"Kate is 13. Her cousin is 13, too.","Kate is the ___ age as her cousin.",["same"],"the same age as."],
+['o',"as / Minh / carefully / drives / his father / as",["Minh drives as carefully as his father.","His father drives as carefully as Minh."],"as + trạng từ + as."]],
+'g-move':[
+['m',"Go ___ the stairs to the second floor, then walk ___ the corridor to the last door.",["up / along","through / across","up / into","over / along"],"up the stairs: lên; along the corridor: dọc hành lang."],
+['m',"The thief climbed ___ the window, ran ___ the garden and jumped over the wall.",["out of / across","out / into of","off / through to","along / under"],"out of the window; across the garden."],
+['e',"She {got} {out} the taxi {and} {ran} into the station.",1,"out of","get out of the taxi."],
+['m',"Get ___ the bus at the museum and walk ___ the post office. The café is just after it.",["off / past","out / past to","down / through","off / into"],"get off the bus; past: đi ngang qua."],
+['t',"We walked from one side of the park to the other.","We walked ___ the park.",["across","through"],"từ bên này sang bên kia → across / through."],
+['o',"into / the frog / the water / the leaf / jumped / off",["The frog jumped off the leaf into the water."],"off: khỏi bề mặt; into: vào trong."]],
+'g-both':[
+['m',"“Tea or coffee?” – “___, thanks. I'm not thirsty.”",["Neither","Either","Both","None"],"Không cái nào trong hai → Neither."],
+['m',"I've got two brothers and ___ of them ___ basketball.",["both / play","both / plays","all / play","either / play"],"Hai người → both; động từ số nhiều."],
+['m',"___ of the students in our class walk to school, but a few come by bus.",["Most","Every","Much","None"],"Phần lớn → Most of."],
+['e',"{Every} {of} my friends {has} {a} bike.",0,"Each / Every one","Không nói every of; dùng each of / every one of."],
+['t',"Lan doesn't like horror films and I don't like them.","___ Lan nor I like horror films.",["Neither"],"Neither A nor B."],
+['o',"either / can / on Friday / we / or on Saturday / meet",["We can meet either on Friday or on Saturday."],"either A or B."]],
+'g-tenses':[
+['m',"Emma ___ French at the moment because she ___ to Paris next month.",["is learning / is going","learns / goes","is learning / went","learned / is going"],"at the moment → tiếp diễn; kế hoạch → tiếp diễn."],
+['m',"When I ___ home yesterday, my brother ___ a cake and the kitchen was a mess.",["got / was making","get / made","was getting / made","got / makes"],"Đang làm thì tôi về → got / was making."],
+['m',"I ___ Tuan since we ___ in primary school.",["have known / were","know / were","knew / have been","have known / are"],"since + mốc quá khứ → have known / were."],
+['e',"My father {usually} {drives} to work, but today he {takes} {the} train.",2,"is taking","today, khác thường ngày → is taking."],
+['f',"We ___ dinner yet. Can you wait? (NOT / HAVE)",["haven't had","have not had"],"yet → hiện tại hoàn thành: haven't had."],
+['o',"has / who / my / phone / taken / ?",["Who has taken my phone?"],"Who làm chủ ngữ + has + V3."]],
+/* hai chủ điểm mới */
+'g-like':[
+['m',"“What ___ your new teacher ___?” – “She's friendly and very funny.”",["is / like","does / like","is / look","does / look like"],"Hỏi tính cách → What is … like?"],
+['m',"“What does your cousin look like?” – “___”",["He's tall with short black hair.","He's very kind and clever.","He likes football.","He looks after his sister."],"What does … look like? → hỏi ngoại hình."],
+['m',"“Let's go to that new Japanese restaurant.” – “That sounds ___!”",["great","greatly","like great","as great"],"sound + tính từ."],
+['m',"It ___ it's going to rain. Take your umbrella.",["looks like","looks","is like to","likes"],"look like + mệnh đề: trông có vẻ như."],
+['m',"My little brother ate spaghetti with his hands. He looked ___ a small monster!",["like","as","alike","likely"],"look like + danh từ: trông giống."],
+['m',"This soap smells ___ roses, and it feels ___ on my skin.",["like / soft","as / softly","like / softly","– / soft"],"smell like + danh từ; feel + tính từ."],
+['m',"“What was the weather ___ in Da Lat?” – “Cool and sunny.”",["like","as","look","likely"],"What was the weather like? → hỏi thời tiết thế nào."],
+['e',"{Your} sister {looks} {as} a film star in {that} dress.",2,"like","look like + danh từ."],
+['e',"{These} oranges {taste} {sweetly}. Can I have {another} one?",2,"sweet","taste + tính từ."],
+['t',"Mai and her mother look the same.","Mai looks ___ her mother.",["like","the same as","just like"],"look like: trông giống."],
+['t',"Tell me about your new house. Is it big?","What is your new house ___?",["like"],"What is … like? → như thế nào."],
+['o',"like / what / your / does / look / dog / ?",["What does your dog look like?"],"What does + chủ ngữ + look like?"]],
+'g-other':[
+['m',"These cakes are delicious. Can I have ___, please?",["another one","other one","another ones","the others one"],"Thêm một cái nữa → another one."],
+['m',"I've got two cats. One is black and ___ is white.",["the other","another","other","others"],"Có hai, cái còn lại → the other."],
+['m',"“Which shoes do you want?” – “The red ___, please. The black ___ are too big.”",["ones / ones","one / ones","ones / one","one / one"],"shoes số nhiều → ones."],
+['m',"Some students like Art. ___ prefer Music.",["Others","Other","Another","The other"],"Others = other students."],
+['m',"My umbrella is broken. I need to buy a new ___.",["one","it","ones","another"],"Thay cho danh từ số ít umbrella → one."],
+['m',"Only five children are here. Where are ___?",["the others","others","another","the other"],"Những bạn còn lại (xác định) → the others."],
+['m',"Lan and Hoa live far apart, but they write to ___ every week.",["each other","themselves","other","another"],"Viết cho nhau → each other."],
+['e',"Do you have {this} T-shirt in {others} {colours}? I don't like {green}.",1,"other","other + danh từ số nhiều."],
+['e',"I {don't} like this hat. {Can} I try {that} blue {ones}?",3,"one","that + số ít → one."],
+['t',"Tom helps Ben and Ben helps Tom.","Tom and Ben help ___.",["each other","one another"],"Giúp đỡ lẫn nhau → each other."],
+['t',"I'd like one more glass of water.","I'd like ___ glass of water.",["another"],"one more = another."],
+['o',"the other / one / is / at university / of my brothers / and / is / a doctor",["One of my brothers is a doctor and the other is at university.","One of my brothers is at university and the other is a doctor."],"one … the other: một người … người còn lại."]]
+});
+Object.assign(TAGS,{'g-like':["What … like? · look / sound / taste (like)",'Ngữ pháp'],'g-other':["one / ones, another, other, each other",'Ngữ pháp']});
+Object.assign(GRAM,{
+'g-like':["What is … like?: hỏi tính cách, đặc điểm. What does … look like?: hỏi ngoại hình. look / sound / smell / taste / feel + TÍNH TỪ (không dùng trạng từ). look / sound / smell / taste / feel like + DANH TỪ: giống như.",["What is your teacher like? – She's kind.","What does he look like? – He's tall.","This soup tastes delicious.","That sounds like a good idea."]],
+'g-other':["one / ones: thay cho danh từ đã nhắc (số ít / số nhiều). another + danh từ số ít: một cái khác, thêm một cái nữa. other + danh từ số nhiều; others = other + danh từ. the other: cái còn lại (trong hai); the others: những cái còn lại. each other: lẫn nhau.",["I don't like this shirt. Can I see another one?","One sister is a nurse and the other is a teacher.","Some people like tea; others like coffee.","They often help each other."]]});
+
+HD['g-modal2']=[
+['m',"“Those boxes look heavy. ___ carry one for you?” – “Thanks, that's very kind.”",["Shall I","Will I","Do I","Would I"],"Đề nghị giúp → Shall I + V?"],
+['m',"“___ having lunch in the park today?” – “Good idea! It's so sunny.”",["How about","Why don't we","Let's","Shall we"],"Sau chỗ trống là V-ing → How about."],
+['e',"{Would} you {like} {come} to my birthday party {on} Friday?",2,"to come","Would you like + to V?"],
+['e',"{Let's} {to} make {a} card {for} Grandma.",1,"(bỏ to)","Let's + V, không có to."],
+['t',"Shall we go to the zoo tomorrow?","Why ___ to the zoo tomorrow?",["don't we go"],"Shall we + V? = Why don't we + V?"],
+['o',"to / you / would / us / join / like / for dinner / ?",["Would you like to join us for dinner?"],"Would you like + to V?"]];
+quizTags.push('g-like','g-other');
+/* Đưa vào kho câu: x.hd = câu sát đề, x.k = 'in' (gõ chữ) hoặc 'ord' (bấm xếp từ) */
+const HKN={m:'Chọn đáp án đúng',e:'Tìm chỗ SAI trong câu (A, B, C hoặc D)',f:'Đổi dạng của từ trong ngoặc rồi gõ vào chỗ trống',t:'Điền vào câu thứ hai để nghĩa không đổi. Chỉ gõ phần còn thiếu.',o:'Bấm các từ theo thứ tự để thành câu đúng'};
+Object.keys(HD).forEach(t=>HD[t].forEach((r,i)=>{const b={id:'hd-'+t+'-'+i,tag:t},k=r[0];
+  if(k==='m')Object.assign(b,{q:r[1],o:r[2].slice(),a:0,ex:r[3],x:{}});
+  else if(k==='e'){const parts=[];const n=r[1].replace(/\{([^}]*)\}/g,(m,w)=>{parts.push(w);return `<u class="hdu">${esc(w)}</u><sup>${'ABCD'[parts.length-1]}</sup>`});
+    Object.assign(b,{q:'Phần nào trong câu trên bị sai?',o:parts,a:r[2],ex:`Sửa: ${parts[r[2]]} → ${r[3]}. ${r[4]}`,x:{n,ns:1}})}
+  else if(k==='f')Object.assign(b,{q:r[1],o:[r[2][0]],a:0,ex:r[3],x:{k:'in',ac:r[2]}});
+  else if(k==='t')Object.assign(b,{q:'→ '+r[2],o:[r[3][0]],a:0,ex:r[4],x:{k:'in',ac:r[3],n:esc(r[1])}});
+  else Object.assign(b,{q:r[1],o:[r[2][0]],a:0,ex:r[3],x:{k:'ord',ac:r[2],w:r[1].split(' / ').filter(w=>/[a-z0-9]/i.test(w))}});
+  b.x.hd=k;QS.push(b)}));
+const hdNz=s=>String(s||'').toLowerCase().replace(/[’‘`´]/g,"'").replace(/\bcannot\b/g,'can not').replace(/\bwon't\b/g,'will not').replace(/\bcan't\b/g,'can not').replace(/\bshan't\b/g,'shall not').replace(/n't\b/g,' not').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/[^a-z0-9'à-ỹ]+/g,' ').trim();
+const hdQ=()=>quiz&&!quiz.fin&&quiz.items[quiz.i]&&quiz.items[quiz.i].x&&quiz.items[quiz.i].x.k?quiz.items[quiz.i]:null;
+function hdT(){if(!quiz.tx||quiz.tx.i!==quiz.i){const q=quiz.items[quiz.i];quiz.tx={i:quiz.i,v:'',s:[],w:q.x.w?shuffle(q.x.w):[]};if(q.x.w&&q.x.w.length>2&&quiz.tx.w.join(' ')===hdSent(q))quiz.tx.w.reverse()}return quiz.tx}
+const hdSent=q=>q.o[0].replace(/[.?!]$/,'');
+const hdVal=()=>{const t=hdT(),q=quiz.items[quiz.i];return q.x.k==='ord'?t.s.map(k=>t.w[k]).join(' '):t.v.trim()};
+/* Chấm câu gõ / xếp từ: ghi bài của em thành lựa chọn thứ 2 để phần kết quả và xem lại câu sai dùng chung được */
+function hdMark(){const q=hdQ();if(!q)return true;const v=hdVal();if(!v||(q.x.k==='ord'&&hdT().s.length<q.x.w.length))return false;
+  const ok=q.x.ac.some(a=>hdNz(a)===hdNz(v));quiz.items[quiz.i]=Object.assign({},q,{o:[q.o[0],v]});quiz.pick=ok?0:1;return true}
+function hdBody(q){const d=quiz.done,t=hdT();
+  if(q.x.k==='in')return `<input class="dinp" id="hdin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ câu trả lời…" value="${esc(d?q.o[1]||'':t.v)}" ${d?'disabled':''}>`;
+  const end=/\?$/.test(q.o[0])?'?':'.';
+  return `<div class="hdline">${t.s.length?t.s.map((k,j)=>`<button class="hdw on" data-act="hdback" data-j="${j}" ${d?'disabled':''}>${esc(t.w[k])}</button>`).join(''):'<span class="note">Bấm từ ở dưới để xếp vào đây…</span>'} <b>${end}</b></div>
+  ${d?'':`<div class="hdpool">${t.w.map((w,k)=>`<button class="hdw" data-act="hdput" data-k="${k}" ${t.s.includes(k)?'disabled':''}>${esc(w)}</button>`).join('')}</div>`}`}
+{const _qv=quizView;quizView=function(){let h=_qv();if(!quiz||quiz.fin)return h;const q=quiz.items[quiz.i];if(!q.x||!q.x.hd)return h;
+  h=h.replace('<div class="qq">',()=>`<p class="hdk">${HKN[q.x.hd]}</p><div class="qq">`);
+  if(q.x.k){h=h.replace(/<div class="opts">[\s\S]*?<\/div>/,()=>`<div class="hdb">${hdBody(q)}</div>`).replace(/(data-act="(?:check|next)") disabled/,'$1').replace('Đáp án: A. ','Đáp án: ');
+    if(q.x.k==='ord')h=h.replace(/<div class="qq">[\s\S]*?<\/div>/,'');
+    if(quiz.done&&q.x.ac.length>1)h=h.replace(/(<div class="fb [^>]*>[\s\S]*?<\/b>)/,(m)=>m+`<br><span class="note">Các cách viết đúng: ${q.x.ac.map(esc).join(' · ')}</span>`)}
+  return h}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b||!hdQ())return;const a=b.dataset.act,t=hdT();
+  if(a==='hdput'&&!quiz.done){const k=+b.dataset.k;if(!t.s.includes(k))t.s.push(k);render()}
+  else if(a==='hdback'&&!quiz.done){t.s.splice(+b.dataset.j,1);render()}
+  else if((a==='check'&&!quiz.done)||(a==='next'&&quiz.mock)){if(!hdMark()){e.preventDefault();e.stopImmediatePropagation();toast(hdQ().x.k==='ord'?'Em xếp hết các từ vào câu rồi bấm nhé.':'Em gõ câu trả lời rồi bấm nhé.')}}},true);
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='hdin'&&hdQ())hdT().v=e.target.value});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.repeat||!hdQ()||exam)return;const g=e.target&&e.target.tagName;if(g==='BUTTON'||(g==='INPUT'&&e.target.id!=='hdin'))return;
+  const b=document.querySelector('.qact [data-act="check"],.qact [data-act="next"]');if(b){e.preventDefault();b.click()}});
+document.head.insertAdjacentHTML('beforeend',`<style>.hdk{margin:14px 0 6px;font-weight:700;color:var(--vi,#5b4fd6)}.hdu{text-decoration-thickness:2px;text-underline-offset:4px}.hdb{margin:12px 0}.hdline{min-height:58px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border:2px dashed var(--line);border-radius:14px}.hdpool{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.hdw{font:inherit;font-weight:600;color:inherit;background:var(--card,#fff);border:2px solid var(--line);border-radius:12px;padding:9px 14px;cursor:pointer;min-height:44px}.hdw.on{border-color:var(--vi,#7c5cff)}.hdw:disabled{opacity:.3}.hdline .hdw:disabled{opacity:1}</style>`);
+/* Lượt luyện ngữ pháp: chủ yếu câu sát đề chưa làm, xen kẽ dạng bài; em còn yếu thì có nhiều câu khởi động hơn */
+{const _pt=pickTag;pickTag=function(t,n){const base=_pt(t,9999);if(!/^g-/.test(t)||n>base.length)return base.slice(0,n);
+  const p=P(),sn=p.qseen||{},w=p.wrong||{},a=accP(p,t),fr=q=>!sn[q.id]&&!w[q.id],hd=base.filter(q=>q.x.hd&&fr(q)),ez=base.filter(q=>!q.x.hd&&fr(q)),warm=n<3?0:a!==null&&a<.5?Math.round(n*.4):1;
+  const mix=[],by={};hd.forEach(q=>{by[q.x.hd]=by[q.x.hd]||[];by[q.x.hd].push(q)});let g=shuffle(Object.values(by));while(g.length){g.forEach(x=>mix.push(x.shift()));g=g.filter(x=>x.length)}
+  const out=[...ez.slice(0,warm),...mix.slice(0,n-Math.min(warm,ez.length))];for(const q of base){if(out.length>=n)break;if(!out.includes(q))out.push(q)}return out.slice(0,n)}}
+{const _pf=pickFresh;pickFresh=function(t,n){return /^g-/.test(t)?pickTag(t,n):_pf(t,n)}}
 
 go();
 }
