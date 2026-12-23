@@ -2365,7 +2365,8 @@ document.addEventListener('click',e=>{
   else if(a==='esubmit'&&exam){if(exam.arm!=='sub'){exam.arm='sub';render()}else examSubmit()}
   else if(a==='equit'&&exam){if(exam.arm!=='quit'){exam.arm='quit';render()}else{exam=null;if(TTS)try{TTS.stop()}catch(er){}render()}}
   else if(a==='eplay'&&exam){const k=b.dataset.k,parts=EP();let ln;if(k[0]==='p')ln=parts[num(k.slice(1))].audio;else{const[pi,i]=k.split('-').map(Number);ln=parts[pi]&&parts[pi].items[i]&&parts[pi].items[i].audio}if(!ln)return;
-    const n=num(exam.plays[k]);if(n>=2&&!exam.src)return;exam.plays[k]=n+1;b.textContent=exam.src?'🔊 Nghe lại':`🔊 Nghe (${n+1}/2)`;if(n+1>=2&&!exam.src)b.disabled=true;speak(ln)}
+    const n=num(exam.plays[k]);if(n>=2&&!exam.src)return;exam.plays[k]=n+1;b.textContent=exam.src?'🔊 Nghe lại':`🔊 Nghe (${n+1}/2)`;if(n+1>=2&&!exam.src)b.disabled=true;
+    const m=k.split('-').map(Number),pt=k[0]==='p'?null:parts[m[0]],nq=pt&&!n&&(pt.n===1||pt.n===4)?pt.items[m[1]].q:'';speak(nq?[['Narrator',nq],...ln]:ln)}
   else if(a==='eai'&&exam&&exam.res&&SAMPLE&&!exam.aiBusy){const n=num(b.dataset.k),pt=EP().find(x=>x.n===n),w=exam.res.w&&exam.res.w['p'+n];if(!pt||!w)return;exam.aiBusy=n;render();const ex0=exam;
     aiGrade('Part '+n,pt.prompt+(pt.sc?' Pictures: '+pt.sc.map(x=>x[1]).join(' / '):''),w.t).then(g=>{ex0.ai[n]=g;w.ai=g.s;const rec=P().exams[ex0.ix];if(rec&&rec.w&&rec.w['p'+n])rec.w['p'+n].ai=g.s;save()}).catch(er=>toast(aiErr(er))).finally(()=>{ex0.aiBusy=false;if(exam===ex0)render()})}
   else if(a==='aiquiz')aiQuiz();
@@ -5152,7 +5153,7 @@ function tSay(){const c=TRIP.find(x=>x.id===ts.id);if(!c)return;const tn=c.turns
   const k='<div id="tmic">';return h.includes(k)?h.replace(k,pick+k):h}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="tkv"]');if(!b)return;try{localStorage.setItem('ket_tkv',b.dataset.v)}catch(x){}render();tSay()});
 /* ---------- Giọng trình duyệt (khi không có giọng Claude): chọn giọng rõ nhất ---------- */
-function bestVoice(pref){const ss=window.speechSynthesis;if(!ss)return null;const vs=ss.getVoices().filter(x=>/^en(-|_)(GB|US|AU|IE|CA)/i.test(x.lang));if(!vs.length)return null;
+function bestVoice(pref,loc){const ss=window.speechSynthesis;if(!ss)return null;const vs=ss.getVoices().filter(x=>/^en(-|_)(GB|US|AU|IE|CA)/i.test(x.lang)&&(!loc||x.localService));if(!vs.length)return null;
   const sc=x=>{const n=x.name;let s=0;if(/natural|neural|online|premium|enhanced/i.test(n))s+=10;if(/google/i.test(n))s+=7;if(/siri/i.test(n))s+=6;if(/^en(-|_)GB/i.test(x.lang))s+=2;
     if(pref==='f'&&/female|samantha|karen|moira|tessa|aria|jenny|libby|sonia|serena|kate|martha|susan|ava|allison|zira|hazel/i.test(n))s+=3;
     if(pref==='m'&&/\bmale|daniel|ryan|thomas|oliver|guy|arthur|david|george|aaron|fred/i.test(n)&&!/female/i.test(n))s+=3;
@@ -6584,7 +6585,7 @@ speak=function(lines){if(!Array.isArray(lines)||!lines.length)return;const g=++A
   lines.forEach(([who,txt])=>{const fem=/airy|glassy/.test(VOICE[who]||'')||/Girl|Woman|Teacher|Anna|Mum|Mia|Holly/.test(who),v=fem?vf:vm;
     (slow?aiSplit(txt):[txt]).forEach(s=>{const u=new SpeechSynthesisUtterance(s);u.lang='en-GB';u.rate=slow?.66:.88;if(v){u.voice=v;u.lang=v.lang}u.pitch=1;us.push(u)})});
   us.forEach((u,i)=>{if(i===us.length-1){u.onend=end;u.onerror=end}ss.speak(u)});audSync()};
-function audSync(){document.querySelectorAll('.audx [data-act="apause"]').forEach(x=>{x.textContent=AUD.paused?'▶️ Nghe tiếp':'⏸️ Dừng';x.disabled=!AUD.on})}
+function audSync(){document.querySelectorAll('.audx [data-act="apause"]').forEach(x=>{x.textContent=AUD.load?'⏳ Đang tải giọng…':AUD.paused?'▶️ Nghe tiếp':'⏸️ Dừng';x.disabled=!AUD.on||!!AUD.load})}
 function audBar(){document.querySelectorAll('main [data-act="eplay"],main [data-act="listen"],main [data-act="drplay"]').forEach(b=>{
     if(b.nextElementSibling&&b.nextElementSibling.classList.contains('audx'))return;
     const s=document.createElement('span');s.className='audx';s.innerHTML='<button class="btn ghost sm" data-act="aslow">🐢 Nghe chậm</button><button class="btn ghost sm" data-act="apause">⏸️ Dừng</button>';b.after(s)});
@@ -6592,7 +6593,7 @@ function audBar(){document.querySelectorAll('main [data-act="eplay"],main [data-
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{audBar()}catch(e){}return x}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='aslow'){const pb=b.closest('.audx')&&b.closest('.audx').previousElementSibling;if(!pb||pb.disabled)return;AUD.once='slow';pb.click();if(AUD.once==='slow')AUD.once=''}
-  else if(a==='apause'){if(!AUD.on)return;if(TTS){try{TTS.stop()}catch(x){}AUD.g++;AUD.on=false;audSync();return}const ss=window.speechSynthesis;if(!ss)return;
+  else if(a==='apause'){if(!AUD.on)return;if(TTS){try{TTS.stop()}catch(x){}AUD.g++;AUD.on=false;audSync();return}if(AUD.load)return;if(AUD.el){if(AUD.paused){AUD.paused=false;AUD.el.play().catch(()=>{})}else{AUD.paused=true;AUD.el.pause()}audSync();return}const ss=window.speechSynthesis;if(!ss)return;
     if(AUD.paused){ss.resume();AUD.paused=false}else{ss.pause();AUD.paused=true}audSync()}});
 window.addEventListener('hashchange',()=>{AUD.g++;AUD.on=false;AUD.paused=false;try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}});
 {const st=document.createElement('style');st.textContent='.audx{display:inline-flex;gap:6px;margin-left:6px;flex-wrap:wrap;vertical-align:middle}.audx .btn[disabled]{opacity:.45}';document.head.appendChild(st)}
@@ -7514,6 +7515,139 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {const _ps=pcStart;pcStart=function(){Object.assign(PW,{cur:null,ok:{},hd:{},tr:{},msg:{},play:null});return _ps.apply(this,arguments)}}
 window.addEventListener('hashchange',()=>{PW.cur=null;PW.play=null});
 {const st=document.createElement('style');st.textContent='.pwbox{max-width:760px;margin:16px auto}.pwrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:#fff5f5;margin-top:8px}.pwrow.ok{background:#ebfbee}.pww b{font-size:20px}.pww small{margin-left:8px;color:var(--mut,#777)}.pwb{display:flex;gap:6px;flex-wrap:wrap}.pwm{flex-basis:100%}.btn.spon{background:#e8590c}';document.head.appendChild(st)}
+/* ---------- Đề mẫu 1–6, phần nghe: lời thoại dài và có bẫy như đề thật (câu hỏi, đáp án giữ nguyên) ----------
+   Mỗi mục: số = câu thoại cũ; ['thêm trước',số,'thêm sau']; 'Tên: câu mới'; {after:[[cụm,đoạn chèn]],pre,post} cho bài một người nói */
+const LX={
+t1:{p1:[
+ [0,1,"Boy: Can we have breakfast before we go, then?","Woman: Yes, there's plenty of time. The bus stop is only five minutes away.",2,3],
+ [0,1,2,"Man: Fruit is always expensive at this time of year. Shall I make a banana cake with them?","Girl: Good idea! I'll help you after my homework."],
+ [0,1,[2,"I looked behind the trees as well. I really need it for school this afternoon."],3,"Boy: Great, thanks, Dad! I'll go and get it."],
+ [0,"Man: I know. I nearly lost my hat! And it was raining when I left home.","Woman: Do you know what tomorrow will be like? I'd like to take the children out.",1,2],
+ [0,1,2,3,"Man: You're very busy! Which one do you like best?","Anna: I still love tennis, but swimming is a nice way to finish the week."]],
+p2:{after:[["science museum."," It's a new place for us, because last year we went to the zoo."],["fourteenth of March."," It was going to be on the twelfth, but the museum is closed that day."],["quarter to eight."," We'll be back at school by four o'clock."],["bottle of water."," You can't buy food there, because the café is closed at the moment."]]},
+p3:[0,1,2,3,4,5,6,7,"Holly: Wednesdays are fine for me too, but on Fridays I have my guitar lesson. Who teaches you?",9,"Holly: That sounds good. My old tennis teacher shouted all the time!","Ben: Jenny isn't like that. And she stays with the new people until they feel safe.",10,[11,"Even the helmets are free."]],
+p4:[{after:[["it was too noisy."," I came home early with a headache."],["talked a lot."," We even found an old football behind the wall!"]]},
+ [0,1,2,"Woman: That was kind of you. But why didn't you call me? I was worried.","Boy: I wanted to, but my phone was in my bag. And I didn't stay there to read, I promise! I came straight home."],
+ {pre:"That was the football news with David Green, and our music competition is back next week. ",post:" You don't need to buy anything special, so ask your parents if you can use the kitchen."},
+ [0,1,2,3,"Girl: And maybe we can stop at the new shopping centre on the way home.","Boy: Not today. It closes early on Sundays, and I want to ride all the way round the lake."],
+ [0,1,2,"Man: Here you are, then. This one is the next size up. It's the same price, so you don't need to pay any more.","Woman: Perfect. Thank you for your help."]],
+p5:[0,1,2,3,4,5,"Dad: What a lovely idea! You can use one of our holiday pictures. And Tom? A computer game?",[7,"It's blue and white, like his team."],"Dad: Good thinking. He can wear it in the sun. And Aunt Sue?",["I thought about a book, but she's got hundreds.",9],10]},
+t2:{p1:[
+ [0,1,2,[3,"Children under ten pay two pounds. After that it's three."],"Man: Great. And do we need to pay for the lockers?","Woman: No, they're free today."],
+ [0,1,2,"Woman: You'll look lovely. But take a jumper, because it gets cold in the evening.","Girl: OK, I'll put one in my bag."],
+ [0,1,2,"Woman: Good. Put them on your desk tonight, please, and then you'll know where they are.","Boy: OK, Mum. I'll try to remember!"],
+ [["It's already the second of May!",0],1,2,3,"Boy: Great! Are you going to have it at home?","Girl: No, at the pizza place next to the park."],
+ [0,1,2,3,"Woman: Oh well. What did you do in the evening? There was a good film on TV.","Man: I know, but I was too tired. I went to bed at nine o'clock!"]],
+p2:{after:[["lasts for two weeks."," Last year it was only one week, but everyone asked for more time."],["half past eleven."," You can stay for lunch until twelve if your parents are working."],["paints and paper."," The lessons are free, so that's all the money you need."],["H, A, R, T."," Some of you will remember Mr Cole from last year, but he's working in London now."],["very welcome."," We wanted to use the town library, but it's too small."]]},
+p3:[0,1,[2,"Our teacher says we can sing on the way!"],"Molly: Oh no, I always feel ill on buses! What do you want to see most?",4,"Molly: Cool. I like dolphins best, but I don't think they have any. Do we need to bring lunch?",[6,"My mum says the sandwiches there are quite good."],7,[8,"It won't rain on us, because we'll be indoors all day, but the water makes the rooms cold."],"Molly: Will we have time to buy presents? I'd like a T-shirt with a shark on it.",[10,"She collects them. And maybe a toy turtle for me!"]],
+p4:[{pre:"I don't usually like reading, and I only finish books when they're short. ",post:" My mum came into my room to ask what was wrong! Now my best friend wants to read it too."},
+ [0,1,"Girl: I will. It's the page about rivers. I worked on it for two hours last night!","Woman: Don't worry, I believe you. Now put your things away. We're starting with PE today."],
+ {after:[["on Church Street."," It was a shoe shop before, and my children hoped it would be a toy shop."]],post:" I'm going to be there early!"},
+ [0,1,2,3,"Girl: That's true! What time, then? The film starts at half past four.","Boy: Let's say four o'clock. Then we can buy some popcorn first."],
+ {post:" My brother's a pilot, so he sits down all day! But when a guest comes to say thank you, I feel really happy."}],
+p5:[0,[1,"There was an old train there. I loved it."],["Lucky you!",2],[3,"We were going to play tennis, but he forgot his racket."],4,[5,"She was playing with a ball, just like a puppy."],["How sweet!",6],7,8,[9,"We went home and fell asleep on the sofa!"]]},
+t3:{p1:[
+ [0,1,2,"Boy: Perfect. My mum's going to pick me up at quarter past four, so we'll have half an hour.","Girl: That's long enough to find a book for our project."],
+ [0,1,"Woman: A pig? Weren't you frightened?","Boy: No, she was very friendly. She ate all my apples in two minutes, and then she wanted more!"],
+ [0,1,"Boy: Really? So we'll sleep on it? That's so exciting!","Woman: Yes. We leave at ten in the evening and we arrive in time for breakfast."],
+ [0,1,"Woman: That's a good idea. What colour would you like?","Girl: Blue or black, please. Nothing too bright, because our teachers don't like that."],
+ [0,1,"Man: King Street? Is that the road behind the school?","Woman: No, that's Queen Street. Go straight on, turn left at the traffic lights, and you'll see it in front of you."]],
+p2:{after:[["ninth of March."," There isn't a class on the second, because the kitchen will be closed for cleaning."],["second floor."," Please don't go to Room 40, because that's the art room."],["to your family."," The week after that, we'll learn to make soup, and then a chocolate cake."],["each week."," That includes all the food, so you don't need to buy anything."],["bring an apron."," We have hats for everyone."],["B, E, L, L."," He worked in a big hotel for ten years, and he loves teaching children."]]},
+p3:[0,[1,"It's a pity, because I love running."],2,3,[4,"There isn't time after school, because I have too much homework."],5,[6,"They're driving for two hours to get here! My brother wanted to come too, but he has an exam."],7,[8,"I already have three medals at home, so I'm happy about that."],9,[10,"I'm going to make some sandwiches, and my grandma is bringing fruit for us."],"Kevin: Great. Can I sit with you?","Evie: Of course you can!"],
+p4:[{pre:"I went to the cinema with my sister on Sunday. ",post:" My sister loved it and wants to see it again, but I'm not going with her!"},
+ {post:" If you're late, the bus can't wait for you."},
+ [0,1,2,3,"Boy: We won't play any. His sister wanted us to go to the swimming pool with her, but we'd like to stay with the puppy.","Woman: That sounds nice. Be home by five, please."],
+ {post:" They sell coffee, soup and some very good cakes, like most cafés. But my son was so happy with his stories that he didn't want to leave!"},
+ [0,1,2,3,4]],
+p5:[0,[1,"He's got a fish tank at home, so he knows how much food to give them."],2,3,4,[5,"He wanted to close the windows, but they're broken at the moment."],6,[7,"She's the only person who knows where all the books go!"],8,9,"Teacher: And I need somebody to give out the books every morning.","Boy: I can do that, Miss!","Teacher: Thank you. Now everyone has a job."]},
+t4:{p1:[
+ [0,1,[2,"That's four pounds fifty, isn't it?"],3,4,"Man: Would you like a pen as well? They're fifty pence.","Girl: No, thanks. I've got lots of pens at home. Here's the money."],
+ [0,1,"Boy: Oh no! Will it be windy too?","Woman: No, the wind will stop tomorrow. Why don't you invite your friends here and watch a film?"],
+ [0,1,2,3,"Woman: Don't worry. Your sister will be home soon, and she can let you in.","Boy: Thanks. I'll wait in the garden."],
+ [0,1,"Boy: Is it difficult?","Girl: It was at first, because I'm not very tall! But the others helped me, and we won our last match."],
+ [0,1,"Girl: Oh good, I can come then! Is there still a practice on Thursday?","Man: Yes, straight after school. Bring your violin, please."]],
+p2:{after:[["Science Museum."," It was going to be on Monday, but there were too many visitors that day."],["don't be late."," The museum opens at nine, and we want to be the first people there."],["real rocket engine."," The part about dinosaurs isn't open at the moment, I'm afraid."],["pay for the bus."," Last year the tickets were only two pounds fifty, but prices have gone up."],["bring a hat."," There aren't many trees."]],post:" If your parents can't meet you then, please tell me before the weekend."},
+p3:[0,[1,"It took two days to get here!"],2,[3,"The weather is fine too. It doesn't rain as much as people say."],4,5,6,7,"Rosie: My aunt works there too. She's a doctor. What do you do in your free time?",[9,"There's a swimming pool near us, but I haven't been there yet."],["That sounds fun.",10],11,[12,"And I can show you where everything is in the school, if you like."],"Tom: Thanks, but our teacher did that this morning."],
+p4:[{pre:"We stayed on a small island for a week with my grandparents. ",post:" My grandma took about a hundred photos. I'd like to do it again next year."},
+ [0,1,"Girl: Thank you. Have you got another one in medium?","Woman: Let me look. Yes, here you are. I'm really sorry about that."],
+ {post:" So if you're tired of watching football on TV, come along with your family. Bring something to sit on, because there aren't any chairs."},
+ [0,1,2,"Girl: Thanks. Could we go on Friday instead? I'll be free then.","Boy: OK. I had a cold last week, so I don't mind waiting."],
+ {post:" When she was small she wanted to be a vet, and last year it was a singer. But she's had model planes all over her bedroom for months, so I think she really means it this time!"}],
+p5:[0,[1,"She doesn't like meat very much."],2,[3,"With lots of tomatoes in it, please!"],4,[5,"Not rice, because she had that yesterday."],6,[7,"He says he'll help you to cook them."],["That's good news.",8],[9,"With cheese and mushrooms, please."],"Woman: I should ask Aunt Jane to bring something too. Maybe some rice cakes.","Boy: Yes! Hers are better than the ones in the shop.","Woman: Great. Then I think we have enough food for everybody!"]},
+t5:{p1:[
+ [0,1,2,3,"Woman: OK. I'll pick you up after work, then. Don't forget your towel again!","Boy: I won't. It's already in my bag."],
+ [0,1,2,"Man: I'm sure he'll love it. Has he read many books like that?","Girl: Only one, from the school library. He read it three times!"],
+ [0,1,2,3,"Boy: Oh good. Can I sit by the window?","Woman: Yes, if you let your sister sit there on the way home."],
+ [0,1,"Girl: Good. Last year it was so hot that two people felt ill.","Man: I remember. But take some water with you, please. You'll still get thirsty."],
+ [0,1,2,3,"Boy: You should buy another pair, Mum. You lose them every week!"]],
+p2:{after:[["ten to fourteen."," Younger children can come to the story hour on Saturdays."],["twelfth of June."," There's no meeting on the fifth, because the library is closed for painting."],["free notebook."," Last year the club cost five pounds, so it's cheaper now."],["not a pen."," Some of our books are very old, and we don't want ink on them. We hope to see lots of you there!"]]},
+p3:[0,1,2,3,["Poor you!",4],[5,"My legs hurt for two days after that."],6,[7,"My brother screamed when he saw it!"],8,9,"Jack: I don't blame you. Can I come with you next time?","Ella: Of course. Bring a warm sleeping bag!"],
+p4:[{pre:"I went to see it with some friends from school last night. ",post:" We came out at eleven o'clock and missed our bus home."},
+ {post:" We also have two baby lions here, and you'll see them later if everyone is quiet."},
+ [0,1,2,3,"Boy: OK. And we can study for the Science test this evening.","Girl: Yes, at my house. My mum's making pizza."],
+ {post:" At my old school I was never bored, because I had a big group of friends. Mum says I should just give it some time, but I keep thinking about Monday."},
+ {post:" It's my mother's birthday, and two of my cousins have decided to come. We had dinner with you last month and everything was delicious. The name is Baker."}],
+p5:[0,1,2,[3,"He took some great ones on our school trip."],4,[5,"Their orange juice is always the first thing to finish."],6,[7,"He's good with money, so that's perfect."],8,[9,"We've got six this year."],"Woman: Great. Then we just need some people for cleaning up.","Boy: Everyone has to do that, Mum. And there won't be any music this time."]},
+t6:{p1:[
+ [0,1,2,"Man: That's right. But the shop stays open until five, if you want to buy something.","Girl: OK, thanks. We'll look at the dinosaurs first, then."],
+ [0,1,2,3,"Woman: Of course. With chicken or vegetables?","Boy: Chicken, please. And can I have some water too?","Woman: Sure. Sit down and I'll bring it to you."],
+ [0,1,2,3,"Boy: He looks just like you! Is he older than you?","Girl: No, he's a year younger, but he's already taller than me."],
+ [0,1,2,"Girl: Yes. My sister paid twenty pounds for hers, and it's much smaller.","Boy: Really? You can put all your school books in this one."],
+ [0,1,2,"Boy: Thanks. It's History, and there are so many dates to remember!","Girl: Shall we play football tomorrow after the test, then?","Boy: Yes, great idea."]],
+p2:{after:[["Green Kitchen."," All our classes for adults are full at the moment, but we still have places for younger people."],["half past nine."," Please come ten minutes early to wash your hands and get ready."],["make pizza."," In the second class, we'll learn how to make fresh pasta."],["all the food."," You can pay on the day."],["L, O, P, E, Z."," She won a prize on a TV cooking show last year."]]},
+p3:[0,1,2,3,4,5,["I'm not surprised. My dad says he's a great teacher.",6],7,8,9,"Molly: Can I come and see the club one day? I learned a bit from a book, but I always forget the rules.","Kieran: Sure. Come with me this week. There are some new people, so you won't be the only one.","Molly: Great. Do I need to bring anything?","Kieran: No, you can use my set. Just don't be late, because Mr Stone hates that!"],
+p4:[{pre:"You've worked really well in your groups today, so thank you. ",post:" We'll check the answers together tomorrow. And please don't run when you go outside, because the floor is wet."},
+ {pre:"I went to Greece with my family last month. ",post:" We stopped at a little beach and swam with hundreds of fish. I didn't want to get off!"},
+ {pre:"I was so happy this morning, because I got a good mark in my Maths test. And then Mum told me the bad news. ",post:" I can't even send my friends a message, because Mum says no phones at my aunt's house."},
+ {post:" I went in to buy one about computers for my son, and I stayed for two hours! The woman who works there is really helpful."},
+ [0,1,2,"Girl: There's a nice sandwich place next to the cinema. We can sit outside.","Boy: Perfect. And then we'll go in early and find good seats."]],
+p5:[0,[1,"She drew a picture of our classroom on the front."],2,[3,"It was quite expensive, so his sister paid half."],4,[5,"He wanted to get chocolates, but Ms Hill doesn't eat sweet things."],6,[7,"Everyone is smiling, even Toby!"],8,9,"Mum: That's a good idea. Not a pen, then?","Molly: No, she's got about fifty pens on her desk!","Mum: OK. Shall we go to the bookshop after school tomorrow?","Molly: Yes, please. I know which one she wants."]}
+};
+function lxMake(old,d){if(!Array.isArray(d)){let t=old[0][1];(d.after||[]).forEach(([a,b])=>{const i=t.indexOf(a);if(i<0)throw new Error('LX: '+a);t=t.slice(0,i+a.length)+b+t.slice(i+a.length)});return [[old[0][0],(d.pre||'')+t+(d.post||'')]]}
+  return d.map(x=>{if(typeof x==='number')return old[x];if(typeof x==='string'){const i=x.indexOf(': ');return [x.slice(0,i),x.slice(i+2)]}const k=x.find(y=>typeof y==='number');return [old[k][0],x.map(y=>typeof y==='number'?old[k][1]:y).join(' ')]})}
+Object.keys(LX).forEach(id=>{const L=EXAM[id]&&EXAM[id].l,X=LX[id];if(!L)return;L.forEach(pt=>{const d=X['p'+pt.n];if(!d)return;try{if(pt.audio)pt.audio=lxMake(pt.audio,d);else pt.items.forEach((it,i)=>{if(it.audio&&d[i])it.audio=lxMake(it.audio,d[i])})}catch(e){}})});
+/* ---------- Bài nghe: phát hội thoại liền mạch. Có giọng AI thì ghép cả bài thành MỘT đoạn âm thanh (cắt khoảng lặng thừa, nghỉ 0,3 giây giữa hai người);
+   không có thì dùng giọng máy, ưu tiên giọng cài sẵn vì giọng tải qua mạng làm chậm giữa các câu ---------- */
+VOICE.Narrator='glassy';
+const DLG={gap:.32,same:.18,nar:.8,sr:24000,mem:new Map(),f:['pandora','thalia','helena'],m:['draco','hyperion','apollo'],nar_v:'theia'};
+const dlgFem=w=>/airy|glassy/.test(VOICE[w]||'')||/Girl|Woman|Teacher|Anna|Mum|Mia|Holly/.test(w);
+function dlgCast(lines){const c={},n={f:0,m:0};lines.forEach(([w])=>{if(c[w])return;if(w==='Narrator'){c[w]=DLG.nar_v;return}const k=dlgFem(w)?'f':'m';c[w]=DLG[k][n[k]++%DLG[k].length]});return c}
+/* Bài dài thì chia thành đoạn tối đa 380 ký tự, cắt ở cuối câu */
+function dlgChunks(t){const o=[];aiSplit(t).forEach(s=>{const l=o.length-1;if(l>=0&&(o[l]+' '+s).length<=380)o[l]+=' '+s;else o.push(s)});return o}
+function dlgTrim(d,sr){const T=.012,n=d.length;let a=0,b=n-1;while(a<n&&Math.abs(d[a])<T)a++;while(b>a&&Math.abs(d[b])<T)b--;if(a>=b)return d;return d.subarray(Math.max(0,a-Math.round(sr*.03)),Math.min(n,b+Math.round(sr*.09)))}
+function dlgWav(parts,sr){const n=parts.reduce((s,p)=>s+p.length,0),b=new ArrayBuffer(44+n*2),d=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');d.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n*2,true);
+  let o=44;parts.forEach(p=>{for(let i=0;i<p.length;i++,o+=2)d.setInt16(o,Math.max(-1,Math.min(1,p[i]))*32767,true)});return new Blob([b],{type:'audio/wav'})}
+const dlgAiOk=()=>aiV()!=='web'&&typeof window.KET_TTS==='function'&&AIS.off<=Date.now()&&!!(window.OfflineAudioContext||window.webkitOfflineAudioContext);
+async function dlgClip(lines){const key=JSON.stringify(lines);if(DLG.mem.has(key))return DLG.mem.get(key);
+  const cast=dlgCast(lines),seg=[];lines.forEach(([w,t],k)=>dlgChunks(prPlain(t)).forEach((s,j)=>seg.push({s,v:cast[w],gap:!seg.length?0:j?DLG.same:lines[k-1][0]==='Narrator'?DLG.nar:DLG.gap})));
+  const url=new Array(seg.length);url[0]=await aiClip(seg[0].s,seg[0].v);if(!url[0])return null;
+  let i=1,bad=false;await Promise.all([1,2,3,4].map(async()=>{while(i<seg.length&&!bad){const k=i++;url[k]=await aiClip(seg[k].s,seg[k].v);if(!url[k])bad=true}}));if(bad)return null;
+  const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,ctx=new OC(1,1,DLG.sr),parts=[];
+  for(let k=0;k<seg.length;k++){const ab=await (await fetch(url[k])).arrayBuffer(),au=await new Promise((r,j)=>{const p=ctx.decodeAudioData(ab,r,j);if(p&&p.catch)p.catch(j)});
+    if(seg[k].gap)parts.push(new Float32Array(Math.round(seg[k].gap*DLG.sr)));parts.push(dlgTrim(au.getChannelData(0),DLG.sr))}
+  const u=URL.createObjectURL(dlgWav(parts,DLG.sr));DLG.mem.set(key,u);if(DLG.mem.size>12){const k0=DLG.mem.keys().next().value;URL.revokeObjectURL(DLG.mem.get(k0));DLG.mem.delete(k0)}return u}
+/* Giọng máy cho hội thoại: né giọng tải qua mạng nếu máy có sẵn giọng khác */
+const dlgSlow=()=>{try{return localStorage.getItem('ket_gap')==='1'}catch(e){return false}};
+function dlgVoices(){const f=bestVoice('f'),m=bestVoice('m'),net=v=>v&&v.localService===false&&(/google/i.test(v.name)||dlgSlow());
+  if(net(f)||net(m)){const a=bestVoice('f',true),b=bestVoice('m',true);if(a&&b&&a.name!==b.name)return {f:a,m:b}}return {f,m}}
+function dlgWeb(lines,slow,end){const ss=window.speechSynthesis;if(!ss){end();return}ss.cancel();const V2=dlgVoices(),pit={},cnt={f:0,m:0},us=[];
+  lines.forEach(([who,txt])=>{const k=dlgFem(who)?'f':'m',v=V2[k];if(!(who in pit))pit[who]=cnt[k]++%2?1.2:1;
+    (slow?aiSplit(txt):[txt]).forEach(s=>{const u=new SpeechSynthesisUtterance(s);u.lang='en-GB';u.rate=slow?.66:.9;if(v){u.voice=v;u.lang=v.lang}u.pitch=pit[who];us.push(u)})});
+  let t0=0,sum=0,n=0;const g=AUD.g;AUD.us=us;us.forEach((u,i)=>{u.onstart=()=>{if(t0&&g===AUD.g&&!AUD.paused){sum+=performance.now()-t0;n++}t0=0};u.onend=()=>{t0=performance.now();if(i<us.length-1)return;
+      if(n>1&&sum/n>450&&us.some(x=>x.voice&&x.voice.localService===false))try{localStorage.setItem('ket_gap','1')}catch(e){}end()};
+    u.onerror=()=>{t0=0;if(i===us.length-1)end()};ss.speak(u)})}
+speak=function(lines){if(!Array.isArray(lines)||!lines.length)return;const g=++AUD.g,slow=AUD.once==='slow';AUD.once='';AUD.on=true;AUD.paused=false;AUD.el=null;AUD.load=false;
+  const end=()=>{if(g===AUD.g){AUD.on=false;AUD.paused=false;AUD.el=null;AUD.load=false;audSync()}};
+  if(TTS){TTS.speak(lines.map(([w,t])=>({text:t,voice:VOICE[w]||'rounded',language:'en',rate:slow?.72:.9}))).then(end).catch(e=>{end();if(e&&e.code==='not_granted'){TTS=null;speak(lines)}});audSync();return}
+  const web=()=>{AUD.el=null;AUD.load=false;if(!('speechSynthesis' in window)){AUD.on=false;if(quiz){quiz.script=true;render()}return}dlgWeb(lines,slow,end);audSync()};
+  if(window.speechSynthesis)speechSynthesis.cancel();aiStop();if(!dlgAiOk())return web();
+  aiUnlock();AUD.load=true;audSync();
+  dlgClip(lines).catch(()=>null).then(u=>{if(g!==AUD.g)return;if(!u)return web();const a=aiEl();AUD.load=false;AUD.el=a;a.onended=end;a.onerror=()=>{if(g===AUD.g)web()};a.src=u;a.playbackRate=slow?.74:.94;try{a.preservesPitch=true}catch(e){}
+    a.play().catch(()=>{if(g===AUD.g&&!AUD.paused)web()});audSync()})};
+function dlgStop(){if(!AUD.on)return;AUD.g++;AUD.on=false;AUD.paused=false;AUD.load=false;AUD.el=null;try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}aiStop();audSync()}
+/* Sang Part khác, câu khác hoặc thoát thì ngừng đọc bài cũ */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(b&&/^(epart|equit|next|quit|drback|drnext)$/.test(b.dataset.act))dlgStop()},true);
 go();
 }
 </script>
